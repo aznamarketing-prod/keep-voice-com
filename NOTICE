@@ -1,0 +1,30 @@
+Keep Voice (keep-voice.com)
+Copyright (c) 2026 Imran Hussain / AZNA Marketing
+
+SOFTWARE LICENSE
+
+The Keep Voice source code in this repository is free, open-source software
+licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+See the LICENSE file in the repository root for the complete license text.
+
+ADDITIONAL TERMS — TRADEMARK & BRAND EXCLUSION (GNU GPLv3 SECTION 7(e))
+
+In accordance with Section 7(e) of the GNU General Public License version 3,
+this license does NOT grant permission to use the trade names, trademarks,
+service marks, or product logos of Keep Voice or AZNA Marketing — including
+"keep-voice.com", "Keep Voice", "AZNA Marketing", and the Keep Voice brand
+icons (public/icon.svg, public/favicon.svg, and bundled app icon derivatives)
+— in connection with any modified or redistributed version of this software
+in a manner that implies endorsement, affiliation, or official status.
+
+If you distribute a modified version of Keep Voice under GPL-3.0-or-later,
+you must rebrand your distribution or remove confusingly similar uses of
+the trademarks above unless granted prior written permission.
+
+THIRD-PARTY NOTICES & CORRESPONDING SOURCE
+
+Third-party attributions (FFmpeg, Mediabunny, ONNX Runtime, NumPy, Python,
+CustomTkinter, tkinterdnd2, and self-hosted fonts) are listed in
+THIRD_PARTY_NOTICES.md. Corresponding FFmpeg source archives for distributed
+releases are published at https://downloads.keep-voice.com/sources/ and
+available upon request via support@keep-voice.com.

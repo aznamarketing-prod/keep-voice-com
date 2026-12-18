@@ -1,0 +1,139 @@
+Master plan: single-file export and better music removal
+Goal: Produce one continuous output file for long videos (500 MB–4 GB+, 1–2 hours) by processing audio only at 48 kHz and remuxing the original video packets untouched (-c:v copy). Keep the existing sequential split export (runSequentialSplitPipeline) as the safety net, and improve separation quality in parallel with commercially clean, browser-viable models.
+________________
+1. Phase 0 decisions and hard gates
+Lock these before writing implementation code:
+* Mediabunny licensing exception: Mediabunny is licensed under MPL-2.0 (commercial-safe, GPL-3.0-compatible, file-level copyleft). Using it as an unmodified npm dependency imposes no copyleft obligations on proprietary application code; only patches to Mediabunny's own files would need publication. If the exception is rejected, plan on a custom muxer over mp4box.js (BSD-3-Clause), which adds several weeks and drops native WebM/MKV support.
+* Commercial model-weight policy: Audit both code and pretrained weight licenses before hosting any file on your R2 CDN.
+   * Cleared for hosted default: DeepFilterNet (MIT / Apache-2.0 for code and weights).
+   * Blocked from hosted tiers: Meta's pretrained HTDemucs weights (research-only under MUSDB18 terms), Open-Unmix umxl (non-commercial), and unverified community UVR/MDX-Net checkpoints. Do not host these on R2; leave them strictly to user-supplied Tier 3 (BYO .onnx).
+* Canonical audio sample rate (48 kHz): Standardize Pass 1 on 48 kHz across extraction, DSP, and encoding. This satisfies DeepFilterNet's mandatory 48 kHz input, matches native iPhone .mov and YouTube .mp4 tracks, meets WebM Opus requirements, and eliminates double resampling.
+* Verified platform baseline: Safari 26+ supports WebCodecs AudioEncoder/AudioDecoder and OPFS createWritable(), while Chrome Android 132+ supports showSaveFilePicker(). Keep FileSystemSyncAccessHandle in a dedicated worker as the universal OPFS path so Safari 15.2–25 and Firefox stay fully supported.
+* CSP alignment: Because connect-src is locked to 'self' and your R2 CDN, self-host both approved model weights (verified via SHA-256 before loading) and the @mediabunny/aac-encoder worker script (via its worker URL override, avoiding blob: workers).
+________________
+2. Target architecture
+Pass 1: streaming 48 kHz audio separation
+1. Chunked 48 kHz decode: Decode audio in 30–60 s windows with 1.5–2 s padding on each side. Use Mediabunny + WebCodecs AudioDecoder where the input audio codec is supported; otherwise fall back to ffmpeg -vn -ss … -t … -ar 48000 over WORKERFS (or one-time audio stream-copy to OPFS followed by chunked decode).
+2. Separation, VAD attenuation, and seam blending: Run separation per window with carriedCalibration (and optional DeepFilterNet cleanup). Discard ~1 s of outer padding per side to remove filter/receptive-field edge artifacts, then apply a 50–100 ms raised-cosine crossfade across every seam.
+3. Single persistent audio encoder: Feed the continuous 48 kHz PCM into one uninterrupted encoder so AAC priming happens once instead of at every cut. Flush once at EOF.
+   * Encoder fallback chain (MP4/MOV): WebCodecs AudioEncoder (mp4a.40.2) → self-hosted @mediabunny/aac-encoder (spawned as a top-level sibling worker bridged via MessageChannel to avoid Firefox's nested-blob-worker hang) → LGPL FFmpeg worker fallback.
+   * WebM output: Encode Opus at 48 kHz.
+4. Defined OPFS temp container + exact packet count: Write the encoded audio stream into a small OPFS temp container (audio-only .m4a for AAC or .webm for Opus, using fastStart: false append-only writes) rather than raw headerless bytes. Track and persist the exact number of emitted audio packets (~86 MB for 60 min at 192 kbps).
+5. Memory release: Dispose all DSP buffers and any ONNX Runtime session arenas completely before Pass 2 begins.
+Pass 2: zero-reencode video remux
+1. Decode-order packet pass-through: Stream encoded video packets directly from the source File via Mediabunny BlobSource byte-range slices. Preserve each packet's exact pts, dts, duration, and key flag — never regenerate timestamps.
+2. Metadata and offset preservation: Carry over codec configuration records (avcC, hvcC, av1C), display rotation matrices (tkhd), HDR/color metadata (colr, dvcC/dvvC), and the original relative start_time offset between video and audio.
+3. Chunked streaming mux with exact fastStart: 'reserve': Interleave the source video packets and the Pass 1 OPFS encoded audio packets into a StreamTarget configured with chunked: true (chunkSize: 4–16 MiB) so ~260,000 packets do not trigger ~260,000 separate IPC disk writes. Pass the exact video packet count (computePacketStats()) and exact Pass 1 audio packet count to fastStart: 'reserve', eliminating header-reservation guesswork while keeping moov at byte 0.
+Output sinks and lifecycle
+* Chromium desktop and Chrome Android 132+ (showSaveFilePicker): Request the output handle upfront inside the user gesture, but defer calling fileHandle.createWritable() until Pass 2 starts so no open .crswap file is left behind if Pass 1 fails or cancels (alternatively, finish Pass 1 to the ~86 MB OPFS audio container and show a single "Save Final Video" button right before the ~10-second Pass 2 remux).
+* Firefox, Safari macOS, iOS, older Android (OPFS sink): Stream Pass 2 into an OPFS file via FileSystemSyncAccessHandle inside a dedicated worker, close the handle, then export via opfsFileHandle.getFile() → URL.createObjectURL(file) and an anchor download link. Bytes stream from disk without allocating the output file in JS RAM.
+* Safe OPFS download cleanup: Never delete the OPFS output file or revoke the object URL immediately after triggering .click(), because browser download managers copy multi-GB files asynchronously. Delete the finished file only on explicit user dismissal ("Clear finished job") or via the Web Lock sweep on next startup.
+* Rejected sink: Service Worker ReadableStream downloads are excluded (cannot seek backward to write moov, prone to duration timeouts in Firefox and background kills on iOS).
+________________
+3. Memory and disk budget (2 GB, 60 min, 1080p)
+Estimates prior to Phase 1/3 profiling; peak RAM scales with chunk duration and packet metadata rather than total video size.
+Component
+	Peak RAM
+	Temp OPFS disk
+	Source read cache (BlobSource / WORKERFS)
+	~8–16 MB
+	None
+	Audio DSP window (48 kHz + padding)
+	~135 MB (60 s) / ~70 MB (30 s mobile)
+	None
+	FFmpeg heap (fallback audio decode/encode only)
+	~100–140 MB
+	None
+	MP4 sample tables (~108k video + ~169k audio packets)
+	~15–40 MB
+	None
+	StreamTarget chunk write buffer
+	4–16 MB (4 MB on mobile)
+	None
+	Total Peak RAM
+	~160–210 MB (WebCodecs) / ~300–400 MB (FFmpeg fallback)
+	—
+	Total Temp Disk
+	—
+	~90 MB (Chromium direct save) / ~2.15 GB (OPFS-staged browsers)
+	________________
+4. Routing, codec matrix, and fallback
+Codec-to-container routing table
+Source Container
+	Source Video Codec
+	Single-File Output
+	Audio Codec
+	Notes
+	MP4, MOV, MKV
+	H.264 (avc), HEVC (hevc), AV1 (av1)
+	.mp4
+	AAC-LC (48 kHz)
+	Default fast path (fastStart: 'reserve').
+	MOV
+	ProRes
+	.mov
+	AAC-LC or PCM (48 kHz)
+	Preserves QuickTime ProRes compatibility.
+	WebM, MKV
+	VP8, VP9
+	.webm
+	Opus (48 kHz)
+	Avoids invalid VP8-in-MP4 and poor VP9-in-MP4 NLE/QuickTime support.
+	AVI, FLV, WMV, MPEG-2, TS
+	Any unsupported combination
+	Fallback: Split Parts
+	Existing pipeline
+	Handled safely by runSequentialSplitPipeline.
+	Pre-flight decision order
+1. Container and codec probe: Inspect via Mediabunny against the routing table above; route unsupported formats to runSequentialSplitPipeline.
+2. Chromium with showSaveFilePicker: Use direct disk streaming (requires only ~150 MB OPFS headroom for Pass 1 audio). Because browsers do not expose destination volume filesystem types, display a passive hint whenever inputFile.size exceeds 3.8 GiB ("External FAT32 drives cannot save files over 4 GB") and catch write DOMExceptions near the 4 GiB boundary.
+3. OPFS-only browsers (Firefox, Safari, older Android): Call navigator.storage.estimate() and request navigator.storage.persist(). Require free quota of at least 1.25 × inputFile.size + 150 MB; if insufficient (e.g., Incognito ~5% cap or low disk), fall back to runSequentialSplitPipeline.
+4. iOS and constrained mobile devices: Gate single-file OPFS export to modest jobs (initial cap: 1.5 GB or 30 minutes) with a foreground/Wake Lock warning. Above that threshold, route to split parts and surface the offline desktop app (.dmg / .exe).
+5. Mid-job recovery and orphan cleanup: Store all scratch files under /keep-voice-jobs/<jobId>/ guarded by a per-job Web Lock (navigator.locks). On app boot, delete any job directory whose lock is unheld. If Pass 1 or Pass 2 throws an unrecoverable error, fall back cleanly to runSequentialSplitPipeline.
+________________
+5. Edge cases and verification matrix
+* AAC priming at 48 kHz: One continuous encode introduces a single 1024-sample (**21.3 ms** at 48 kHz) priming delay. Compensate once via an MP4 edit list (elst) or measured audio timestamp shift; verify lip-sync at 0:01, 30:00, and 59:50.
+* iPhone VFR .mov: Verify exact variable frame durations (stts), display rotation (tkhd), and HDR10/HLG/Dolby Vision metadata (colr/dvcC) survive intact.
+* B-frame reordering: Verify both dts and pts produce valid composition offsets (ctts) with zero frame stutter.
+* start_time mismatch: Test a source where video starts at 0.033 s and audio at 0.000 s; verify the relative offset is preserved rather than independently zero-shifted.
+* Files past 4 GiB: Verify 64-bit chunk offsets (co64) and large mdat headers are written cleanly without 32-bit overflow.
+* Playback matrix: QuickTime Player, VLC, Chrome, Windows Media Player, and at least one NLE (Premiere Pro or DaVinci Resolve).
+________________
+6. Better music removal (commercial-safe, COEP-off compatible)
+Quality improvements share Pass 1's 48 kHz chunking pipeline and respect both commercial licensing and the COEP-off constraint (no SharedArrayBuffer WASM threads).
+Three tiers
+1. Tier 1 — Default (all devices, 48 kHz): Existing DSP + VAD-gated non-speech attenuation + DeepFilterNet post-cleanup stage.
+   * VAD gating behavior: Do not bypass non-speech regions (which would let loud intro/B-roll music leak through untouched). Whenever VAD detects music-only / non-speech frames, attenuate or mute with 100–200 ms soft crossfades (plus an optional low comfort-noise floor). This cleanly strips non-speech music while cutting neural/cleanup compute by 40–70%.
+   * DeepFilterNet cleanup: Self-host MIT/Apache-2.0 weights on R2 with SHA-256 verification and OPFS caching. Runs natively at 48 kHz (480-sample / 10 ms hop, 30 ms algorithmic delay). Test dual-mono vs. stereo handling and wet/dry blending so post-DSP residuals do not trigger metallic "musical noise."
+2. Tier 2 — Future hosted neural vocal separation (Desktop, opt-in, WebGPU-only): Deferred until commercially cleared weights (MIT/Apache-2.0/BSD code and training-data-cleared weights, or custom-trained weights) are secured. Do not bundle or host Meta HTDemucs, Open-Unmix umxl, or unverified UVR MDX-Net weights.
+3. Tier 3 — Bring Your Own .onnx (Desktop, WebGPU-gated for heavy models): Retain local user-supplied .onnx loading. Because COEP is OFF, ONNX Runtime Web cannot use multi-threaded WASM (SharedArrayBuffer); single-threaded wasm32 execution on 100–300 MB models will stall for hours and risk OOMing the wasm32 heap. Hard-gate heavy separation models to WebGPU (navigator.gpu + adapter check) with FP16/quantized execution; on non-WebGPU browsers, stay on Tier 1 or recommend the native desktop app.
+Evaluation discipline
+* Match Pass 1 chunk overlap and edge trimming to each model's receptive field (longer padding for neural separation than classical DSP).
+* Benchmark on worst-case material — speech over loud music, singing, and cartoons with continuous scores — evaluating both music bleed and speech artifacts across full 60-minute files, not just 15-second clips.
+________________
+7. Implementation phases
+Phase
+	Scope
+	Exit gate
+	0
+	Approve Mediabunny MPL-2.0 exception, 48 kHz standard, and commercial weight policy (DeepFilterNet hosted; HTDemucs/MDX-Net BYO-only).
+	Signed-off decision doc.
+	1
+	Mediabunny video packet copy to chunked StreamTarget with fastStart: 'reserve' and a dummy 48 kHz audio track.
+	3 GB HDR/VFR HEVC .mov, B-frame .mp4 (with start_time offset), VP9 .webm, and a file past 4 GiB (co64) all play cleanly across the player matrix.
+	2
+	48 kHz chunked decode, overlap-add DSP, persistent encoder chain, and OPFS .m4a/.webm temp container recording exact packet count.
+	60-minute file has zero seam clicks and stays in sync at start, middle, and end.
+	3
+	Chromium deferred-writable showSaveFilePicker sink, OPFS SyncAccessHandle sink + safe download lifecycle, and Web Locks orphan cleanup.
+	2 GB / 60 min desktop run stays inside memory budget; tab-kill orphan sweep verified.
+	4
+	Codec-to-container router, quota checks, FAT32 UI hint, fallback to split export, and mobile/Incognito QA.
+	1 GB / 30 min mobile test and Incognito quota fallback both pass cleanly.
+	5a (parallel from Phase 2)
+	R2-hosted, SHA-256-verified DeepFilterNet 48 kHz cleanup stage + VAD non-speech attenuation with soft crossfades.
+	Blind listening tests beat current DSP on worst-case suite with no metallic artifacts.
+	5b
+	WebGPU-only execution gate for heavy BYO .onnx models + OPFS hash-cached model loader (ready to host a future commercially cleared Tier 2 model).
+	Heavy BYO .onnx runs cleanly on WebGPU, disposes memory before Pass 2, and gracefully blocks non-WebGPU tabs.
+	Phases 1 and 2 remain the primary technical risk gates: if VFR, HDR, or >4 GiB co64 remuxing fails in Phase 1, stop and re-evaluate before building downstream sinks or UI.

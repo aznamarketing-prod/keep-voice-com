@@ -1,0 +1,33 @@
+# keep-voice.com robots.txt — Segmented Search, Live AI Retrieval & Training Policies
+
+# Search Engines & Live AI Retrieval Bots (Explicitly Allowed)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+# Default rule for all other well-behaved crawlers
+User-agent: *
+Allow: /
+Disallow: /assets/aistudio/
+
+Sitemap: https://keep-voice.com/sitemap.xml

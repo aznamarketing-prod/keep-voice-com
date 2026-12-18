@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#0B1220"/>
+    </linearGradient>
+    <linearGradient id="voice" x1="160" y1="110" x2="360" y2="402" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5EEAD4"/>
+      <stop offset="52%" stop-color="#14B8A6"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="40" y1="40" x2="472" y2="472" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#0F766E" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded app tile -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="94" stroke="url(#rim)" stroke-width="3"/>
+
+  <!-- Subtle muted outer bars (removed music) -->
+  <rect x="92" y="226" width="24" height="60" rx="12" fill="#64748B" fill-opacity="0.38"/>
+  <rect x="136" y="196" width="24" height="120" rx="12" fill="#64748B" fill-opacity="0.46"/>
+  <rect x="352" y="196" width="24" height="120" rx="12" fill="#64748B" fill-opacity="0.46"/>
+  <rect x="396" y="226" width="24" height="60" rx="12" fill="#64748B" fill-opacity="0.38"/>
+
+  <!-- Subtle diagonal mute stroke -->
+  <line x1="94" y1="344" x2="162" y2="168" stroke="#94A3B8" stroke-opacity="0.28" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Crisp glowing center voice wave (kept speech) -->
+  <rect x="184" y="156" width="28" height="200" rx="14" fill="url(#voice)"/>
+  <rect x="242" y="108" width="28" height="296" rx="14" fill="url(#voice)"/>
+  <rect x="300" y="156" width="28" height="200" rx="14" fill="url(#voice)"/>
+</svg>

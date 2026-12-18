@@ -1,0 +1,518 @@
+name: Build Desktop Installers & Publish to Cloudflare R2
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Upload the installers & LGPL FFmpeg source archives to Cloudflare R2 (untick for build-only)'
+        type: boolean
+        default: true
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+# Two runs must never upload to the same installer keys at once.
+concurrency:
+  group: desktop-installers-publish
+  cancel-in-progress: false
+
+env:
+  # Tag pushes always publish; manual runs follow the "publish" checkbox.
+  PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('manual-{0}', github.run_number) }}
+  FFMPEG_VERSION: '7.1.1'
+  FFMPEG_SOURCE_URL: 'https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz'
+  FFMPEG_SOURCE_SHA256: '733984395e0dbbe5c046abda2dc49a5544e7e0e1e2366bba849222ae9e3a03b1'
+  # Matching unmodified FFmpeg commit compiled by @mediabunny/aac-encoder v1.66.8 (LGPL-2.1-or-later)
+  FFMPEG_MEDIABUNNY_AAC_COMMIT: '60a2818f76dcd1fee3155b1791304af104a0fc1b'
+  # Immutable dated BtbN LGPL release + pinned SHA-256 (never pull mutable /latest)
+  BTBN_RELEASE_BASE: 'https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-16-12-43'
+  BTBN_WIN64_LGPL_ZIP: 'ffmpeg-n8.1.4-41-gffe6cbcbb3-win64-lgpl-8.1.zip'
+  BTBN_WIN64_LGPL_SHA256: '7b456e8a1e1ca626c3fd9ffdd29f0088de82a9292eb8530fa4c626703a8991e0'
+  PYINSTALLER_VERSION: '6.22.3'
+
+jobs:
+  # 1. Build LGPLv2.1-only FFmpeg from source for both Apple Silicon (arm64) and Intel (x86_64)
+  build-macos-ffmpeg-slice:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+            deploy_target: '11.0'
+          - arch: x86_64
+            runner: macos-15-intel
+            deploy_target: '11.0'
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Cache LGPLv2.1 FFmpeg slice (${{ matrix.arch }})
+        id: cache-ffmpeg
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ffmpeg-out/bin/ffmpeg
+            ffmpeg-out/bin/ffprobe
+            ffmpeg-src/ffmpeg-${{ env.FFMPEG_VERSION }}.tar.xz
+          key: lgpl-ffmpeg-${{ env.FFMPEG_VERSION }}-macos-${{ matrix.arch }}-v3
+
+      - name: Build LGPLv2.1 FFmpeg (${{ matrix.arch }})
+        if: steps.cache-ffmpeg.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          brew install nasm pkg-config
+          mkdir -p ffmpeg-src ffmpeg-out/bin
+          TARBALL="ffmpeg-src/ffmpeg-${FFMPEG_VERSION}.tar.xz"
+          curl -fsSL "$FFMPEG_SOURCE_URL" -o "$TARBALL"
+          ACTUAL_SHA256="$(shasum -a 256 "$TARBALL" | awk '{print $1}')"
+          if [ "$ACTUAL_SHA256" != "$FFMPEG_SOURCE_SHA256" ]; then
+            echo "::error::SHA-256 mismatch for $TARBALL (expected $FFMPEG_SOURCE_SHA256, got $ACTUAL_SHA256)."
+            exit 1
+          fi
+          tar -xf "$TARBALL" -C ffmpeg-src
+          cd "ffmpeg-src/ffmpeg-${FFMPEG_VERSION}"
+
+          export MACOSX_DEPLOYMENT_TARGET="${{ matrix.deploy_target }}"
+          ./configure \
+            --prefix="$(pwd)/../../ffmpeg-out" \
+            --disable-gpl \
+            --disable-nonfree \
+            --disable-version3 \
+            --disable-network \
+            --disable-debug \
+            --disable-doc \
+            --disable-ffplay \
+            --disable-autodetect \
+            --enable-videotoolbox \
+            --enable-audiotoolbox \
+            --enable-zlib \
+            --enable-bzlib \
+            --disable-iconv \
+            --extra-cflags="-mmacosx-version-min=${{ matrix.deploy_target }}" \
+            --extra-ldflags="-mmacosx-version-min=${{ matrix.deploy_target }}"
+          make -j"$(sysctl -n hw.ncpu)"
+          make install
+
+      - name: Assert LGPLv2.1 compliance & system-only dynamic links (${{ matrix.arch }})
+        run: |
+          set -euo pipefail
+          BUILDCONF="$(./ffmpeg-out/bin/ffmpeg -hide_banner -buildconf)"
+          echo "$BUILDCONF"
+          if echo "$BUILDCONF" | grep -Eqi -- '(^|[[:space:]])--enable-(gpl|nonfree|version3|libx264|libx265|libfdk)([^[:space:]]*)([[:space:]]|$)'; then
+            echo "::error::GPL or nonfree flag detected in macOS ${{ matrix.arch }} FFmpeg build."
+            exit 1
+          fi
+          # Ensure no Homebrew /opt/homebrew or /usr/local dylib leaks so binary works on clean customer Macs
+          if otool -L ./ffmpeg-out/bin/ffmpeg | grep -E '/opt/homebrew|/usr/local'; then
+            echo "::error::Non-system dynamic library linked in macOS ${{ matrix.arch }} FFmpeg binary."
+            exit 1
+          fi
+          lipo -info ./ffmpeg-out/bin/ffmpeg
+
+      - name: Upload macOS FFmpeg slice (${{ matrix.arch }})
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: macos-ffmpeg-${{ matrix.arch }}
+          path: |
+            ffmpeg-out/bin/ffmpeg
+            ffmpeg-out/bin/ffprobe
+            ffmpeg-src/ffmpeg-${{ env.FFMPEG_VERSION }}.tar.xz
+          if-no-files-found: error
+
+  # 2. Combine arm64 + x86_64 into a verified universal macOS DMG with replaceable Resources/bin/ffmpeg
+  build-macos-dmg:
+    needs: build-macos-ffmpeg-slice
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Download arm64 & x86_64 LGPL FFmpeg slices
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          pattern: macos-ffmpeg-*
+          path: macos-ffmpeg-slices
+
+      - name: Create & verify universal2 LGPL FFmpeg binaries (arm64 + x86_64)
+        run: |
+          set -euo pipefail
+          mkdir -p universal-bin
+          lipo -create \
+            macos-ffmpeg-slices/macos-ffmpeg-arm64/ffmpeg-out/bin/ffmpeg \
+            macos-ffmpeg-slices/macos-ffmpeg-x86_64/ffmpeg-out/bin/ffmpeg \
+            -output universal-bin/ffmpeg
+          lipo -create \
+            macos-ffmpeg-slices/macos-ffmpeg-arm64/ffmpeg-out/bin/ffprobe \
+            macos-ffmpeg-slices/macos-ffmpeg-x86_64/ffmpeg-out/bin/ffprobe \
+            -output universal-bin/ffprobe
+          chmod +x universal-bin/ffmpeg universal-bin/ffprobe
+
+          # Verify universal architecture slices AND LGPLv2.1 buildconf
+          LIPO_OUT="$(lipo -info universal-bin/ffmpeg)"
+          echo "$LIPO_OUT"
+          echo "$LIPO_OUT" | grep -q 'arm64'
+          echo "$LIPO_OUT" | grep -q 'x86_64'
+
+          BUILDCONF="$(./universal-bin/ffmpeg -hide_banner -buildconf)"
+          if echo "$BUILDCONF" | grep -Eqi -- '(^|[[:space:]])--enable-(gpl|nonfree|version3|libx264|libx265|libfdk)([^[:space:]]*)([[:space:]]|$)'; then
+            echo "::error::GPL or nonfree flag detected in universal macOS FFmpeg binary."
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+
+      - name: Run GPL-3.0-or-later & FFmpeg license audit
+        run: node scripts/audit-licenses.mjs
+
+      - name: Export desktop sources
+        run: node scripts/export-desktop-sources.ts .
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.11'
+
+      - name: Check Python can load Tk
+        run: python -c "import tkinter; print('Tk', tkinter.TkVersion)"
+
+      - name: Build KeepVoice-Mac.dmg (with replaceable LGPL Resources/bin/ffmpeg)
+        env:
+          KEEP_VOICE_FFMPEG_PATH: ${{ github.workspace }}/universal-bin/ffmpeg
+          KEEP_VOICE_FFPROBE_PATH: ${{ github.workspace }}/universal-bin/ffprobe
+        run: |
+          set -euo pipefail
+          cd keep-voice-desktop
+          python -m venv system/.venv
+          source system/.venv/bin/activate
+          python -m pip install --upgrade pip "pyinstaller==${PYINSTALLER_VERSION}"
+          python -m pip install -r system/app/requirements.txt
+          bash Build_Mac_DMG.command
+          test -s KeepVoice-Mac.dmg || { echo "::error::KeepVoice-Mac.dmg is missing or empty."; exit 1; }
+          MOUNT_VERIFY="/tmp/verify-keep-voice-dmg"
+          mkdir -p "$MOUNT_VERIFY"
+          trap 'hdiutil detach "$MOUNT_VERIFY" -force >/dev/null 2>&1 || true; rmdir "$MOUNT_VERIFY" >/dev/null 2>&1 || true' EXIT
+          hdiutil attach -readonly -nobrowse -noverify -mountpoint "$MOUNT_VERIFY" KeepVoice-Mac.dmg >/dev/null
+          test -x "$MOUNT_VERIFY/KeepVoice.app/Contents/Resources/bin/ffmpeg" || {
+            echo "::error::Standalone replaceable ffmpeg missing inside sealed KeepVoice-Mac.dmg.";
+            exit 1;
+          }
+          test -f "$MOUNT_VERIFY/KeepVoice.app/Contents/Resources/THIRD_PARTY_NOTICES.md" || {
+            echo "::error::THIRD_PARTY_NOTICES.md missing inside sealed KeepVoice-Mac.dmg.";
+            exit 1;
+          }
+          test -f "$MOUNT_VERIFY/KeepVoice.app/Contents/Resources/LICENSE" || {
+            echo "::error::LICENSE missing inside sealed KeepVoice-Mac.dmg.";
+            exit 1;
+          }
+          codesign --verify --deep --strict --verbose=2 "$MOUNT_VERIFY/KeepVoice.app" || {
+            echo "::error::KeepVoice.app code signature seal is invalid inside KeepVoice-Mac.dmg.";
+            exit 1;
+          }
+          hdiutil detach "$MOUNT_VERIFY" -force >/dev/null 2>&1 || true
+          shasum -a 256 KeepVoice-Mac.dmg > KeepVoice-Mac.dmg.sha256
+          cat KeepVoice-Mac.dmg.sha256
+          ls -lh KeepVoice-Mac.dmg
+
+      - name: Upload macOS DMG artifact & checksum
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: KeepVoice-Mac-DMG
+          path: |
+            keep-voice-desktop/KeepVoice-Mac.dmg
+            keep-voice-desktop/KeepVoice-Mac.dmg.sha256
+          if-no-files-found: error
+
+  # 3. Build Windows LGPLv2.1 installer (--onedir with standalone replaceable bin\ffmpeg.exe)
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+
+      - name: Run GPL-3.0-or-later & FFmpeg license audit
+        run: node scripts/audit-licenses.mjs
+
+      - name: Export desktop sources
+        run: node scripts/export-desktop-sources.ts .
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.11'
+          architecture: 'x64'
+
+      - name: Assert 64-bit Windows Python
+        run: |
+          python -c "import struct; bits = struct.calcsize('P') * 8; print(f'Python pointer width: {bits}-bit'); assert bits == 64, f'Expected 64-bit Python, got {bits}-bit'"
+
+      - name: Download & verify pinned BtbN LGPL FFmpeg (win64-lgpl)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path "$PWD\lgpl-ffmpeg" | Out-Null
+
+          $assetName = $env:BTBN_WIN64_LGPL_ZIP
+          $expectedHash = $env:BTBN_WIN64_LGPL_SHA256.ToLowerInvariant()
+          Write-Host "Downloading pinned BtbN LGPL archive: $assetName"
+
+          $zipPath = "$PWD\lgpl-ffmpeg\$assetName"
+          Invoke-WebRequest -Uri "$env:BTBN_RELEASE_BASE/$assetName" -OutFile $zipPath
+
+          $actualHash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualHash -ne $expectedHash) {
+            throw "SHA-256 mismatch for $assetName (expected $expectedHash, got $actualHash)."
+          }
+
+          Expand-Archive -Path $zipPath -DestinationPath "$PWD\lgpl-ffmpeg\extracted" -Force
+          $ffmpegExe = Get-ChildItem -Path "$PWD\lgpl-ffmpeg\extracted" -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
+          $ffprobeExe = Get-ChildItem -Path "$PWD\lgpl-ffmpeg\extracted" -Recurse -Filter "ffprobe.exe" | Select-Object -First 1
+          if (-not $ffmpegExe -or -not $ffprobeExe) { throw "Extracted BtbN LGPL archive missing ffmpeg.exe or ffprobe.exe." }
+
+          # Hard LGPL compliance check before packaging:
+          # BtbN win64-lgpl uses --enable-version3 (LGPLv3, 100% compatible with GPL-3.0-or-later)
+          # while keeping --enable-gpl, --enable-nonfree, libx264, libx265, and libfdk disabled.
+          $buildconf = (& $ffmpegExe.FullName -hide_banner -buildconf 2>&1) -join "`n"
+          Write-Host $buildconf
+          if ($buildconf -match '(?i)(^|\s)--enable-(gpl|nonfree|libx264|libx265|libfdk)(\S*)(\s|$)') {
+            throw "GPL or nonfree flag detected in Windows FFmpeg binary."
+          }
+
+          "KEEP_VOICE_FFMPEG_PATH=$($ffmpegExe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "KEEP_VOICE_FFPROBE_PATH=$($ffprobeExe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build replaceable Windows --onedir app & KeepVoice-Windows.exe installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Assert-Ok([string]$what) {
+            if ($LASTEXITCODE -ne 0) { throw "$what failed with exit code $LASTEXITCODE." }
+          }
+          $repoRoot = (Get-Location).Path
+          Set-Location keep-voice-desktop
+          $root = (Get-Location).Path
+
+          python -m venv system\.venv; Assert-Ok 'Creating the virtual environment'
+          $py = Join-Path $root 'system\.venv\Scripts\python.exe'
+          & $py -m pip install --upgrade pip "pyinstaller==$env:PYINSTALLER_VERSION"; Assert-Ok 'Installing pip and PyInstaller'
+          & $py -m pip install -r system\app\requirements.txt; Assert-Ok 'Installing app requirements'
+
+          New-Item -ItemType Directory -Force -Path system\build_work\icons | Out-Null
+          & $py system\app\make_icons.py system\build_work\icons; Assert-Ok 'Generating icons'
+          if (-not (Test-Path system\build_work\icons\app_icon.ico)) { throw 'app_icon.ico was not generated.' }
+
+          # LGPLv2.1 Section 6: Build --onedir so bin\ffmpeg.exe stays standalone and user-replaceable
+          & $py -m PyInstaller --noconfirm --clean --windowed --onedir `
+            --name "KeepVoice" `
+            --distpath "$root\system\build_work\dist" `
+            --workpath "$root\system\build_work\work" `
+            --specpath "$root\system\build_work" `
+            --icon "$root\system\build_work\icons\app_icon.ico" `
+            --add-data "$root\system\build_work\icons;icons" `
+            --collect-all customtkinter `
+            --collect-all tkinterdnd2 `
+            "$root\system\app\keep_voice_desktop.py"
+          Assert-Ok 'PyInstaller --onedir'
+
+          $appDir = Join-Path $root 'system\build_work\dist\KeepVoice'
+          $binDir = Join-Path $appDir 'bin'
+          New-Item -ItemType Directory -Force -Path $binDir | Out-Null
+          Copy-Item -Force $env:KEEP_VOICE_FFMPEG_PATH (Join-Path $binDir 'ffmpeg.exe')
+          Copy-Item -Force $env:KEEP_VOICE_FFPROBE_PATH (Join-Path $binDir 'ffprobe.exe')
+          Copy-Item -Force (Join-Path $repoRoot 'THIRD_PARTY_NOTICES.md') (Join-Path $appDir 'THIRD_PARTY_NOTICES.md')
+          Copy-Item -Force (Join-Path $repoRoot 'LICENSE') (Join-Path $appDir 'LICENSE')
+          Copy-Item -Force (Join-Path $repoRoot 'NOTICE') (Join-Path $appDir 'NOTICE')
+
+          if (-not (Test-Path (Join-Path $binDir 'ffmpeg.exe'))) { throw 'Standalone replaceable bin\ffmpeg.exe missing.' }
+
+          # Wrap the --onedir layout in a clean per-user Inno Setup installer KeepVoice-Windows.exe
+          # so users get one familiar .exe download while bin\ffmpeg.exe remains freely replaceable on disk.
+          $isccCmd = Get-Command iscc.exe -ErrorAction SilentlyContinue
+          $isccPath = if ($isccCmd) { $isccCmd.Source } else { $null }
+          if (-not $isccPath) {
+            $candidate = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+            if (Test-Path $candidate) { $isccPath = $candidate }
+          }
+          if (-not $isccPath) { throw 'Inno Setup (ISCC.exe) not found on runner.' }
+
+          $issPath = Join-Path $root 'system\build_work\keepvoice.iss'
+          @"
+          [Setup]
+          AppName=keep-voice.com
+          AppVersion=1.0.0
+          AppPublisher=AZNA Marketing
+          AppPublisherURL=https://keep-voice.com
+          DefaultDirName={autopf}\KeepVoice
+          PrivilegesRequired=lowest
+          OutputDir=$root
+          OutputBaseFilename=KeepVoice-Windows
+          SetupIconFile=$root\system\build_work\icons\app_icon.ico
+          Compression=lzma2
+          SolidCompression=yes
+          ArchitecturesAllowed=x64compatible
+          ArchitecturesInstallIn64BitMode=x64compatible
+
+          [Files]
+          Source: "$appDir\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+          [Icons]
+          Name: "{autoprograms}\keep-voice.com"; Filename: "{app}\KeepVoice.exe"
+          Name: "{autodesktop}\keep-voice.com"; Filename: "{app}\KeepVoice.exe"; Tasks: desktopicon
+
+          [Tasks]
+          Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"
+
+          [Run]
+          Filename: "{app}\KeepVoice.exe"; Description: "Launch keep-voice.com"; Flags: nowait postinstall skipifsilent
+          "@ | Set-Content -Path $issPath -Encoding utf8
+
+          & $isccPath $issPath; Assert-Ok 'Inno Setup installer packaging'
+
+          $exe = Get-Item KeepVoice-Windows.exe -ErrorAction SilentlyContinue
+          if (-not $exe -or $exe.Length -le 0) { throw 'KeepVoice-Windows.exe is missing or empty.' }
+          $exeHash = (Get-FileHash -Path $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$exeHash  KeepVoice-Windows.exe" | Set-Content -Path (Join-Path $root 'KeepVoice-Windows.exe.sha256') -Encoding ascii
+          Get-Content (Join-Path $root 'KeepVoice-Windows.exe.sha256')
+          $exe | Format-List Name, Length
+
+      - name: Upload Windows EXE installer artifact & checksum
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: KeepVoice-Windows-EXE
+          path: |
+            keep-voice-desktop/KeepVoice-Windows.exe
+            keep-voice-desktop/KeepVoice-Windows.exe.sha256
+          if-no-files-found: error
+
+  # 4. Combine verifiable SHA256SUMS.txt manifest for all desktop installers
+  publish-checksums:
+    needs: [build-macos-dmg, build-windows-exe]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download macOS & Windows checksum artifacts
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          pattern: KeepVoice-*
+          path: installer-artifacts
+
+      - name: Assemble SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          cat \
+            installer-artifacts/KeepVoice-Mac-DMG/KeepVoice-Mac.dmg.sha256 \
+            installer-artifacts/KeepVoice-Windows-EXE/KeepVoice-Windows.exe.sha256 \
+            | tr -d '\r' > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload SHA256SUMS.txt artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: KeepVoice-SHA256SUMS
+          path: SHA256SUMS.txt
+          if-no-files-found: error
+
+  # 5. Environment-protected upload to Cloudflare R2 (requires maintainer approval in 'release' environment)
+  publish-to-r2:
+    needs: [build-macos-ffmpeg-slice, build-macos-dmg, build-windows-exe, publish-checksums]
+    if: env.PUBLISH == 'true'
+    environment: release
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME || 'keep-voice-downloads' }}
+    steps:
+      - name: Checkout tagged repository source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Download installer, checksum & FFmpeg source artifacts
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          path: release-artifacts
+
+      - name: Verify R2 credentials & upload installers, checksums & corresponding sources
+        run: |
+          set -euo pipefail
+          if [ -z "$R2_ACCOUNT_ID" ] || [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "::error::Cannot publish: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID or R2_SECRET_ACCESS_KEY secret is not configured in the 'release' environment."
+            exit 1
+          fi
+          if ! command -v aws >/dev/null 2>&1; then
+            echo "::error::Cannot publish: the AWS CLI is not available on this runner."
+            exit 1
+          fi
+
+          ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+
+          aws s3 cp release-artifacts/KeepVoice-Mac-DMG/KeepVoice-Mac.dmg "s3://${R2_BUCKET_NAME}/KeepVoice-Mac.dmg" \
+            --endpoint-url "$ENDPOINT" \
+            --content-type "application/x-apple-diskimage" \
+            --content-disposition 'attachment; filename="KeepVoice-Mac.dmg"' \
+            --cache-control "public, max-age=3600"
+
+          aws s3 cp release-artifacts/KeepVoice-Windows-EXE/KeepVoice-Windows.exe "s3://${R2_BUCKET_NAME}/KeepVoice-Windows.exe" \
+            --endpoint-url "$ENDPOINT" \
+            --content-type "application/vnd.microsoft.portable-executable" \
+            --content-disposition 'attachment; filename="KeepVoice-Windows.exe"' \
+            --cache-control "public, max-age=3600"
+
+          aws s3 cp release-artifacts/KeepVoice-SHA256SUMS/SHA256SUMS.txt "s3://${R2_BUCKET_NAME}/SHA256SUMS.txt" \
+            --endpoint-url "$ENDPOINT" \
+            --content-type "text/plain; charset=utf-8" \
+            --cache-control "public, max-age=300"
+
+          SRC_TAR="release-artifacts/macos-ffmpeg-arm64/ffmpeg-src/ffmpeg-${FFMPEG_VERSION}.tar.xz"
+          aws s3 cp "$SRC_TAR" "s3://${R2_BUCKET_NAME}/sources/ffmpeg-${FFMPEG_VERSION}.tar.xz" \
+            --endpoint-url "$ENDPOINT" \
+            --content-type "application/x-xz" \
+            --cache-control "public, max-age=86400"
+
+          aws s3 cp THIRD_PARTY_NOTICES.md "s3://${R2_BUCKET_NAME}/sources/THIRD_PARTY_NOTICES.md" \
+            --endpoint-url "$ENDPOINT" \
+            --content-type "text/markdown; charset=utf-8" \
+            --cache-control "public, max-age=3600"
+
+          aws s3 cp LICENSE "s3://${R2_BUCKET_NAME}/sources/LICENSE" \
+            --endpoint-url "$ENDPOINT" \
+            --content-type "text/plain; charset=utf-8" \
+            --cache-control "public, max-age=86400"
+
+          aws s3 cp NOTICE "s3://${R2_BUCKET_NAME}/sources/NOTICE" \
+            --endpoint-url "$ENDPOINT" \
+            --content-type "text/plain; charset=utf-8" \
+            --cache-control "public, max-age=86400"
+
+          git archive --format=tar.gz --prefix="keep-voice-${RELEASE_TAG}/" HEAD > "keep-voice-${RELEASE_TAG}-src.tar.gz"
+          aws s3 cp "keep-voice-${RELEASE_TAG}-src.tar.gz" "s3://${R2_BUCKET_NAME}/sources/keep-voice-${RELEASE_TAG}-src.tar.gz" \
+            --endpoint-url "$ENDPOINT" \
+            --content-type "application/gzip" \
+            --cache-control "public, max-age=86400"
+
+          git init ffmpeg-mediabunny-src
+          git -C ffmpeg-mediabunny-src remote add origin https://git.ffmpeg.org/ffmpeg.git
+          git -C ffmpeg-mediabunny-src fetch --depth 1 origin "${FFMPEG_MEDIABUNNY_AAC_COMMIT}"
+          git -C ffmpeg-mediabunny-src checkout --detach "${FFMPEG_MEDIABUNNY_AAC_COMMIT}"
+          RESOLVED_COMMIT="$(git -C ffmpeg-mediabunny-src rev-parse HEAD)"
+          if [ "$RESOLVED_COMMIT" != "$FFMPEG_MEDIABUNNY_AAC_COMMIT" ]; then
+            echo "::error::FFmpeg commit mismatch for @mediabunny/aac-encoder source archive (expected $FFMPEG_MEDIABUNNY_AAC_COMMIT, got $RESOLVED_COMMIT)."
+            exit 1
+          fi
+          git -C ffmpeg-mediabunny-src archive --format=tar.gz --prefix="ffmpeg-${FFMPEG_MEDIABUNNY_AAC_COMMIT}/" HEAD > ffmpeg-60a2818f76dc.tar.gz
+          aws s3 cp ffmpeg-60a2818f76dc.tar.gz "s3://${R2_BUCKET_NAME}/sources/ffmpeg-60a2818f76dc.tar.gz" \
+            --endpoint-url "$ENDPOINT" \
+            --content-type "application/gzip" \
+            --cache-control "public, max-age=86400"

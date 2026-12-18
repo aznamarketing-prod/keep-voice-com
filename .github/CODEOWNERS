@@ -1,0 +1,11 @@
+# Require maintainer review on CI workflows, legal notices, and dependency/license guards.
+# Replace @aznamarketing-prod below if using a dedicated organization team (e.g. @aznamarketing-prod/maintainers).
+/.github/                      @aznamarketing-prod
+/LICENSE                       @aznamarketing-prod
+/NOTICE                        @aznamarketing-prod
+/THIRD_PARTY_NOTICES.md        @aznamarketing-prod
+/SECURITY.md                   @aznamarketing-prod
+/CONTRIBUTING.md               @aznamarketing-prod
+/scripts/audit-licenses.mjs    @aznamarketing-prod
+/bun.lock                      @aznamarketing-prod
+/bunfig.toml                   @aznamarketing-prod
