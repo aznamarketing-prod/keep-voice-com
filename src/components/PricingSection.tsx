@@ -13,7 +13,7 @@ interface PricingSectionProps {
 }
 
 const LTR_TOKEN_PATTERN =
-  /(keep-voice\.com|GPL-3\.0-or-later|GPL-3\.0|Ko-fi|AZNA Marketing|16 GB RAM|RAM 16 GB|~?\d+\s?MB|01_|02_|\.dmg|\.exe|\.onnx|\.mp4|100%|\bMac\b|\bWindows(?:\s+\d+)?\b|\bCPU\b|\bONNX\b|\bMP4\b|\bMOV\b|\bMKV\b|\bWEBM\b|\bMP3\b|\bWAV\b|\bAAC\b|\b1080p\b|\b720p\b|\b4K\b|\bHD\b|\$\d+)/g;
+  /(keep-voice\.com|Keep Voice|GPL-3\.0-or-later|GPL-3\.0|Ko-fi|AZNA Marketing|16 GB RAM|RAM 16 GB|~?\d+\s?MB|01_|02_|\.dmg|\.exe|\.onnx|\.mp4|100%|\bMac\b|\bWindows(?:\s+\d+)?\b|\bCPU\b|\bONNX\b|\bMP4\b|\bMOV\b|\bMKV\b|\bWEBM\b|\bMP3\b|\bWAV\b|\bAAC\b|\b1080p\b|\b720p\b|\b4K\b|\bHD\b|\$\d+)/g;
 
 export function renderBidiText(text: string, isRtl: boolean): React.ReactNode {
   if (!isRtl) return text;

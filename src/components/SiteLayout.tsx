@@ -234,11 +234,11 @@ export default function SiteLayout() {
         ref={headerRef}
         className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md"
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 lg:gap-6 px-3 sm:px-4 md:px-6 h-16">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 sm:gap-4 lg:gap-6 px-2.5 sm:px-4 md:px-6 h-16">
           {/* Zone 1: Brand Mark & Wordmark */}
           <Link
             to={getPathForRoute('studio')}
-            className="inline-flex items-center gap-2 sm:gap-2.5 font-display text-[15px] sm:text-base md:text-lg font-extrabold tracking-tight text-slate-900 hover:text-teal-700 transition-colors whitespace-nowrap min-w-0 shrink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-md"
+            className="inline-flex items-center gap-1.5 sm:gap-2.5 font-display text-[13px] sm:text-base md:text-lg font-extrabold tracking-tight text-slate-900 hover:text-teal-700 transition-colors whitespace-nowrap min-w-0 shrink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-md"
           >
             <img
               src="/icon.svg"
@@ -247,7 +247,9 @@ export default function SiteLayout() {
               referrerPolicy="no-referrer"
               className="h-6 w-6 sm:h-7 sm:w-7 rounded-lg shrink-0"
             />
-            <span dir="ltr" className="truncate">keep-voice.com</span>
+            <span dir="ltr" className="truncate">
+              keep-voice<span className="hidden sm:inline">.com</span>
+            </span>
           </Link>
 
           {/* Zone 2: 5 Clean Single-Line Navigation Links */}
@@ -434,7 +436,7 @@ export default function SiteLayout() {
           </nav>
 
           {/* Zone 3: Language Switcher (always visible) + Share + Primary Action (+ Mobile Menu Button on < lg) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <div ref={langDropdownRef} className="relative">
               <button
                 type="button"
@@ -443,7 +445,7 @@ export default function SiteLayout() {
                 aria-haspopup="menu"
                 aria-label={chrome.chooseLanguageAria}
                 data-testid="header-language-switcher"
-                className={`inline-flex items-center gap-1 rounded-lg border px-2 sm:px-2.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors min-h-[40px] touch-manipulation ${
+                className={`inline-flex items-center gap-1 rounded-lg border px-1.5 sm:px-2.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors min-h-[40px] touch-manipulation ${
                   langActive || openDropdown === 'lang'
                     ? 'border-teal-300 bg-teal-50 text-teal-800'
                     : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900'
@@ -452,7 +454,7 @@ export default function SiteLayout() {
                 <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span dir="ltr">{chrome.langCode}</span>
                 <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform ${
+                  className={`hidden sm:block h-3.5 w-3.5 transition-transform ${
                     openDropdown === 'lang' ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
@@ -462,7 +464,7 @@ export default function SiteLayout() {
               {openDropdown === 'lang' && (
                 <div
                   role="menu"
-                  className="absolute end-0 mt-2 w-64 sm:w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10 z-50 grid grid-cols-2 gap-1"
+                  className="fixed top-[60px] inset-x-3 mx-auto w-[min(18rem,calc(100vw-1.5rem))] sm:mx-0 sm:inset-x-auto sm:absolute sm:top-full sm:mt-2 sm:end-0 sm:w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10 z-50 grid grid-cols-2 gap-1"
                 >
                   {LOCALE_REGISTRY.map((item) => {
                     const itemClass = `flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-start text-xs font-semibold transition-colors min-h-[38px] ${
@@ -666,7 +668,12 @@ export default function SiteLayout() {
               >
                 {chrome.mobileMenu.downloadButton}
               </button>
-              <ShareButton locale={effectiveLocale} route={activeRoute} variant="inline" />
+              <ShareButton
+                locale={effectiveLocale}
+                route={activeRoute}
+                variant="inline"
+                menuPlacement="top"
+              />
             </div>
           </nav>
         )}
@@ -699,8 +706,8 @@ export default function SiteLayout() {
       {/* Clean Light Editorial Footer (100% Crawlable Internal Links) */}
       <footer className="border-t border-slate-200 bg-slate-50/80 py-10 px-4 text-xs text-slate-600">
         <div className="mx-auto max-w-6xl space-y-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8">
-            <div className="sm:col-span-2 md:col-span-3 space-y-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
+            <div className="sm:col-span-2 lg:col-span-3 space-y-2.5">
               <Link
                 to={getPathForRoute('studio')}
                 className="inline-flex items-center gap-2 font-display text-base font-extrabold text-slate-900 hover:text-teal-700 transition-colors"
@@ -729,7 +736,7 @@ export default function SiteLayout() {
               </p>
             </div>
 
-            <div className="md:col-span-3 space-y-2.5">
+            <div className="lg:col-span-3 space-y-2.5">
               <p className="font-semibold text-slate-900">{chrome.footer.colUseCases}</p>
               <ul className="space-y-2">
                 {USE_CASE_ORDER.map((id) => (
@@ -745,7 +752,7 @@ export default function SiteLayout() {
               </ul>
             </div>
 
-            <div className="md:col-span-2 space-y-2.5">
+            <div className="lg:col-span-2 space-y-2.5">
               <p className="font-semibold text-slate-900">{chrome.footer.colApps}</p>
               <ul className="space-y-2">
                 <li>
@@ -810,7 +817,7 @@ export default function SiteLayout() {
               </ul>
             </div>
 
-            <div className="md:col-span-2 space-y-2.5">
+            <div className="lg:col-span-2 space-y-2.5">
               <p className="font-semibold text-slate-900">{chrome.footer.colLanguages}</p>
               <ul className="grid grid-cols-2 gap-x-2 gap-y-2">
                 {LOCALE_REGISTRY.map((item) => (
@@ -844,7 +851,7 @@ export default function SiteLayout() {
               </div>
             </div>
 
-            <div className="md:col-span-2 space-y-2.5">
+            <div className="lg:col-span-2 space-y-2.5">
               <p className="font-semibold text-slate-900">{chrome.footer.colLegal}</p>
               <ul className="space-y-2">
                 <li>
