@@ -2,6 +2,15 @@
 
 ## v1.0.0 — Clean Public Open-Source Release Baseline (2026-12-17)
 
+- **2026-12-18 Post-Export Share Keep Voice Dropdown, Ko-fi Support CTA & Mobile/Tablet UI Polish:**
+  - **Paths:** `src/content/shareLabels.ts`, `src/components/ShareButton.tsx`, `src/components/PricingSection.tsx`, `src/components/SiteLayout.tsx`, `src/components/PWAInstallButton.tsx`, `src/components/StudioView.tsx`, `src/content/localizationAndPricing.test.ts`, `src/components/ShareButton.test.tsx`
+  - **Rationale:**
+    - Renamed `"Copy link"` to `"Copy keep-voice.com link"` (and localized equivalents + copied confirmation) across all 10 web locales (`en`, `de`, `fr`, `ar`, `ur`, `fa`, `bn`, `ms`, `id`, `tr`) so users never confuse sharing the website with sharing their private video.
+    - Redesigned the post-export Studio card (`ShareButton` `variant="card"`) so all sharing actions (device share, copy `keep-voice.com` link, WhatsApp, Telegram, X, Facebook, Email) live inside a unified **"Share Keep Voice"** dropdown paired with a direct external **Support on Ko-fi** button, and updated `postExportBody` across all 10 locales to mention both sharing and optional Ko-fi support.
+    - Isolated `Keep Voice` in `<bdi dir="ltr">` inside `renderBidiText` and numeric/unit post-export stats inside `StudioView.tsx` for clean RTL rendering (`ar`, `ur`, `fa`).
+    - Fixed 5 mobile (`375px`) and tablet (`768px`) UI/UX issues verified via live headless Chromium inspection: centered `< sm` header Share and Language popovers cleanly inside the viewport (eliminating 44px left-edge clipping), added viewport-aware upward/horizontal auto-flip positioning on `ShareButton` dropdowns (and `menuPlacement="top"` in the mobile drawer), prevented header brand truncation on `375px` screens, prevented awkward `"File)"` orphan wrapping on the mobile Export Mode toggle, and deferred the 5-column footer grid to `lg` so `768px` tablet footers render cleanly without `support@keep-voice.com` wrapping.
+  - **Checks run:** `bun run test`, `node scripts/audit-licenses.mjs`, `compile_applet`, `lint_applet`, and headless Chromium visual verification at `375×812` and `768×1024` across `en`, `de`, and `ar`.
+  - **Outstanding:** Push branch to `aznamarketing-prod/keep-voice-com` with DCO `Signed-off-by` and merge PR after CI turns green (web-only change; no new desktop release tag required).
 - **2026-12-18 Localization, Mobile/Tablet UX & Desktop App Language Switcher:**
   - **Paths:** `src/styles.css`, `src/components/SiteLayout.tsx`, `src/components/StudioView.tsx`, `src/audio/videoPlanner.ts`, `src/audio/ffmpegPipeline.ts`, `src/content/studioWorkspace.ts`, `src/content/desktopDownloadUi.ts`, `src/components/DesktopProModal.tsx`, `src/components/MacInstallGuide.tsx`, `src/components/PriorityPage.tsx`, `src/routes/mac.tsx`, `src/routes/windows.tsx`, `src/content/offlineTrust.ts`, `src/content/siteChrome.ts`, `src/content/pricing.ts`, `src/content/priorityPages.ts`, `src/desktop/desktopPackageGenerator.ts`, `src/content/localizationAndPricing.test.ts`, `src/audio/videoPlanner.test.ts`, `src/desktop/desktopPackageGenerator.test.ts`, `.gitignore`
   - **Rationale:**

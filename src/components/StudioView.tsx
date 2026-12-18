@@ -2338,7 +2338,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                     disabled={isProcessing}
                     aria-disabled={singlePassBlocked}
                     aria-describedby={singlePassBlocked ? 'single-pass-blocked-note' : undefined}
-                    className={`rounded-lg px-2 py-2 text-xs font-semibold transition-colors min-h-[38px] whitespace-normal sm:whitespace-nowrap text-center leading-snug ${
+                    className={`rounded-lg px-1.5 sm:px-2 py-2 text-[11px] sm:text-xs font-semibold transition-colors min-h-[38px] whitespace-normal sm:whitespace-nowrap text-center leading-snug ${
                       singlePassBlocked ? 'cursor-not-allowed opacity-45 ' : ''
                     }${
                       processingMode === 'direct'
@@ -2352,7 +2352,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                     type="button"
                     onClick={() => setProcessingMode('split')}
                     disabled={isProcessing}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold transition-colors min-h-[38px] whitespace-normal sm:whitespace-nowrap text-center leading-snug ${
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-1.5 sm:px-2 py-2 text-[11px] sm:text-xs font-semibold transition-colors min-h-[38px] whitespace-normal sm:whitespace-nowrap text-center leading-snug ${
                       processingMode === 'split'
                         ? 'bg-teal-700 text-white shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -2577,8 +2577,10 @@ export const StudioView: React.FC<StudioViewProps> = ({
                         {exportDeliveryNote ?? result.outputFileName}
                       </p>
                       <p className="text-slate-500 font-mono-tabular">
-                        {formatBytes(resultBytesWritten || result.videoBlob.size)} · -
-                        {result.musicRemovedDb} dB music ·{' '}
+                        <bdi dir="ltr">
+                          {formatBytes(resultBytesWritten || result.videoBlob.size)}
+                        </bdi>{' '}
+                        · <bdi dir="ltr">-{result.musicRemovedDb} dB</bdi> music ·{' '}
                         {result.remuxStrategy === 'stream-copy'
                           ? 'Original quality'
                           : result.remuxStrategy === 'split-parts'

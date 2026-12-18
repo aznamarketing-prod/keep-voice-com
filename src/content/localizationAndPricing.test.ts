@@ -455,4 +455,36 @@ describe('Localization, Free Open-Source Parity, Content-Ban, Hreflang & RTL Log
     assert.ok(studioViewSrc.includes('data-testid="slow-oneshot-suggestion"'));
     assert.ok(studioViewSrc.includes('terminateActiveFfmpegWorker'));
   });
+
+  it('uses unambiguous keep-voice.com copy-link wording, Share Keep Voice dropdown label, and Ko-fi support copy across all 10 locales', () => {
+    for (const locale of ALL_LOCALES) {
+      const labels = SHARE_LABELS_BY_LOCALE[locale];
+      assert.ok(
+        labels.shareKeepVoiceLabel.includes('Keep Voice'),
+        `Missing "Keep Voice" in shareKeepVoiceLabel for ${locale}`
+      );
+      assert.ok(
+        labels.copyLink.includes('keep-voice.com'),
+        `copyLink in ${locale} must explicitly name keep-voice.com (got "${labels.copyLink}")`
+      );
+      assert.ok(
+        labels.copied.includes('keep-voice.com'),
+        `copied confirmation in ${locale} must explicitly name keep-voice.com (got "${labels.copied}")`
+      );
+      assert.ok(
+        labels.postExportBody.includes('keep-voice.com') && labels.postExportBody.includes('Ko-fi'),
+        `postExportBody in ${locale} must mention both keep-voice.com and Ko-fi`
+      );
+      assert.equal(
+        /^copy link$/i.test(labels.copyLink.trim()),
+        false,
+        `Ambiguous bare "Copy link" found in ${locale}`
+      );
+    }
+
+    const shareBtnSrc = readFileSync('src/components/ShareButton.tsx', 'utf8');
+    assert.ok(shareBtnSrc.includes('data-testid="post-export-share-card"'));
+    assert.ok(shareBtnSrc.includes('data-testid="post-export-share-trigger"'));
+    assert.ok(shareBtnSrc.includes('data-testid="post-export-kofi-link"'));
+  });
 });

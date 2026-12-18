@@ -23,7 +23,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
       <button
         type="button"
         onClick={onFallbackSelectVideo}
-        className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg bg-teal-700 px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 whitespace-nowrap shrink-0 min-h-[40px] touch-manipulation leading-relaxed"
+        className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg bg-teal-700 px-2 sm:px-4 py-2 text-[11px] sm:text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 whitespace-nowrap shrink-0 min-h-[40px] touch-manipulation leading-relaxed"
       >
         {labels.chooseVideo}
       </button>
@@ -35,7 +35,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
       <button
         type="button"
         onClick={() => void install()}
-        className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg bg-teal-700 px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 whitespace-nowrap shrink-0 min-h-[40px] touch-manipulation leading-relaxed"
+        className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg bg-teal-700 px-2 sm:px-4 py-2 text-[11px] sm:text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 whitespace-nowrap shrink-0 min-h-[40px] touch-manipulation leading-relaxed"
       >
         <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
         <span className="sm:hidden">{labels.installMobile}</span>
@@ -50,7 +50,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg border border-slate-300 bg-white px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 whitespace-nowrap shrink-0 min-h-[40px] touch-manipulation leading-relaxed"
+          className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg border border-slate-300 bg-white px-2 sm:px-4 py-2 text-[11px] sm:text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 whitespace-nowrap shrink-0 min-h-[40px] touch-manipulation leading-relaxed"
         >
           {labels.installIos}
         </button>
@@ -101,7 +101,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
     <button
       type="button"
       onClick={onFallbackSelectVideo}
-      className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg bg-teal-700 px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 whitespace-nowrap shrink-0 min-h-[40px] touch-manipulation leading-relaxed"
+      className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg bg-teal-700 px-2 sm:px-4 py-2 text-[11px] sm:text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 whitespace-nowrap shrink-0 min-h-[40px] touch-manipulation leading-relaxed"
     >
       {labels.chooseVideo}
     </button>
