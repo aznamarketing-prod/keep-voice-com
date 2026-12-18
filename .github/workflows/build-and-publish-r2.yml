@@ -20,8 +20,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Tag pushes always publish; manual runs follow the "publish" checkbox.
-  PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
   RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('manual-{0}', github.run_number) }}
   FFMPEG_VERSION: '7.1.1'
   FFMPEG_SOURCE_URL: 'https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz'
@@ -424,7 +422,7 @@ jobs:
   # 5. Environment-protected upload to Cloudflare R2 (requires maintainer approval in 'release' environment)
   publish-to-r2:
     needs: [build-macos-ffmpeg-slice, build-macos-dmg, build-windows-exe, publish-checksums]
-    if: env.PUBLISH == 'true'
+    if: github.event_name == 'push' || inputs.publish
     environment: release
     runs-on: ubuntu-latest
     env:
