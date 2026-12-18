@@ -447,7 +447,7 @@ export const SUPPORT_BY_LOCALE: Record<SiteLocale, LocaleSupportOffer> = {
     sectionKicker: 'Percuma & Sumber Terbuka · GPL-3.0-or-later',
     sectionHeadline: 'Setiap ciri percuma untuk semua orang. Disokong oleh tip Ko-fi pilihan.',
     sectionSubheadline:
-      'Tiada langganan, tiada kunci lesen, tiada percubaan 15 saat, dan tiada tera air. Proses video secara setempat dalam pelayar anda atau dengan aplikasi desktop Mac & Windows tanpa had (Bahasa Inggeris).',
+      'Tiada langganan, tiada kunci lesen, tiada percubaan 15 saat, dan tiada tera air. Proses video secara setempat dalam pelayar anda atau dengan aplikasi desktop Mac & Windows tanpa had.',
     browserPlan: {
       name: 'Studio Pelayar',
       priceLabel: 'PERCUMA',
@@ -461,7 +461,7 @@ export const SUPPORT_BY_LOCALE: Record<SiteLocale, LocaleSupportOffer> = {
       ctaLabel: 'Buka Studio Pelayar',
     },
     desktopPlan: {
-      name: 'Aplikasi Desktop Mac & Windows (Bahasa Inggeris)',
+      name: 'Aplikasi Desktop Mac & Windows',
       priceLabel: 'PERCUMA',
       licenseNote: '100% percuma & tanpa had · GPL-3.0-or-later · Tiada kunci atau percubaan',
       subtitleNote: 'Pasang pada seberapa banyak komputer yang anda mahu · Berfungsi sepenuhnya luar talian',
@@ -472,7 +472,7 @@ export const SUPPORT_BY_LOCALE: Record<SiteLocale, LocaleSupportOffer> = {
         'Sifar panggilan rangkaian selepas pemasangan — tiada telemetri, tiada akaun, tiada pengemas kini automatik',
       ],
       ramNote: 'Nota perkakasan: RAM 16 GB disyorkan untuk video lebih panjang daripada ~1 jam.',
-      ctaDownloadLabel: 'Muat Turun (.dmg / .exe · Bahasa Inggeris)',
+      ctaDownloadLabel: 'Muat Turun (.dmg / .exe)',
       ctaSupportLabel: 'Sokong di Ko-fi',
     },
     supportBanner: {
@@ -497,7 +497,7 @@ export const SUPPORT_BY_LOCALE: Record<SiteLocale, LocaleSupportOffer> = {
     sectionKicker: 'Gratis & Sumber Terbuka · GPL-3.0-or-later',
     sectionHeadline: 'Semua fitur gratis untuk semua orang. Didukung oleh tip Ko-fi opsional.',
     sectionSubheadline:
-      'Tanpa langganan, tanpa kunci lisensi, tanpa uji coba 15 detik, dan tanpa watermark. Proses video secara lokal di browser Anda atau dengan aplikasi desktop Mac & Windows tanpa batasan (Inggris).',
+      'Tanpa langganan, tanpa kunci lisensi, tanpa uji coba 15 detik, dan tanpa watermark. Proses video secara lokal di browser Anda atau dengan aplikasi desktop Mac & Windows tanpa batasan.',
     browserPlan: {
       name: 'Studio Browser',
       priceLabel: 'GRATIS',
@@ -511,7 +511,7 @@ export const SUPPORT_BY_LOCALE: Record<SiteLocale, LocaleSupportOffer> = {
       ctaLabel: 'Buka Studio Browser',
     },
     desktopPlan: {
-      name: 'Aplikasi Desktop Mac & Windows (Inggris)',
+      name: 'Aplikasi Desktop Mac & Windows',
       priceLabel: 'GRATIS',
       licenseNote: '100% gratis & tanpa batasan · GPL-3.0-or-later · Tanpa kunci atau uji coba',
       subtitleNote: 'Instal di sebanyak mungkin komputer yang Anda mau · Berfungsi sepenuhnya offline',
@@ -522,7 +522,7 @@ export const SUPPORT_BY_LOCALE: Record<SiteLocale, LocaleSupportOffer> = {
         'Nol panggilan jaringan setelah instalasi — tanpa telemetri, tanpa akun, tanpa pembaruan otomatis',
       ],
       ramNote: 'Catatan perangkat keras: RAM 16 GB disarankan untuk video yang lebih panjang dari ~1 jam.',
-      ctaDownloadLabel: 'Unduh (.dmg / .exe · Inggris)',
+      ctaDownloadLabel: 'Unduh (.dmg / .exe)',
       ctaSupportLabel: 'Dukung di Ko-fi',
     },
     supportBanner: {
@@ -547,7 +547,7 @@ export const SUPPORT_BY_LOCALE: Record<SiteLocale, LocaleSupportOffer> = {
     sectionKicker: 'Ücretsiz ve Açık Kaynak · GPL-3.0-or-later',
     sectionHeadline: 'Tüm özellikler herkes için ücretsizdir. İsteğe bağlı Ko-fi bahşişleriyle desteklenir.',
     sectionSubheadline:
-      'Abonelik yok, lisans anahtarı yok, 15 saniyelik deneme yok, filigran yok. Videoları tarayıcınızda yerel olarak veya sınırsız Mac ve Windows masaüstü uygulamasıyla (İngilizce) işleyin.',
+      'Abonelik yok, lisans anahtarı yok, 15 saniyelik deneme yok, filigran yok. Videoları tarayıcınızda yerel olarak veya sınırsız Mac ve Windows masaüstü uygulamasıyla işleyin.',
     browserPlan: {
       name: 'Tarayıcı Stüdyosu',
       priceLabel: 'ÜCRETSİZ',
@@ -561,7 +561,7 @@ export const SUPPORT_BY_LOCALE: Record<SiteLocale, LocaleSupportOffer> = {
       ctaLabel: 'Tarayıcı Stüdyosunu Aç',
     },
     desktopPlan: {
-      name: 'Mac ve Windows Masaüstü Uygulaması (İngilizce)',
+      name: 'Mac ve Windows Masaüstü Uygulaması',
       priceLabel: 'ÜCRETSİZ',
       licenseNote: '%100 ücretsiz ve sınırsız · GPL-3.0-or-later · Anahtar veya deneme yok',
       subtitleNote: 'İstediğiniz kadar bilgisayara kurun · Tamamen çevrimdışı çalışır',
@@ -572,7 +572,7 @@ export const SUPPORT_BY_LOCALE: Record<SiteLocale, LocaleSupportOffer> = {
         'Kurulumdan sonra sıfır ağ çağrısı — telemetri yok, hesap yok, otomatik güncelleyici yok',
       ],
       ramNote: 'Donanım notu: ~1 saatten uzun videolar için 16 GB RAM önerilir.',
-      ctaDownloadLabel: 'İndir (.dmg / .exe · İngilizce)',
+      ctaDownloadLabel: 'İndir (.dmg / .exe)',
       ctaSupportLabel: "Ko-fi'de Destek Ol",
     },
     supportBanner: {

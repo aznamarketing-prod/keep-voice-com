@@ -81,6 +81,10 @@ export interface StudioWorkspaceCopy {
   sliderVoiceClarity: string;
   sliderSilenceBetweenWords: string;
   activityLogLabel: string;
+  slowOneShotPrompt: string;
+  switchToInPartsButton: string;
+  switchingToInPartsLabel: string;
+  mobileStripWorkingLabel: string;
 }
 
 export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy> = {
@@ -166,6 +170,11 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     sliderVoiceClarity: 'Voice Clarity Focus',
     sliderSilenceBetweenWords: 'Silence Between Words',
     activityLogLabel: 'Activity Log ({count})',
+    slowOneShotPrompt:
+      'Taking too long? You can also process longer videos in parts, which is faster.',
+    switchToInPartsButton: 'Switch to In Parts (Fast)',
+    switchingToInPartsLabel: 'Switching to In Parts...',
+    mobileStripWorkingLabel: 'Cleaning video…',
   },
 
   de: {
@@ -175,7 +184,7 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     heroSubheadline:
       'Entfernen Sie störende Musik aus jedem Video – bei natürlicher Sprache und unveränderter Bildschärfe. Weil alles ohne Cloud-Server direkt auf Ihrem Gerät läuft, bleiben private Aufnahmen und vertrauliche Gespräche zu 100 % bei Ihnen.',
     chooseVideoButton: 'Videodatei wählen',
-    desktopAppButton: 'Mac- & Windows-App (Englisch)',
+    desktopAppButton: 'Mac- & Windows-App',
     supportedFormatsLine:
       'MP4 · MOV · MKV · WEBM · MP3 · WAV — Video hier ablegen · Kein Wasserzeichen',
     saveLocationLabel: 'Speicherort: {folder}',
@@ -251,6 +260,11 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     sliderVoiceClarity: 'Stimmklarheit-Fokus',
     sliderSilenceBetweenWords: 'Stille zwischen Wörtern',
     activityLogLabel: 'Aktivitätsprotokoll ({count})',
+    slowOneShotPrompt:
+      'Dauert es zu lange? Sie können längere Videos auch in Teilen verarbeiten – das ist schneller.',
+    switchToInPartsButton: 'Zu „In Teilen (Schnell)“ wechseln',
+    switchingToInPartsLabel: 'Wechsel zu Teilen...',
+    mobileStripWorkingLabel: 'Video wird bereinigt…',
   },
 
   fr: {
@@ -336,6 +350,11 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     sliderVoiceClarity: 'Clarté vocale',
     sliderSilenceBetweenWords: 'Silence entre les mots',
     activityLogLabel: 'Journal d’activité ({count})',
+    slowOneShotPrompt:
+      'Trop long ? Vous pouvez aussi traiter les vidéos longues en parties, c’est plus rapide.',
+    switchToInPartsButton: 'Passer à En parties (Rapide)',
+    switchingToInPartsLabel: 'Passage en parties...',
+    mobileStripWorkingLabel: 'Nettoyage en cours…',
   },
 
   ar: {
@@ -418,6 +437,11 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     sliderVoiceClarity: 'التركيز على وضوح الصوت',
     sliderSilenceBetweenWords: 'الصمت بين الكلمات',
     activityLogLabel: 'سجل النشاط ({count})',
+    slowOneShotPrompt:
+      'هل يستغرق وقتاً طويلاً؟ يمكنك أيضاً معالجة الفيديوهات الأطول على أجزاء، فذلك أسرع.',
+    switchToInPartsButton: 'التبديل إلى الأجزاء (سريع)',
+    switchingToInPartsLabel: 'جارٍ التبديل إلى الأجزاء...',
+    mobileStripWorkingLabel: 'جارٍ تنقية الفيديو…',
   },
 
   ur: {
@@ -502,6 +526,11 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     sliderVoiceClarity: 'آواز کی وضاحت پر توجہ',
     sliderSilenceBetweenWords: 'الفاظ کے درمیان خاموشی',
     activityLogLabel: 'سرگرمی لاگ ({count})',
+    slowOneShotPrompt:
+      'زیادہ وقت لگ رہا ہے؟ آپ طویل ویڈیوز کو حصوں میں بھی پروسیس کر سکتے ہیں، جو زیادہ تیز ہے۔',
+    switchToInPartsButton: 'حصوں میں (تیز) پر منتقل کریں',
+    switchingToInPartsLabel: 'حصوں میں منتقل ہو رہا ہے...',
+    mobileStripWorkingLabel: 'ویڈیو صاف ہو رہی ہے…',
   },
 
   fa: {
@@ -586,6 +615,11 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     sliderVoiceClarity: 'تمرکز بر وضوح صدا',
     sliderSilenceBetweenWords: 'سکوت بین کلمات',
     activityLogLabel: 'گزارش فعالیت ({count})',
+    slowOneShotPrompt:
+      'خیلی طول کشید؟ می‌توانید ویدیوهای طولانی‌تر را در بخش‌ها پردازش کنید که سریع‌تر است.',
+    switchToInPartsButton: 'تغییر به بخش‌ها (سریع)',
+    switchingToInPartsLabel: 'در حال تغییر به بخش‌ها...',
+    mobileStripWorkingLabel: 'در حال پاک‌سازی ویدیو…',
   },
 
   bn: {
@@ -670,6 +704,11 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     sliderVoiceClarity: 'কণ্ঠের স্পষ্টতায় মনোযোগ',
     sliderSilenceBetweenWords: 'শব্দের মাঝের নীরবতা',
     activityLogLabel: 'অ্যাক্টিভিটি লগ ({count})',
+    slowOneShotPrompt:
+      'বেশি সময় লাগছে? আপনি চাইলে বড় ভিডিও অংশ অনুযায়ী প্রসেস করতে পারেন, যা আরও দ্রুত হয়।',
+    switchToInPartsButton: 'অংশ অনুযায়ী (দ্রুত) মোডে যান',
+    switchingToInPartsLabel: 'অংশ মোডে নেওয়া হচ্ছে...',
+    mobileStripWorkingLabel: 'ভিডিও পরিষ্কার হচ্ছে…',
   },
 
   ms: {
@@ -679,7 +718,7 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     heroSubheadline:
       'Keluarkan muzik yang mengganggu daripada mana-mana video sambil memastikan pertuturan semula jadi dan ketajaman gambar asal tidak terjejas. Oleh sebab semuanya berjalan secara setempat tanpa pelayan awan, malah klip keluarga peribadi dan perbualan sulit kekal 100% pada peranti anda.',
     chooseVideoButton: 'Pilih Fail Video',
-    desktopAppButton: 'Aplikasi Mac & Windows (Bahasa Inggeris)',
+    desktopAppButton: 'Aplikasi Mac & Windows',
     supportedFormatsLine:
       'MP4 · MOV · MKV · WEBM · MP3 · WAV — Lepaskan video anda di mana-mana sahaja di sini · Tanpa tera air',
     saveLocationLabel: 'Lokasi Simpan: {folder}',
@@ -756,6 +795,11 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     sliderVoiceClarity: 'Fokus Kejelasan Suara',
     sliderSilenceBetweenWords: 'Senyap Antara Perkataan',
     activityLogLabel: 'Log Aktiviti ({count})',
+    slowOneShotPrompt:
+      'Mengambil masa terlalu lama? Anda juga boleh memproses video lebih panjang mengikut bahagian, yang lebih pantas.',
+    switchToInPartsButton: 'Tukar ke Mengikut Bahagian (Pantas)',
+    switchingToInPartsLabel: 'Menukar ke Bahagian...',
+    mobileStripWorkingLabel: 'Membersihkan video…',
   },
 
   id: {
@@ -765,7 +809,7 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     heroSubheadline:
       'Singkirkan musik pengganggu dari video apa pun sambil menjaga ucapan alami dan ketajaman gambar asli tetap utuh. Karena semuanya berjalan lokal tanpa server cloud, bahkan klip keluarga pribadi dan percakapan rahasia tetap 100% di perangkat Anda.',
     chooseVideoButton: 'Pilih File Video',
-    desktopAppButton: 'Aplikasi Mac & Windows (Inggris)',
+    desktopAppButton: 'Aplikasi Mac & Windows',
     supportedFormatsLine:
       'MP4 · MOV · MKV · WEBM · MP3 · WAV — Jatuhkan video Anda di mana saja di sini · Tanpa watermark',
     saveLocationLabel: 'Lokasi Simpan: {folder}',
@@ -842,6 +886,11 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     sliderVoiceClarity: 'Fokus Kejernihan Suara',
     sliderSilenceBetweenWords: 'Hening Antar Kata',
     activityLogLabel: 'Log Aktivitas ({count})',
+    slowOneShotPrompt:
+      'Terlalu lama? Anda juga bisa memproses video yang lebih panjang per bagian agar jauh lebih cepat.',
+    switchToInPartsButton: 'Beralih ke Per Bagian (Cepat)',
+    switchingToInPartsLabel: 'Beralih ke Per Bagian...',
+    mobileStripWorkingLabel: 'Membersihkan video…',
   },
 
   tr: {
@@ -851,7 +900,7 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     heroSubheadline:
       'Dikkat dağıtan müziği herhangi bir videodan çıkarın; doğal konuşma ve özgün görüntü netliği bozulmadan kalsın. Her şey yerel olarak, hiçbir bulut sunucusu olmadan çalıştığı için özel aile klipleri ve gizli konuşmalar bile %100 cihazınızda kalır.',
     chooseVideoButton: 'Video Dosyası Seç',
-    desktopAppButton: 'Mac ve Windows Uygulaması (İngilizce)',
+    desktopAppButton: 'Mac ve Windows Uygulaması',
     supportedFormatsLine:
       'MP4 · MOV · MKV · WEBM · MP3 · WAV — Videonuzu buraya bırakın · Filigran yok',
     saveLocationLabel: 'Kayıt Konumu: {folder}',
@@ -928,5 +977,10 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     sliderVoiceClarity: 'Ses Netliği Odağı',
     sliderSilenceBetweenWords: 'Kelimeler Arası Sessizlik',
     activityLogLabel: 'Etkinlik Günlüğü ({count})',
+    slowOneShotPrompt:
+      'Çok mu uzun sürüyor? Uzun videoları daha hızlı olan Parçalar Halinde moduyla da işleyebilirsiniz.',
+    switchToInPartsButton: 'Parçalar Halinde (Hızlı) Moduna Geç',
+    switchingToInPartsLabel: 'Parçalara geçiliyor...',
+    mobileStripWorkingLabel: 'Video temizleniyor…',
   },
 };

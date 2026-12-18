@@ -46,3 +46,6 @@ dist-ssr
 .tmp-wasm-lgpl-build/
 dist-wasm/
 
+# AI Studio temporary attachments & scratch artifacts
+.aistudio/
+public/assets/aistudio/

@@ -369,6 +369,39 @@ test('resolvePreferredExportMode defaults long eligible videos to Complete Video
   assert.equal(desktopDefault.defaultMode, 'direct');
   assert.equal(desktopDefault.usesStreamingSingleFile, true);
 
+  const mobileShortEligible = resolvePreferredExportMode({
+    inspection: {
+      fileSizeBytes: 120 * 1024 * 1024, // 120 MB <= 180 MB mobile threshold
+      durationSec: 420, // 7 min <= 10 min mobile threshold
+      width: 1920,
+      height: 1080,
+      deviceMemoryGb: 4,
+      hardwareConcurrency: 6,
+      isMobileDevice: true,
+    },
+    isAudioOnly: false,
+    singleFileRouteSupported: true,
+    singleFileStorageEligible: true,
+  });
+  assert.equal(mobileShortEligible.defaultMode, 'direct');
+  assert.equal(mobileShortEligible.usesStreamingSingleFile, true);
+
+  const mobileOverThreshold = resolvePreferredExportMode({
+    inspection: {
+      fileSizeBytes: 210 * 1024 * 1024, // > 180 MB iOS Jetsam protection threshold
+      durationSec: 360,
+      width: 1920,
+      height: 1080,
+      deviceMemoryGb: 4,
+      hardwareConcurrency: 6,
+      isMobileDevice: true,
+    },
+    isAudioOnly: false,
+    singleFileRouteSupported: true,
+    singleFileStorageEligible: true,
+  });
+  assert.equal(mobileOverThreshold.defaultMode, 'split');
+
   const mobileDefault = resolvePreferredExportMode({
     inspection: { ...longClip, isMobileDevice: true },
     isAudioOnly: false,

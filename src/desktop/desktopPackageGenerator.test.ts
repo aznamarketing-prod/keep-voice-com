@@ -237,5 +237,20 @@ test('desktop app exposes always-visible Save Location, persisted settings, dete
   assert.ok(reqTxt.includes('numpy==2.2.6'));
   assert.ok(reqTxt.includes('customtkinter==5.2.2'));
   assert.ok(reqTxt.includes('tkinterdnd2==0.4.3'));
+
+  // 6 verified Latin-script desktop UI languages, persisted prefs, first-launch picker & live switcher
+  assert.ok(src.includes('PREFS_PATH = Path.home() / ".keepvoice_prefs.json"'));
+  assert.ok(src.includes('def load_user_prefs('));
+  assert.ok(src.includes('def save_user_prefs('));
+  assert.ok(src.includes('class LanguagePickerDialog('));
+  assert.ok(src.includes('DESKTOP_UI_LANGUAGES: list[tuple[str, str]] = ['));
+  assert.ok(src.includes('DESKTOP_TRANSLATIONS: dict[str, dict[str, str]] = {'));
+  assert.ok(src.includes('def _apply_language(self, lang_code: str)'));
+  assert.ok(src.includes('self.lang_menu = ctk.CTkOptionMenu('));
+  for (const code of ['"en"', '"de"', '"fr"', '"ms"', '"id"', '"tr"']) {
+    assert.ok(src.includes(`${code}: {`), `Missing DESKTOP_TRANSLATIONS entry for ${code}`);
+  }
+  assert.equal(src.includes('arabic_reshaper'), false, 'Do not bundle CustomTkinter RTL reshaper workarounds');
+  assert.equal(src.includes('python-bidi'), false, 'Do not bundle CustomTkinter bidi workarounds');
 });
 

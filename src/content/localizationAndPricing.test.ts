@@ -8,6 +8,14 @@ import { buildShareUrls, SHARE_LABELS_BY_LOCALE } from './shareLabels';
 import { SITE_CHROME } from './siteChrome';
 import { STUDIO_WORKSPACE_BY_LOCALE } from './studioWorkspace';
 import { OFFLINE_TRUST_BY_LOCALE } from './offlineTrust';
+import {
+  DESKTOP_MODAL_COPY_BY_LOCALE,
+  DOWNLOAD_PAGE_SWITCHER_LABEL,
+  MAC_INSTALL_GUIDE_BY_LOCALE,
+  MAC_PAGE_BY_LOCALE,
+  WINDOWS_PAGE_BY_LOCALE,
+  getPriorityPageForLocale,
+} from './desktopDownloadUi';
 import { resolveRouteFromLocation, type AppRouteId } from './useCases';
 import {
   ALL_INDEXABLE_ROUTES,
@@ -162,6 +170,10 @@ describe('Localization, Free Open-Source Parity, Content-Ban, Hreflang & RTL Log
       SITE_CHROME,
       PRIORITY_PAGES,
       LEGAL_PAGES,
+      DESKTOP_MODAL_COPY_BY_LOCALE,
+      MAC_INSTALL_GUIDE_BY_LOCALE,
+      MAC_PAGE_BY_LOCALE,
+      WINDOWS_PAGE_BY_LOCALE,
       ALL_INDEXABLE_ROUTES.map((r) => getRouteSeoMeta(r, SITE_ORIGIN)),
     ]);
     for (const banned of [/Paddle\.com/i, /paddle\.net/i, /\$39\b/, /44\s*€/, /\$0\b/, /\b0\s*€/, /VPPRO-/i]) {
@@ -177,6 +189,10 @@ describe('Localization, Free Open-Source Parity, Content-Ban, Hreflang & RTL Log
       PRIORITY_PAGES.windows,
       SUPPORT_BY_LOCALE,
       SITE_CHROME,
+      DESKTOP_MODAL_COPY_BY_LOCALE,
+      MAC_INSTALL_GUIDE_BY_LOCALE,
+      MAC_PAGE_BY_LOCALE,
+      WINDOWS_PAGE_BY_LOCALE,
     ]);
     assert.equal(/\.zip\b/i.test(installerSurfaces), false, 'Stale .zip reference found');
     assert.equal(/\bUnzip\b/i.test(installerSurfaces), false, 'Stale Unzip reference found');
@@ -189,6 +205,8 @@ describe('Localization, Free Open-Source Parity, Content-Ban, Hreflang & RTL Log
       PRIORITY_PAGES['de-noise'],
       PRIORITY_PAGES.fr,
       PRIORITY_PAGES.ar,
+      MAC_PAGE_BY_LOCALE,
+      WINDOWS_PAGE_BY_LOCALE,
       LEGAL_PAGES.terms,
     ]);
     for (const banned of [/\bfull-length\b/i, /1[–-]3\s*hour/i, /1[–-]3\s*Stunden/i]) {
@@ -204,6 +222,9 @@ describe('Localization, Free Open-Source Parity, Content-Ban, Hreflang & RTL Log
       PRIORITY_PAGES['de-noise'],
       PRIORITY_PAGES.fr,
       PRIORITY_PAGES.ar,
+      DESKTOP_MODAL_COPY_BY_LOCALE,
+      MAC_PAGE_BY_LOCALE,
+      WINDOWS_PAGE_BY_LOCALE,
     ]);
     for (const banned of [/3-stem/i, /whisper\.cpp/i, /offline subtitle/i, /\bUntertitel\b/i, /sous-titres/i]) {
       assert.equal(banned.test(unshippedSurfaces), false, `Unshipped feature matched ${banned}`);
@@ -215,6 +236,10 @@ describe('Localization, Free Open-Source Parity, Content-Ban, Hreflang & RTL Log
       ALL_INDEXABLE_ROUTES.map((r) => getRouteSeoMeta(r, SITE_ORIGIN)),
       SUPPORT_BY_LOCALE,
       SITE_CHROME,
+      DESKTOP_MODAL_COPY_BY_LOCALE,
+      MAC_INSTALL_GUIDE_BY_LOCALE,
+      MAC_PAGE_BY_LOCALE,
+      WINDOWS_PAGE_BY_LOCALE,
       readFileSync('src/components/StudioView.tsx', 'utf8'),
     ]);
     for (const banned of [
@@ -230,7 +255,16 @@ describe('Localization, Free Open-Source Parity, Content-Ban, Hreflang & RTL Log
 
     // Forbid retired hosted UVR/MDX/Deep Clean references across user-facing copy and UI
     const hostedModelBanSurfaces = [
-      JSON.stringify([PRIORITY_PAGES, SUPPORT_BY_LOCALE, SITE_CHROME, LEGAL_PAGES]),
+      JSON.stringify([
+        PRIORITY_PAGES,
+        SUPPORT_BY_LOCALE,
+        SITE_CHROME,
+        LEGAL_PAGES,
+        DESKTOP_MODAL_COPY_BY_LOCALE,
+        MAC_INSTALL_GUIDE_BY_LOCALE,
+        MAC_PAGE_BY_LOCALE,
+        WINDOWS_PAGE_BY_LOCALE,
+      ]),
       readFileSync('src/components/StudioView.tsx', 'utf8'),
       readFileSync('src/audio/ffmpegPipeline.ts', 'utf8'),
     ].join('\n');
@@ -316,6 +350,7 @@ describe('Localization, Free Open-Source Parity, Content-Ban, Hreflang & RTL Log
       'src/components/UseCasePage.tsx',
       'src/components/HeroTryYourOwnCard.tsx',
       'src/components/DesktopProModal.tsx',
+      'src/components/MacInstallGuide.tsx',
       'src/components/StudioView.tsx',
       'src/components/ShareButton.tsx',
       'src/components/OfflineTrustPanel.tsx',
@@ -346,17 +381,20 @@ describe('Localization, Free Open-Source Parity, Content-Ban, Hreflang & RTL Log
     }
   });
 
-  it('provides complete non-obligatory 10-locale OfflineTrust copy and bundles local Naskh & Bengali fonts with zero external font/tracker requests', () => {
-    const expectedEnglishNote: Record<Exclude<SiteLocale, 'en'>, string> = {
-      de: 'Englisch',
-      fr: 'en anglais',
+  it('provides complete 10-locale Desktop download UI, pure Naskh Urdu rules, header switcher, and Studio slow-prompt copy', () => {
+    const rtlDesktopEnglishNote: Record<'ar' | 'ur' | 'fa' | 'bn', string> = {
       ar: 'بالإنجليزية',
       ur: 'انگریزی',
       fa: 'انگلیسی',
       bn: 'ইংরেজি',
-      ms: 'Bahasa Inggeris',
-      id: 'Inggris',
-      tr: 'İngilizce',
+    };
+
+    const desktopSupportedLocaleTag: Record<'de' | 'fr' | 'ms' | 'id' | 'tr', string> = {
+      de: 'DE/EN',
+      fr: 'FR/EN',
+      ms: 'MS/EN',
+      id: 'ID/EN',
+      tr: 'TR/EN',
     };
 
     for (const locale of ALL_LOCALES) {
@@ -366,20 +404,55 @@ describe('Localization, Free Open-Source Parity, Content-Ban, Hreflang & RTL Log
       assert.ok(allStrings.every((s) => s.trim().length > 0), `Empty offlineTrust string in ${locale}`);
       assert.equal(entry.browserPath.steps.length, 3);
       assert.equal(entry.desktopPath.bullets.length, 3);
-      if (locale !== 'en') {
+      if (locale === 'ar' || locale === 'ur' || locale === 'fa' || locale === 'bn') {
         assert.ok(
-          entry.desktopPath.ctaLabel.includes(expectedEnglishNote[locale]),
+          entry.desktopPath.ctaLabel.includes(rtlDesktopEnglishNote[locale]),
           `Desktop CTA in ${locale} must clarify English interface`
         );
+      } else if (locale !== 'en') {
+        assert.ok(
+          entry.desktopPath.bullets[2].includes(desktopSupportedLocaleTag[locale]),
+          `Desktop bullet in ${locale} should reflect native desktop localization (${desktopSupportedLocaleTag[locale]})`
+        );
       }
+
+      // Desktop download modal, Mac install guide & /mac + /windows pages across all 10 locales
+      const modalStrings = collectStrings(DESKTOP_MODAL_COPY_BY_LOCALE[locale]);
+      const guideStrings = collectStrings(MAC_INSTALL_GUIDE_BY_LOCALE[locale]);
+      const macPage = getPriorityPageForLocale('mac', locale);
+      const winPage = getPriorityPageForLocale('windows', locale);
+      assert.ok(DOWNLOAD_PAGE_SWITCHER_LABEL[locale].trim().length > 0);
+      assert.ok(modalStrings.length >= 25 && modalStrings.every((s) => s.trim().length > 0), `Blank DESKTOP_MODAL_COPY for ${locale}`);
+      assert.ok(guideStrings.length >= 16 && guideStrings.every((s) => s.trim().length > 0), `Blank MAC_INSTALL_GUIDE for ${locale}`);
+      assert.equal(macPage.lang, locale);
+      assert.equal(winPage.lang, locale);
+      assert.ok(collectStrings(macPage).every((s) => s.trim().length > 0), `Blank MAC_PAGE for ${locale}`);
+      assert.ok(collectStrings(winPage).every((s) => s.trim().length > 0), `Blank WINDOWS_PAGE for ${locale}`);
+
+      // Studio mobile slow-prompt & compact strip labels across all 10 locales
+      const studio = STUDIO_WORKSPACE_BY_LOCALE[locale];
+      assert.ok(studio.slowOneShotPrompt.trim().length > 0);
+      assert.ok(studio.switchToInPartsButton.trim().length > 0);
+      assert.ok(studio.switchingToInPartsLabel.trim().length > 0);
+      assert.ok(studio.mobileStripWorkingLabel.trim().length > 0);
     }
 
     const stylesCss = readFileSync('src/styles.css', 'utf8');
     assert.ok(stylesCss.includes('@import "@fontsource-variable/noto-sans-arabic";'));
     assert.ok(stylesCss.includes('@import "@fontsource-variable/noto-sans-bengali";'));
     assert.ok(stylesCss.includes('letter-spacing: 0 !important;'));
+    assert.ok(stylesCss.includes('font-synthesis: none;'));
+    assert.ok(stylesCss.includes(':lang(ur) .font-display'));
     assert.equal(stylesCss.includes('Noto Nastaliq'), false, 'Do not use tall OS Nastaliq font');
     assert.equal(stylesCss.includes('fonts.googleapis.com'), false);
     assert.equal(stylesCss.includes('fonts.gstatic.com'), false);
+
+    const siteLayoutSrc = readFileSync('src/components/SiteLayout.tsx', 'utf8');
+    assert.ok(siteLayoutSrc.includes('data-testid="header-language-switcher"'));
+
+    const studioViewSrc = readFileSync('src/components/StudioView.tsx', 'utf8');
+    assert.ok(studioViewSrc.includes('data-testid="mobile-sticky-progress-strip"'));
+    assert.ok(studioViewSrc.includes('data-testid="slow-oneshot-suggestion"'));
+    assert.ok(studioViewSrc.includes('terminateActiveFfmpegWorker'));
   });
 });

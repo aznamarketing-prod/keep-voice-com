@@ -407,6 +407,568 @@ ORDER_STYLE_OPTIONS = {
     "Part 1 at end": "suffix_part",
 }
 
+PREFS_PATH = Path.home() / ".keepvoice_prefs.json"
+
+DESKTOP_UI_LANGUAGES: list[tuple[str, str]] = [
+    ("en", "English"),
+    ("de", "Deutsch"),
+    ("fr", "Français"),
+    ("ms", "Bahasa Melayu"),
+    ("id", "Bahasa Indonesia"),
+    ("tr", "Türkçe"),
+]
+DESKTOP_LANG_LABEL_TO_CODE: dict[str, str] = {label: code for code, label in DESKTOP_UI_LANGUAGES}
+DESKTOP_LANG_CODE_TO_LABEL: dict[str, str] = {code: label for code, label in DESKTOP_UI_LANGUAGES}
+
+DESKTOP_TRANSLATIONS: dict[str, dict[str, str]] = {
+    "en": {
+        "window_title": "keep-voice.com — Free & Open-Source Offline Video Music Remover",
+        "header_subtitle": "  ·  Free & Open Source (GPL-3.0-or-later)  ·  100% Offline",
+        "support_btn": "Support (Ko-fi)",
+        "picker_title": "Choose Language — keep-voice.com",
+        "picker_heading": "Choose your desktop app language",
+        "picker_sub": "Works 100% offline. You can change languages anytime from the top header.",
+        "picker_btn": "Continue",
+        "drop_title": "Drop videos or a folder here to remove music",
+        "drop_hint_dnd": "Drag and drop files or an entire folder here, or use Add Files / Add Folder below.",
+        "drop_hint_nodnd": "Choose files or a folder (MP4, MOV, MKV, WEBM, MP3, WAV) to clean in sorted order.",
+        "add_files_btn": "Add Files...",
+        "add_folder_btn": "Add Folder...",
+        "stop_btn": "Stop",
+        "cleaning_btn": "Cleaning...",
+        "remove_music_single": "Remove Music",
+        "remove_music_multi": "Remove Music ({count} Files)",
+        "single_sub_tpl": "{size}  ·  Length {dur}  ·  Drop more files or a folder anytime",
+        "multi_count_tpl": "{count} files queued in sorted order",
+        "multi_sub_tpl": "{size} total{dur_part}  ·  Runs sequentially one after another",
+        "save_location_lbl": "Save Location",
+        "badge_default": "· Default",
+        "badge_custom": "· Custom",
+        "change_btn": "Change",
+        "reset_to_tpl": "↺ Reset to {short}",
+        "save_hint_default": "Cleaned files save here automatically. Folder batches mirror subfolders inside <Folder> - cleaned.",
+        "default_folder_tpl": "Default folder: {path}",
+        "queue_hdr_tpl": "Queue ({count} {noun} · {dur} total)",
+        "video_singular": "video",
+        "video_plural": "videos",
+        "clear_all_btn": "Clear All",
+        "status_waiting": "Waiting",
+        "status_cleaning": "Cleaning",
+        "status_saved": "Saved",
+        "status_error": "Error",
+        "status_stopped": "Stopped",
+        "waiting_video": "Waiting for a video",
+        "ready_tpl": "Ready — click Remove Music to clean {count} {noun}",
+        "file_singular": "file",
+        "file_plural": "files",
+        "preparing": "Preparing...",
+        "estimating_time": "Estimating time...",
+        "stopping": "Stopping...",
+        "stopped": "Stopped",
+        "could_not_finish": "Could not finish",
+        "step1": "1. Read Sound",
+        "step2": "2. Remove Music",
+        "step3": "3. Save Video",
+        "prog_reading": "Reading sound...",
+        "prog_removing": "Removing background music...",
+        "prog_saving": "Saving clean file...",
+        "file_of_tpl": "File {idx} of {total} · ",
+        "done_single_tpl": "Done — Saved {name}",
+        "done_all_tpl": "Done — Saved all {count} clean files",
+        "done_partial_tpl": "Finished {saved} of {total} files ({skipped} skipped)",
+        "saved_to_tpl": "Saved to: {path}",
+        "play_clean_btn": "Play Clean File",
+        "open_folder_btn": "Open Save Folder",
+        "footer_meta": "v{ver} · 100% offline · Original files are never modified.",
+        "licenses_btn": "Licenses",
+        "latest_version_btn": "Get latest version",
+        "details_btn": "Details",
+        "hide_btn": "Hide",
+        "settings_title": "Settings",
+        "voice_style_lbl": "Voice Style",
+        "voice_opt_max": "Maximum Music Removal",
+        "voice_opt_natural": "Keep Natural Voice Tone",
+        "speed_power_lbl": "Speed & Power",
+        "power_opt_balanced": "Balanced (Keep computer smooth)",
+        "power_opt_max": "Max Power (Fastest speed)",
+        "hint_balanced": "Uses half your computer's speed so other apps stay smooth.",
+        "hint_max": "Uses full computer power for maximum speed on long videos and batches.",
+        "adv_closed": "Advanced Settings (Output Naming & Order)  ▸",
+        "adv_open": "Advanced Settings (Output Naming & Order)  ▾",
+        "naming_lbl": "Output File Naming",
+        "naming_no_music": "Original name + _no_music",
+        "naming_clean": "Original name (clean)",
+        "naming_orig": "Original name only",
+        "naming_custom": "Custom name",
+        "base_name_lbl": "Base Name",
+        "order_lbl": "Order Numbering (Optional)",
+        "order_none": "None",
+        "order_padded": "01_ at start (best for sorting)",
+        "order_dash": "1 - at start",
+        "order_part": "Part 1 at end",
+        "start_num_lbl": "Start numbering at",
+        "preview_tpl": "Preview: {name}",
+        "oss_title": "Free & Open Source · GPL-3.0-or-later",
+        "oss_body": "Long videos and folder batches run unrestricted offline with zero keys, zero uploads, and zero telemetry.",
+        "quick_test_btn": "15-Second Quick Test",
+    },
+    "de": {
+        "window_title": "keep-voice.com — Kostenloser Offline-Musikentferner für Videos",
+        "header_subtitle": "  ·  Kostenlos & Open Source (GPL-3.0-or-later)  ·  100 % Offline",
+        "support_btn": "Unterstützen (Ko-fi)",
+        "picker_title": "Sprache wählen — keep-voice.com",
+        "picker_heading": "Sprache der Desktop-App wählen",
+        "picker_sub": "Arbeitet 100 % offline. Sie können die Sprache jederzeit oben rechts wechseln.",
+        "picker_btn": "Weiter",
+        "drop_title": "Videos oder einen Ordner hier ablegen, um Musik zu entfernen",
+        "drop_hint_dnd": "Dateien oder ganze Ordner hierher ziehen – oder Dateien / Ordner hinzufügen wählen.",
+        "drop_hint_nodnd": "Dateien oder Ordner (MP4, MOV, MKV, WEBM, MP3, WAV) zur sortierten Bereinigung wählen.",
+        "add_files_btn": "Dateien wählen...",
+        "add_folder_btn": "Ordner wählen...",
+        "stop_btn": "Stopp",
+        "cleaning_btn": "Bereinige...",
+        "remove_music_single": "Musik entfernen",
+        "remove_music_multi": "Musik entfernen ({count} Dateien)",
+        "single_sub_tpl": "{size}  ·  Dauer {dur}  ·  Weitere Dateien oder Ordner jederzeit ablegen",
+        "multi_count_tpl": "{count} Dateien in sortierter Reihenfolge",
+        "multi_sub_tpl": "{size} gesamt{dur_part}  ·  Läuft nacheinander durch",
+        "save_location_lbl": "Speicherort",
+        "badge_default": "· Standard",
+        "badge_custom": "· Eigener Ordner",
+        "change_btn": "Ändern",
+        "reset_to_tpl": "↺ Zurück auf {short}",
+        "save_hint_default": "Bereinigte Dateien werden hier gespeichert. Ordner-Stapel spiegeln Unterordner unter <Ordner> - cleaned.",
+        "default_folder_tpl": "Standardordner: {path}",
+        "queue_hdr_tpl": "Warteschlange ({count} {noun} · {dur} gesamt)",
+        "video_singular": "Video",
+        "video_plural": "Videos",
+        "clear_all_btn": "Alle leeren",
+        "status_waiting": "Wartet",
+        "status_cleaning": "Läuft",
+        "status_saved": "Gespeichert",
+        "status_error": "Fehler",
+        "status_stopped": "Gestoppt",
+        "waiting_video": "Warte auf ein Video",
+        "ready_tpl": "Bereit — auf Musik entfernen klicken ({count} {noun})",
+        "file_singular": "Datei",
+        "file_plural": "Dateien",
+        "preparing": "Vorbereiten...",
+        "estimating_time": "Restzeit wird geschätzt...",
+        "stopping": "Wird gestoppt...",
+        "stopped": "Gestoppt",
+        "could_not_finish": "Konnte nicht abgeschlossen werden",
+        "step1": "1. Ton lesen",
+        "step2": "2. Musik entfernen",
+        "step3": "3. Video speichern",
+        "prog_reading": "Tonspur wird gelesen...",
+        "prog_removing": "Hintergrundmusik wird entfernt...",
+        "prog_saving": "Saubere Datei wird gespeichert...",
+        "file_of_tpl": "Datei {idx} von {total} · ",
+        "done_single_tpl": "Fertig — Gespeichert: {name}",
+        "done_all_tpl": "Fertig — Alle {count} sauberen Dateien gespeichert",
+        "done_partial_tpl": "{saved} von {total} Dateien fertig ({skipped} übersprungen)",
+        "saved_to_tpl": "Gespeichert unter: {path}",
+        "play_clean_btn": "Datei abspielen",
+        "open_folder_btn": "Speicherordner öffnen",
+        "footer_meta": "v{ver} · 100 % offline · Originale bleiben unverändert.",
+        "licenses_btn": "Lizenzen",
+        "latest_version_btn": "Neueste Version",
+        "details_btn": "Details",
+        "hide_btn": "Ausblenden",
+        "settings_title": "Einstellungen",
+        "voice_style_lbl": "Stimmprofil",
+        "voice_opt_max": "Maximale Musikentfernung",
+        "voice_opt_natural": "Natürlichen Stimmklang behalten",
+        "speed_power_lbl": "Tempo & Leistung",
+        "power_opt_balanced": "Ausgewogen (System flüssig halten)",
+        "power_opt_max": "Max Power (Maximales Tempo)",
+        "hint_balanced": "Nutzt die halbe CPU-Leistung, damit andere Apps flüssig bleiben.",
+        "hint_max": "Nutzt volle CPU-Leistung für maximale Geschwindigkeit bei langen Videos.",
+        "adv_closed": "Erweiterte Einstellungen (Benennung & Reihenfolge)  ▸",
+        "adv_open": "Erweiterte Einstellungen (Benennung & Reihenfolge)  ▾",
+        "naming_lbl": "Ausgabedateiname",
+        "naming_no_music": "Originalname + _no_music",
+        "naming_clean": "Originalname (clean)",
+        "naming_orig": "Nur Originalname",
+        "naming_custom": "Eigener Basisname",
+        "base_name_lbl": "Basisname",
+        "order_lbl": "Nummerierung (Optional)",
+        "order_none": "Keine",
+        "order_padded": "01_ am Anfang (ideal zum Sortieren)",
+        "order_dash": "1 - am Anfang",
+        "order_part": "Teil 1 am Ende",
+        "start_num_lbl": "Startnummer",
+        "preview_tpl": "Vorschau: {name}",
+        "oss_title": "Kostenlos & Open Source · GPL-3.0-or-later",
+        "oss_body": "Lange Videos und Ordner-Stapel laufen uneingeschränkt offline ohne Schlüssel, Uploads oder Telemetrie.",
+        "quick_test_btn": "15-Sekunden-Schnelltest",
+    },
+    "fr": {
+        "window_title": "keep-voice.com — Suppresseur de musique hors ligne (Open Source)",
+        "header_subtitle": "  ·  Gratuit & Open Source (GPL-3.0-or-later)  ·  100 % Hors ligne",
+        "support_btn": "Soutenir (Ko-fi)",
+        "picker_title": "Choisir la langue — keep-voice.com",
+        "picker_heading": "Choisissez la langue de l’application",
+        "picker_sub": "100 % hors ligne. Vous pouvez changer de langue à tout moment dans l’en-tête.",
+        "picker_btn": "Continuer",
+        "drop_title": "Déposez des vidéos ou un dossier ici pour retirer la musique",
+        "drop_hint_dnd": "Glissez-déposez des fichiers ou un dossier complet, ou utilisez Ajouter fichiers / dossier.",
+        "drop_hint_nodnd": "Choisissez des fichiers ou un dossier (MP4, MOV, MKV, WEBM, MP3, WAV) à nettoyer.",
+        "add_files_btn": "Ajouter fichiers...",
+        "add_folder_btn": "Ajouter dossier...",
+        "stop_btn": "Arrêter",
+        "cleaning_btn": "Nettoyage...",
+        "remove_music_single": "Retirer la musique",
+        "remove_music_multi": "Retirer la musique ({count} fichiers)",
+        "single_sub_tpl": "{size}  ·  Durée {dur}  ·  Déposez d’autres fichiers à tout moment",
+        "multi_count_tpl": "{count} fichiers en file ordonnée",
+        "multi_sub_tpl": "{size} au total{dur_part}  ·  Traitement séquentiel l’un après l’autre",
+        "save_location_lbl": "Dossier de sortie",
+        "badge_default": "· Par défaut",
+        "badge_custom": "· Personnalisé",
+        "change_btn": "Changer",
+        "reset_to_tpl": "↺ Rétablir {short}",
+        "save_hint_default": "Les fichiers nettoyés sont enregistrés ici automatiquement (sous-dossiers dans <Dossier> - cleaned).",
+        "default_folder_tpl": "Dossier par défaut : {path}",
+        "queue_hdr_tpl": "File ({count} {noun} · {dur} au total)",
+        "video_singular": "vidéo",
+        "video_plural": "vidéos",
+        "clear_all_btn": "Tout vider",
+        "status_waiting": "En attente",
+        "status_cleaning": "En cours",
+        "status_saved": "Enregistré",
+        "status_error": "Erreur",
+        "status_stopped": "Arrêté",
+        "waiting_video": "En attente d’une vidéo",
+        "ready_tpl": "Prêt — cliquez sur Retirer la musique ({count} {noun})",
+        "file_singular": "fichier",
+        "file_plural": "fichiers",
+        "preparing": "Préparation...",
+        "estimating_time": "Estimation du temps...",
+        "stopping": "Arrêt...",
+        "stopped": "Arrêté",
+        "could_not_finish": "Impossible de terminer",
+        "step1": "1. Lecture son",
+        "step2": "2. Retrait musique",
+        "step3": "3. Enregistrement",
+        "prog_reading": "Lecture de la piste audio...",
+        "prog_removing": "Suppression de la musique...",
+        "prog_saving": "Enregistrement du fichier net...",
+        "file_of_tpl": "Fichier {idx} sur {total} · ",
+        "done_single_tpl": "Terminé — {name} enregistré",
+        "done_all_tpl": "Terminé — {count} fichiers enregistrés",
+        "done_partial_tpl": "{saved} sur {total} fichiers traités ({skipped} ignorés)",
+        "saved_to_tpl": "Enregistré dans : {path}",
+        "play_clean_btn": "Lire le fichier net",
+        "open_folder_btn": "Ouvrir le dossier",
+        "footer_meta": "v{ver} · 100 % hors ligne · Les originaux restent intacts.",
+        "licenses_btn": "Licences",
+        "latest_version_btn": "Dernière version",
+        "details_btn": "Détails",
+        "hide_btn": "Masquer",
+        "settings_title": "Paramètres",
+        "voice_style_lbl": "Style vocal",
+        "voice_opt_max": "Suppression maximale de la musique",
+        "voice_opt_natural": "Préserver le timbre naturel de la voix",
+        "speed_power_lbl": "Vitesse & puissance",
+        "power_opt_balanced": "Équilibré (PC fluide)",
+        "power_opt_max": "Puissance max (Vitesse maximale)",
+        "hint_balanced": "Utilise la moitié du processeur pour garder les autres apps fluides.",
+        "hint_max": "Utilise toute la puissance CPU pour les longues vidéos et lots.",
+        "adv_closed": "Options avancées (Nommage & ordre)  ▸",
+        "adv_open": "Options avancées (Nommage & ordre)  ▾",
+        "naming_lbl": "Nom des fichiers de sortie",
+        "naming_no_music": "Nom d’origine + _no_music",
+        "naming_clean": "Nom d’origine (clean)",
+        "naming_orig": "Nom d’origine uniquement",
+        "naming_custom": "Nom personnalisé",
+        "base_name_lbl": "Nom de base",
+        "order_lbl": "Numérotation (Optionnelle)",
+        "order_none": "Aucune",
+        "order_padded": "01_ au début (idéal pour trier)",
+        "order_dash": "1 - au début",
+        "order_part": "Part 1 à la fin",
+        "start_num_lbl": "Commencer à",
+        "preview_tpl": "Aperçu : {name}",
+        "oss_title": "Gratuit & Open Source · GPL-3.0-or-later",
+        "oss_body": "Les longues vidéos et dossiers complets fonctionnent hors ligne sans clé ni télémétrie.",
+        "quick_test_btn": "Test rapide 15 secondes",
+    },
+    "ms": {
+        "window_title": "keep-voice.com — Pembuang Muzik Video Luar Talian (Sumber Terbuka)",
+        "header_subtitle": "  ·  Percuma & Sumber Terbuka (GPL-3.0-or-later)  ·  100% Luar Talian",
+        "support_btn": "Sokong (Ko-fi)",
+        "picker_title": "Pilih Bahasa — keep-voice.com",
+        "picker_heading": "Pilih bahasa aplikasi desktop anda",
+        "picker_sub": "Berfungsi 100% luar talian. Anda boleh tukar bahasa bila-bila masa di bahagian atas.",
+        "picker_btn": "Teruskan",
+        "drop_title": "Lepaskan video atau folder di sini untuk membuang muzik",
+        "drop_hint_dnd": "Seret dan lepaskan fail atau keseluruhan folder di sini, atau klik Tambah Fail / Tambah Folder.",
+        "drop_hint_nodnd": "Pilih fail atau folder (MP4, MOV, MKV, WEBM, MP3, WAV) untuk dibersihkan mengikut urutan.",
+        "add_files_btn": "Tambah Fail...",
+        "add_folder_btn": "Tambah Folder...",
+        "stop_btn": "Henti",
+        "cleaning_btn": "Membersihkan...",
+        "remove_music_single": "Buang Muzik",
+        "remove_music_multi": "Buang Muzik ({count} Fail)",
+        "single_sub_tpl": "{size}  ·  Tempoh {dur}  ·  Lepaskan lagi fail atau folder bila-bila masa",
+        "multi_count_tpl": "{count} fail dalam baris gilir teratur",
+        "multi_sub_tpl": "{size} jumlah{dur_part}  ·  Dijalankan satu demi satu",
+        "save_location_lbl": "Lokasi Simpan",
+        "badge_default": "· Lalai",
+        "badge_custom": "· Tersuai",
+        "change_btn": "Tukar",
+        "reset_to_tpl": "↺ Tetap Semula ke {short}",
+        "save_hint_default": "Fail bersih disimpan di sini secara automatik (subfolder dalam <Folder> - cleaned).",
+        "default_folder_tpl": "Folder lalai: {path}",
+        "queue_hdr_tpl": "Baris Gilir ({count} {noun} · {dur} jumlah)",
+        "video_singular": "video",
+        "video_plural": "video",
+        "clear_all_btn": "Kosongkan",
+        "status_waiting": "Menunggu",
+        "status_cleaning": "Membersihkan",
+        "status_saved": "Disimpan",
+        "status_error": "Ralat",
+        "status_stopped": "Dihenti",
+        "waiting_video": "Menunggu video",
+        "ready_tpl": "Sedia — klik Buang Muzik untuk {count} {noun}",
+        "file_singular": "fail",
+        "file_plural": "fail",
+        "preparing": "Menyediakan...",
+        "estimating_time": "Mengira baki masa...",
+        "stopping": "Menghentikan...",
+        "stopped": "Dihentikan",
+        "could_not_finish": "Tidak dapat disiapkan",
+        "step1": "1. Baca Bunyi",
+        "step2": "2. Buang Muzik",
+        "step3": "3. Simpan Video",
+        "prog_reading": "Membaca trek bunyi...",
+        "prog_removing": "Membuang muzik latar...",
+        "prog_saving": "Menyimpan fail bersih...",
+        "file_of_tpl": "Fail {idx} daripada {total} · ",
+        "done_single_tpl": "Selesai — {name} disimpan",
+        "done_all_tpl": "Selesai — Semua {count} fail bersih disimpan",
+        "done_partial_tpl": "Siap {saved} daripada {total} fail ({skipped} dilangkau)",
+        "saved_to_tpl": "Disimpan ke: {path}",
+        "play_clean_btn": "Main Fail Bersih",
+        "open_folder_btn": "Buka Folder Simpan",
+        "footer_meta": "v{ver} · 100% luar talian · Fail asal tidak diubah.",
+        "licenses_btn": "Lesen",
+        "latest_version_btn": "Versi terkini",
+        "details_btn": "Butiran",
+        "hide_btn": "Sembunyi",
+        "settings_title": "Tetapan",
+        "voice_style_lbl": "Gaya Suara",
+        "voice_opt_max": "Pembuangan Muzik Maksimum",
+        "voice_opt_natural": "Kekalkan Nada Suara Semula Jadi",
+        "speed_power_lbl": "Kelajuan & Kuasa",
+        "power_opt_balanced": "Seimbang (Komputer kekal lancar)",
+        "power_opt_max": "Kuasa Maksimum (Paling pantas)",
+        "hint_balanced": "Menggunakan separuh kuasa CPU supaya aplikasi lain kekal lancar.",
+        "hint_max": "Menggunakan kuasa CPU penuh untuk video panjang dan kelompok besar.",
+        "adv_closed": "Tetapan Lanjutan (Penamaan & Urutan)  ▸",
+        "adv_open": "Tetapan Lanjutan (Penamaan & Urutan)  ▾",
+        "naming_lbl": "Penamaan Fail Output",
+        "naming_no_music": "Nama asal + _no_music",
+        "naming_clean": "Nama asal (clean)",
+        "naming_orig": "Nama asal sahaja",
+        "naming_custom": "Nama tersuai",
+        "base_name_lbl": "Nama Asas",
+        "order_lbl": "Penomboran Urutan (Pilihan)",
+        "order_none": "Tiada",
+        "order_padded": "01_ di mula (terbaik untuk susunan)",
+        "order_dash": "1 - di mula",
+        "order_part": "Part 1 di hujung",
+        "start_num_lbl": "Mula nombor pada",
+        "preview_tpl": "Pratonton: {name}",
+        "oss_title": "Percuma & Sumber Terbuka · GPL-3.0-or-later",
+        "oss_body": "Video panjang dan kelompok folder berjalan tanpa had secara luar talian tanpa kunci lesen.",
+        "quick_test_btn": "Ujian Pantas 15 Saat",
+    },
+    "id": {
+        "window_title": "keep-voice.com — Penghapus Musik Video Offline (Sumber Terbuka)",
+        "header_subtitle": "  ·  Gratis & Sumber Terbuka (GPL-3.0-or-later)  ·  100% Offline",
+        "support_btn": "Dukung (Ko-fi)",
+        "picker_title": "Pilih Bahasa — keep-voice.com",
+        "picker_heading": "Pilih bahasa aplikasi desktop Anda",
+        "picker_sub": "Berjalan 100% offline. Anda bisa mengganti bahasa kapan saja dari bilah atas.",
+        "picker_btn": "Lanjutkan",
+        "drop_title": "Jatuhkan video atau folder di sini untuk menghapus musik",
+        "drop_hint_dnd": "Seret dan jatuhkan file atau seluruh folder di sini, atau pakai Tambah File / Tambah Folder.",
+        "drop_hint_nodnd": "Pilih file atau folder (MP4, MOV, MKV, WEBM, MP3, WAV) untuk dibersihkan berurutan.",
+        "add_files_btn": "Tambah File...",
+        "add_folder_btn": "Tambah Folder...",
+        "stop_btn": "Berhenti",
+        "cleaning_btn": "Membersihkan...",
+        "remove_music_single": "Hapus Musik",
+        "remove_music_multi": "Hapus Musik ({count} File)",
+        "single_sub_tpl": "{size}  ·  Durasi {dur}  ·  Jatuhkan file atau folder lain kapan saja",
+        "multi_count_tpl": "{count} file di antrean berurutan",
+        "multi_sub_tpl": "Total {size}{dur_part}  ·  Diproses satu per satu secara berurutan",
+        "save_location_lbl": "Lokasi Simpan",
+        "badge_default": "· Bawaan",
+        "badge_custom": "· Kustom",
+        "change_btn": "Ubah",
+        "reset_to_tpl": "↺ Kembali ke {short}",
+        "save_hint_default": "File bersih disimpan otomatis di sini (subfolder folder di dalam <Folder> - cleaned).",
+        "default_folder_tpl": "Folder bawaan: {path}",
+        "queue_hdr_tpl": "Antrean ({count} {noun} · total {dur})",
+        "video_singular": "video",
+        "video_plural": "video",
+        "clear_all_btn": "Bersihkan",
+        "status_waiting": "Menunggu",
+        "status_cleaning": "Memproses",
+        "status_saved": "Tersimpan",
+        "status_error": "Gagal",
+        "status_stopped": "Dihentikan",
+        "waiting_video": "Menunggu video",
+        "ready_tpl": "Siap — klik Hapus Musik untuk {count} {noun}",
+        "file_singular": "file",
+        "file_plural": "file",
+        "preparing": "Menyiapkan...",
+        "estimating_time": "Menghitung sisa waktu...",
+        "stopping": "Menghentikan...",
+        "stopped": "Dihentikan",
+        "could_not_finish": "Tidak dapat diselesaikan",
+        "step1": "1. Baca Suara",
+        "step2": "2. Hapus Musik",
+        "step3": "3. Simpan Video",
+        "prog_reading": "Membaca jalur audio...",
+        "prog_removing": "Menghapus musik latar...",
+        "prog_saving": "Menyimpan file bersih...",
+        "file_of_tpl": "File {idx} dari {total} · ",
+        "done_single_tpl": "Selesai — {name} tersimpan",
+        "done_all_tpl": "Selesai — Semua {count} file bersih tersimpan",
+        "done_partial_tpl": "Selesai {saved} dari {total} file ({skipped} dilewati)",
+        "saved_to_tpl": "Disimpan ke: {path}",
+        "play_clean_btn": "Putar File Bersih",
+        "open_folder_btn": "Buka Folder Simpan",
+        "footer_meta": "v{ver} · 100% offline · File asli tidak pernah diubah.",
+        "licenses_btn": "Lisensi",
+        "latest_version_btn": "Versi terbaru",
+        "details_btn": "Detail",
+        "hide_btn": "Sembunyikan",
+        "settings_title": "Pengaturan",
+        "voice_style_lbl": "Gaya Suara",
+        "voice_opt_max": "Penghapusan Musik Maksimal",
+        "voice_opt_natural": "Jaga Nada Suara Alami",
+        "speed_power_lbl": "Kecepatan & Daya",
+        "power_opt_balanced": "Seimbang (Komputer tetap lancar)",
+        "power_opt_max": "Daya Penuh (Tercepat)",
+        "hint_balanced": "Memakai separuh tenaga komputer agar aplikasi lain tetap lancar.",
+        "hint_max": "Memakai seluruh tenaga CPU untuk kecepatan tertinggi pada video panjang.",
+        "adv_closed": "Pengaturan Lanjutan (Penamaan & Urutan)  ▸",
+        "adv_open": "Pengaturan Lanjutan (Penamaan & Urutan)  ▾",
+        "naming_lbl": "Penamaan File Hasil",
+        "naming_no_music": "Nama asli + _no_music",
+        "naming_clean": "Nama asli (clean)",
+        "naming_orig": "Nama asli saja",
+        "naming_custom": "Nama kustom",
+        "base_name_lbl": "Nama Dasar",
+        "order_lbl": "Penomoran Urutan (Opsional)",
+        "order_none": "Tidak ada",
+        "order_padded": "01_ di awal (terbaik untuk urut)",
+        "order_dash": "1 - di awal",
+        "order_part": "Part 1 di akhir",
+        "start_num_lbl": "Mulai nomor dari",
+        "preview_tpl": "Pratinjau: {name}",
+        "oss_title": "Gratis & Sumber Terbuka · GPL-3.0-or-later",
+        "oss_body": "Video panjang dan folder penuh berjalan bebas offline tanpa kunci lisensi atau unggahan.",
+        "quick_test_btn": "Tes Cepat 15 Detik",
+    },
+    "tr": {
+        "window_title": "keep-voice.com — Ücretsiz Çevrimdışı Video Müzik Kaldırıcı",
+        "header_subtitle": "  ·  Ücretsiz ve Açık Kaynak (GPL-3.0-or-later)  ·  %100 Çevrimdışı",
+        "support_btn": "Destek Ol (Ko-fi)",
+        "picker_title": "Dil Seçin — keep-voice.com",
+        "picker_heading": "Masaüstü uygulama dilini seçin",
+        "picker_sub": "%100 çevrimdışı çalışır. Üst başlıktan dili dilediğiniz zaman değiştirebilirsiniz.",
+        "picker_btn": "Devam Et",
+        "drop_title": "Müziği kaldırmak için videoları veya klasörü buraya bırakın",
+        "drop_hint_dnd": "Dosyaları veya tüm klasörü buraya sürükleyip bırakın ya da Dosya / Klasör Ekle düğmelerini kullanın.",
+        "drop_hint_nodnd": "Sırayla temizlemek için dosya veya klasör (MP4, MOV, MKV, WEBM, MP3, WAV) seçin.",
+        "add_files_btn": "Dosya Ekle...",
+        "add_folder_btn": "Klasör Ekle...",
+        "stop_btn": "Durdur",
+        "cleaning_btn": "Temizleniyor...",
+        "remove_music_single": "Müziği Kaldır",
+        "remove_music_multi": "Müziği Kaldır ({count} Dosya)",
+        "single_sub_tpl": "{size}  ·  Süre {dur}  ·  İstediğiniz zaman başka dosya bırakın",
+        "multi_count_tpl": "Sıralı kuyrukta {count} dosya",
+        "multi_sub_tpl": "Toplam {size}{dur_part}  ·  Art arda sırayla işlenir",
+        "save_location_lbl": "Kayıt Konumu",
+        "badge_default": "· Varsayılan",
+        "badge_custom": "· Özel",
+        "change_btn": "Değiştir",
+        "reset_to_tpl": "↺ Sıfırla ({short})",
+        "save_hint_default": "Temiz dosyalar buraya kaydedilir. Klasör toplu işlemlerinde alt klasörler korunur.",
+        "default_folder_tpl": "Varsayılan klasör: {path}",
+        "queue_hdr_tpl": "Kuyruk ({count} {noun} · toplam {dur})",
+        "video_singular": "video",
+        "video_plural": "video",
+        "clear_all_btn": "Tümünü Temizle",
+        "status_waiting": "Bekliyor",
+        "status_cleaning": "Temizleniyor",
+        "status_saved": "Kaydedildi",
+        "status_error": "Hata",
+        "status_stopped": "Durduruldu",
+        "waiting_video": "Video bekleniyor",
+        "ready_tpl": "Hazır — {count} {noun} için Müziği Kaldır düğmesine tıklayın",
+        "file_singular": "dosya",
+        "file_plural": "dosya",
+        "preparing": "Hazırlanıyor...",
+        "estimating_time": "Kalan süre hesaplanıyor...",
+        "stopping": "Durduruluyor...",
+        "stopped": "Durduruldu",
+        "could_not_finish": "Tamamlanamadı",
+        "step1": "1. Sesi Oku",
+        "step2": "2. Müziği Kaldır",
+        "step3": "3. Videoyu Kaydet",
+        "prog_reading": "Ses izi okunuyor...",
+        "prog_removing": "Arka plan müziği kaldırılıyor...",
+        "prog_saving": "Temiz dosya kaydediliyor...",
+        "file_of_tpl": "{total} dosyadan {idx}. · ",
+        "done_single_tpl": "Tamamlandı — {name} kaydedildi",
+        "done_all_tpl": "Tamamlandı — {count} temiz dosya kaydedildi",
+        "done_partial_tpl": "{total} dosyadan {saved} tanesi tamamlandı ({skipped} atlandı)",
+        "saved_to_tpl": "Kaydedildi: {path}",
+        "play_clean_btn": "Temiz Dosyayı Oynat",
+        "open_folder_btn": "Kayıt Klasörünü Aç",
+        "footer_meta": "v{ver} · %100 çevrimdışı · Orijinal dosyalara dokunulmaz.",
+        "licenses_btn": "Lisanslar",
+        "latest_version_btn": "En son sürüm",
+        "details_btn": "Ayrıntılar",
+        "hide_btn": "Gizle",
+        "settings_title": "Ayarlar",
+        "voice_style_lbl": "Ses Stili",
+        "voice_opt_max": "Maksimum Müzik Kaldırma",
+        "voice_opt_natural": "Doğal Ses Tonunu Koru",
+        "speed_power_lbl": "Hız ve Güç",
+        "power_opt_balanced": "Dengeli (Bilgisayarı akıcı tut)",
+        "power_opt_max": "Tam Güç (En hızlı işlem)",
+        "hint_balanced": "Diğer uygulamaların akıcı kalması için işlemci gücünün yarısını kullanır.",
+        "hint_max": "Uzun videolar ve toplu kuyruklar için tüm işlemci gücünü kullanır.",
+        "adv_closed": "Gelişmiş Ayarlar (Adlandırma ve Sıralama)  ▸",
+        "adv_open": "Gelişmiş Ayarlar (Adlandırma ve Sıralama)  ▾",
+        "naming_lbl": "Çıktı Dosya Adlandırması",
+        "naming_no_music": "Orijinal ad + _no_music",
+        "naming_clean": "Orijinal ad (clean)",
+        "naming_orig": "Yalnızca orijinal ad",
+        "naming_custom": "Özel ad",
+        "base_name_lbl": "Temel Ad",
+        "order_lbl": "Sıra Numaralandırma (İsteğe Bağlı)",
+        "order_none": "Yok",
+        "order_padded": "Başta 01_ (sıralama için en iyisi)",
+        "order_dash": "Başta 1 -",
+        "order_part": "Sonda Part 1",
+        "start_num_lbl": "Başlangıç numarası",
+        "preview_tpl": "Önizleme: {name}",
+        "oss_title": "Ücretsiz ve Açık Kaynak · GPL-3.0-or-later",
+        "oss_body": "Uzun videolar ve tüm klasörler lisans anahtarı veya yükleme olmadan çevrimdışı çalışır.",
+        "quick_test_btn": "15 Saniyelik Hızlı Test",
+    },
+}
+
 
 @dataclass
 class QueueItem:
@@ -1509,6 +2071,29 @@ def save_output_dir_setting(output_dir: Path | None, settings_file: Path | None 
         pass
 
 
+def load_user_prefs(prefs_path: Path | None = None) -> dict:
+    """Load persisted desktop UI preferences (e.g. chosen language) offline."""
+    target = prefs_path or PREFS_PATH
+    if not target.exists():
+        return {}
+    try:
+        loaded = json.loads(target.read_text(encoding="utf-8"))
+        return loaded if isinstance(loaded, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_user_prefs(updates: dict, prefs_path: Path | None = None) -> None:
+    """Persist desktop UI preferences locally in ~/.keepvoice_prefs.json."""
+    target = prefs_path or PREFS_PATH
+    try:
+        data = load_user_prefs(target)
+        data.update(updates)
+        target.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+
+
 _GENERATED_OUTPUT_RE = re.compile(
     r"(?:_no_music|\\s*\\(clean\\)|_preview_\\d+s_clean)(?:_Part_\\d+)?(?:\\s*\\(\\d+\\)|_\\d+)?$",
     re.IGNORECASE,
@@ -2116,11 +2701,121 @@ class AlertDialog(ctk.CTkToplevel):
         ).pack(fill="x", side="bottom")
 
 
+class LanguagePickerDialog(ctk.CTkToplevel):
+    """First-launch offline language selector persisted in ~/.keepvoice_prefs.json."""
+
+    def __init__(self, master: ctk.CTk, initial_lang: str, on_confirm) -> None:
+        super().__init__(master)
+        self._on_confirm = on_confirm
+        self._selected = initial_lang if initial_lang in DESKTOP_LANG_CODE_TO_LABEL else "en"
+        t = DESKTOP_TRANSLATIONS[self._selected]
+
+        self.title(t["picker_title"])
+        self.geometry("460x420")
+        self.resizable(False, False)
+        self.configure(fg_color="#13161B")
+        self.transient(master)
+        self.grab_set()
+        self.protocol("WM_DELETE_WINDOW", self._confirm)
+
+        frame = ctk.CTkFrame(self, fg_color="transparent")
+        frame.pack(fill="both", expand=True, padx=24, pady=22)
+
+        self._heading_lbl = ctk.CTkLabel(
+            frame,
+            text=t["picker_heading"],
+            font=("SF Pro Display", 17, "bold"),
+            text_color="#F8FAFC",
+            anchor="w",
+        )
+        self._heading_lbl.pack(fill="x")
+
+        self._sub_lbl = ctk.CTkLabel(
+            frame,
+            text=t["picker_sub"],
+            font=("SF Pro Text", 12),
+            text_color="#94A3B8",
+            wraplength=410,
+            justify="left",
+            anchor="w",
+        )
+        self._sub_lbl.pack(fill="x", pady=(6, 14))
+
+        self._btn_by_code: dict[str, ctk.CTkButton] = {}
+        grid = ctk.CTkFrame(frame, fg_color="transparent")
+        grid.pack(fill="both", expand=True)
+        grid.grid_columnconfigure((0, 1), weight=1, uniform="lang_cols")
+
+        for idx, (code, label) in enumerate(DESKTOP_UI_LANGUAGES):
+            btn = ctk.CTkButton(
+                grid,
+                text=f"{label}  ({code.upper()})",
+                height=44,
+                corner_radius=8,
+                border_width=1,
+                font=("SF Pro Text", 13, "bold"),
+                command=lambda c=code: self._pick(c),
+            )
+            btn.grid(row=idx // 2, column=idx % 2, padx=5, pady=5, sticky="ew")
+            self._btn_by_code[code] = btn
+
+        self._confirm_btn = ctk.CTkButton(
+            frame,
+            text=t["picker_btn"],
+            height=42,
+            fg_color="#14B8A6",
+            hover_color="#0D9488",
+            text_color="#042F2E",
+            font=("SF Pro Text", 13, "bold"),
+            command=self._confirm,
+        )
+        self._confirm_btn.pack(fill="x", side="bottom", pady=(12, 0))
+        self._sync_selection()
+
+    def _pick(self, code: str) -> None:
+        self._selected = code
+        self._sync_selection()
+
+    def _sync_selection(self) -> None:
+        t = DESKTOP_TRANSLATIONS.get(self._selected, DESKTOP_TRANSLATIONS["en"])
+        self.title(t["picker_title"])
+        self._heading_lbl.configure(text=t["picker_heading"])
+        self._sub_lbl.configure(text=t["picker_sub"])
+        self._confirm_btn.configure(text=t["picker_btn"])
+        for code, btn in self._btn_by_code.items():
+            if code == self._selected:
+                btn.configure(
+                    fg_color="#0F2D2B",
+                    hover_color="#134E4A",
+                    border_color="#14B8A6",
+                    text_color="#5EEAD4",
+                )
+            else:
+                btn.configure(
+                    fg_color="#1A1E25",
+                    hover_color="#262C36",
+                    border_color="#2E3644",
+                    text_color="#E2E8F0",
+                )
+
+    def _confirm(self) -> None:
+        save_user_prefs({"language": self._selected})
+        cb = self._on_confirm
+        chosen = self._selected
+        self.destroy()
+        cb(chosen)
+
+
 class KeepVoiceDesktopApp(_BaseCTk):
     def __init__(self) -> None:
         super().__init__()
         ctk.set_appearance_mode("dark")
         ctk.set_default_color_theme("blue")
+
+        prefs = load_user_prefs()
+        saved_lang = prefs.get("language")
+        self._needs_lang_picker = saved_lang not in DESKTOP_LANG_CODE_TO_LABEL
+        self.current_lang: str = saved_lang if saved_lang in DESKTOP_LANG_CODE_TO_LABEL else "en"
 
         self.title("keep-voice.com — Free & Open-Source Offline Video Music Remover")
         self.geometry("1100x730")
@@ -2151,12 +2846,17 @@ class KeepVoiceDesktopApp(_BaseCTk):
         self.advanced_visible = False
         self.log_lines: list[str] = []
 
+        self._voice_label_to_key: dict[str, str] = dict(VOICE_STYLE_OPTIONS)
+        self._power_label_to_key: dict[str, str] = dict(POWER_MODE_OPTIONS)
+        self._naming_label_to_key: dict[str, str] = dict(NAMING_STYLE_OPTIONS)
+        self._order_label_to_key: dict[str, str] = dict(ORDER_STYLE_OPTIONS)
+
         self._build_ui()
         self._setup_drag_and_drop()
-        self._refresh_save_location_ui()
-        self._refresh_workspace_ui()
-        self._refresh_naming_preview()
+        self._apply_language(self.current_lang)
         self.protocol("WM_DELETE_WINDOW", self._on_close)
+        if self._needs_lang_picker:
+            self.after(150, self._open_language_picker)
 
     def get_effective_output_dir(self, create: bool = False) -> Path:
         target = self.output_dir or self.default_output_dir
@@ -2245,6 +2945,22 @@ class KeepVoiceDesktopApp(_BaseCTk):
         )
         self.support_btn.pack(side="right", pady=14)
 
+        self.lang_var = ctk.StringVar(value=DESKTOP_LANG_CODE_TO_LABEL[self.current_lang])
+        self.lang_menu = ctk.CTkOptionMenu(
+            header_inner,
+            variable=self.lang_var,
+            values=[lbl for _, lbl in DESKTOP_UI_LANGUAGES],
+            width=148,
+            height=34,
+            dynamic_resizing=False,
+            fg_color="#1A1E25",
+            button_color="#232B38",
+            button_hover_color="#2F394A",
+            font=("SF Pro Text", 12, "bold"),
+            command=self._on_header_language_changed,
+        )
+        self.lang_menu.pack(side="right", padx=(0, 8), pady=14)
+
         ctk.CTkLabel(
             header_inner,
             text="keep-voice.com",
@@ -2252,12 +2968,13 @@ class KeepVoiceDesktopApp(_BaseCTk):
             text_color="#F3F4F6",
         ).pack(side="left")
 
-        ctk.CTkLabel(
+        self.header_subtitle_lbl = ctk.CTkLabel(
             header_inner,
             text="  ·  Free & Open Source (GPL-3.0-or-later)  ·  100% Offline",
             font=("SF Pro Text", 12),
             text_color="#94A3B8",
-        ).pack(side="left")
+        )
+        self.header_subtitle_lbl.pack(side="left")
 
         body = ctk.CTkFrame(self, fg_color="transparent")
         body.pack(fill="both", expand=True, padx=24, pady=18)
@@ -2371,13 +3088,14 @@ class KeepVoiceDesktopApp(_BaseCTk):
         save_top = ctk.CTkFrame(save_inner, fg_color="transparent")
         save_top.pack(fill="x")
 
-        ctk.CTkLabel(
+        self.save_title_lbl = ctk.CTkLabel(
             save_top,
             text="Save Location",
             font=("SF Pro Text", 12, "bold"),
             text_color="#CBD5E1",
             anchor="w",
-        ).pack(side="left")
+        )
+        self.save_title_lbl.pack(side="left")
 
         self.save_mode_badge = ctk.CTkLabel(
             save_top,
@@ -2563,7 +3281,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
         )
         self.play_output_btn.pack(side="left")
 
-        ctk.CTkButton(
+        self.open_folder_btn = ctk.CTkButton(
             result_btns,
             text="Open Save Folder",
             width=142,
@@ -2574,18 +3292,20 @@ class KeepVoiceDesktopApp(_BaseCTk):
             border_color="#2E3644",
             font=("SF Pro Text", 12, "bold"),
             command=self._reveal_last_output,
-        ).pack(side="left", padx=(10, 0))
+        )
+        self.open_folder_btn.pack(side="left", padx=(10, 0))
 
         footer_left = ctk.CTkFrame(left_pad, fg_color="transparent")
         footer_left.pack(fill="x", side="bottom", pady=(10, 0))
 
-        ctk.CTkLabel(
+        self.footer_meta_lbl = ctk.CTkLabel(
             footer_left,
             text=f"v{APP_VERSION} · 100% offline · Original files are never modified.",
             font=("SF Pro Text", 11),
             text_color="#64748B",
             anchor="w",
-        ).pack(side="left")
+        )
+        self.footer_meta_lbl.pack(side="left")
 
         self.details_btn = ctk.CTkButton(
             footer_left,
@@ -2646,24 +3366,26 @@ class KeepVoiceDesktopApp(_BaseCTk):
         right_scroll = ctk.CTkScrollableFrame(right_card, fg_color="transparent")
         right_scroll.pack(fill="both", expand=True, padx=14, pady=14)
 
-        ctk.CTkLabel(
+        self.settings_heading_lbl = ctk.CTkLabel(
             right_scroll,
             text="Settings",
             font=("SF Pro Display", 16, "bold"),
             text_color="#F3F4F6",
             anchor="w",
-        ).pack(fill="x", pady=(0, 12))
+        )
+        self.settings_heading_lbl.pack(fill="x", pady=(0, 12))
 
-        ctk.CTkLabel(
+        self.voice_style_lbl = ctk.CTkLabel(
             right_scroll,
             text="Voice Style",
             font=("SF Pro Text", 12, "bold"),
             text_color="#CBD5E1",
             anchor="w",
-        ).pack(fill="x")
+        )
+        self.voice_style_lbl.pack(fill="x")
 
         self.strength_var = ctk.StringVar(value=list(VOICE_STYLE_OPTIONS.keys())[0])
-        ctk.CTkOptionMenu(
+        self.voice_style_menu = ctk.CTkOptionMenu(
             right_scroll,
             variable=self.strength_var,
             values=list(VOICE_STYLE_OPTIONS.keys()),
@@ -2672,18 +3394,20 @@ class KeepVoiceDesktopApp(_BaseCTk):
             fg_color="#0B0D10",
             button_color="#1E2530",
             button_hover_color="#2A3342",
-        ).pack(fill="x", pady=(6, 12))
+        )
+        self.voice_style_menu.pack(fill="x", pady=(6, 12))
 
-        ctk.CTkLabel(
+        self.power_mode_lbl = ctk.CTkLabel(
             right_scroll,
             text="Speed & Power",
             font=("SF Pro Text", 12, "bold"),
             text_color="#CBD5E1",
             anchor="w",
-        ).pack(fill="x")
+        )
+        self.power_mode_lbl.pack(fill="x")
 
         self.power_var = ctk.StringVar(value=list(POWER_MODE_OPTIONS.keys())[0])
-        ctk.CTkOptionMenu(
+        self.power_mode_menu = ctk.CTkOptionMenu(
             right_scroll,
             variable=self.power_var,
             values=list(POWER_MODE_OPTIONS.keys()),
@@ -2693,7 +3417,8 @@ class KeepVoiceDesktopApp(_BaseCTk):
             button_color="#1E2530",
             button_hover_color="#2A3342",
             command=lambda _v: self._update_power_hint(),
-        ).pack(fill="x", pady=(6, 4))
+        )
+        self.power_mode_menu.pack(fill="x", pady=(6, 4))
 
         self.power_hint_lbl = ctk.CTkLabel(
             right_scroll,
@@ -2727,16 +3452,17 @@ class KeepVoiceDesktopApp(_BaseCTk):
 
         self.adv_content = ctk.CTkFrame(self.adv_box, fg_color="transparent")
 
-        ctk.CTkLabel(
+        self.naming_lbl = ctk.CTkLabel(
             self.adv_content,
             text="Output File Naming",
             font=("SF Pro Text", 11, "bold"),
             text_color="#94A3B8",
             anchor="w",
-        ).pack(fill="x", pady=(2, 4))
+        )
+        self.naming_lbl.pack(fill="x", pady=(2, 4))
 
         self.naming_style_var = ctk.StringVar(value=list(NAMING_STYLE_OPTIONS.keys())[0])
-        ctk.CTkOptionMenu(
+        self.naming_menu = ctk.CTkOptionMenu(
             self.adv_content,
             variable=self.naming_style_var,
             values=list(NAMING_STYLE_OPTIONS.keys()),
@@ -2746,16 +3472,18 @@ class KeepVoiceDesktopApp(_BaseCTk):
             button_color="#1E2530",
             button_hover_color="#2A3342",
             command=lambda _v: self._on_naming_changed(),
-        ).pack(fill="x", pady=(0, 8))
+        )
+        self.naming_menu.pack(fill="x", pady=(0, 8))
 
         self.custom_name_frame = ctk.CTkFrame(self.adv_content, fg_color="transparent")
-        ctk.CTkLabel(
+        self.base_name_lbl = ctk.CTkLabel(
             self.custom_name_frame,
             text="Base Name",
             font=("SF Pro Text", 11),
             text_color="#94A3B8",
             anchor="w",
-        ).pack(fill="x", pady=(0, 3))
+        )
+        self.base_name_lbl.pack(fill="x", pady=(0, 3))
         self.custom_name_var = ctk.StringVar(value="Lesson")
         self.custom_name_var.trace_add("write", lambda *_: self._refresh_naming_preview())
         ctk.CTkEntry(
@@ -2778,7 +3506,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
         self.order_lbl.pack(fill="x", pady=(2, 4))
 
         self.order_style_var = ctk.StringVar(value=list(ORDER_STYLE_OPTIONS.keys())[0])
-        ctk.CTkOptionMenu(
+        self.order_menu = ctk.CTkOptionMenu(
             self.adv_content,
             variable=self.order_style_var,
             values=list(ORDER_STYLE_OPTIONS.keys()),
@@ -2788,17 +3516,19 @@ class KeepVoiceDesktopApp(_BaseCTk):
             button_color="#1E2530",
             button_hover_color="#2A3342",
             command=lambda _v: self._on_naming_changed(),
-        ).pack(fill="x", pady=(0, 8))
+        )
+        self.order_menu.pack(fill="x", pady=(0, 8))
 
         start_row = ctk.CTkFrame(self.adv_content, fg_color="transparent")
         start_row.pack(fill="x", pady=(0, 8))
-        ctk.CTkLabel(
+        self.start_num_lbl = ctk.CTkLabel(
             start_row,
             text="Start numbering at",
             font=("SF Pro Text", 11),
             text_color="#94A3B8",
             anchor="w",
-        ).pack(side="left")
+        )
+        self.start_num_lbl.pack(side="left")
         self.start_num_var = ctk.StringVar(value="1")
         self.start_num_var.trace_add("write", lambda *_: self._on_start_num_changed())
         ctk.CTkEntry(
@@ -2831,15 +3561,16 @@ class KeepVoiceDesktopApp(_BaseCTk):
         oss_inner = ctk.CTkFrame(self.oss_card, fg_color="transparent")
         oss_inner.pack(fill="x", padx=14, pady=12)
 
-        ctk.CTkLabel(
+        self.oss_title_lbl = ctk.CTkLabel(
             oss_inner,
             text="Free & Open Source · GPL-3.0-or-later",
             font=("SF Pro Text", 13, "bold"),
             text_color="#34D399",
             anchor="w",
-        ).pack(fill="x")
+        )
+        self.oss_title_lbl.pack(fill="x")
 
-        ctk.CTkLabel(
+        self.oss_body_lbl = ctk.CTkLabel(
             oss_inner,
             text="Long videos and folder batches run unrestricted offline with zero keys, zero uploads, and zero telemetry.",
             font=("SF Pro Text", 11),
@@ -2847,7 +3578,8 @@ class KeepVoiceDesktopApp(_BaseCTk):
             wraplength=290,
             justify="left",
             anchor="w",
-        ).pack(fill="x", pady=(4, 0))
+        )
+        self.oss_body_lbl.pack(fill="x", pady=(4, 0))
 
         self.secondary_btn = ctk.CTkButton(
             right_scroll,
@@ -2862,26 +3594,144 @@ class KeepVoiceDesktopApp(_BaseCTk):
         )
         self.secondary_btn.pack(fill="x")
 
+    def _tr(self, key: str) -> str:
+        t = DESKTOP_TRANSLATIONS.get(self.current_lang, DESKTOP_TRANSLATIONS["en"])
+        return t.get(key, DESKTOP_TRANSLATIONS["en"].get(key, key))
+
+    def _get_voice_style_key(self) -> str:
+        return self._voice_label_to_key.get(self.strength_var.get(), "max")
+
+    def _get_power_mode_key(self) -> str:
+        return self._power_label_to_key.get(self.power_var.get(), "balanced")
+
+    def _get_naming_style_key(self) -> str:
+        return self._naming_label_to_key.get(self.naming_style_var.get(), "suffix_no_music")
+
+    def _get_order_style_key(self) -> str:
+        return self._order_label_to_key.get(self.order_style_var.get(), "none")
+
+    def _on_header_language_changed(self, chosen_label: str) -> None:
+        code = DESKTOP_LANG_LABEL_TO_CODE.get(chosen_label, "en")
+        save_user_prefs({"language": code})
+        self._apply_language(code)
+
+    def _open_language_picker(self) -> None:
+        LanguagePickerDialog(self, self.current_lang, self._on_picker_confirmed)
+
+    def _on_picker_confirmed(self, code: str) -> None:
+        self._apply_language(code)
+
+    def _apply_language(self, lang_code: str) -> None:
+        if lang_code not in DESKTOP_TRANSLATIONS:
+            lang_code = "en"
+        voice_key = self._get_voice_style_key()
+        power_key = self._get_power_mode_key()
+        naming_key = self._get_naming_style_key()
+        order_key = self._get_order_style_key()
+
+        self.current_lang = lang_code
+        self.lang_var.set(DESKTOP_LANG_CODE_TO_LABEL[lang_code])
+
+        self.title(self._tr("window_title"))
+        self.header_subtitle_lbl.configure(text=self._tr("header_subtitle"))
+        self.support_btn.configure(text=self._tr("support_btn"))
+        self.save_title_lbl.configure(text=self._tr("save_location_lbl"))
+        self.change_save_btn.configure(text=self._tr("change_btn"))
+        self.clear_queue_btn.configure(text=self._tr("clear_all_btn"))
+        self.add_files_btn.configure(text=self._tr("add_files_btn"))
+        self.add_folder_btn.configure(text=self._tr("add_folder_btn"))
+        self.stop_btn.configure(text=self._tr("stop_btn"))
+        self.step1_lbl.configure(text=self._tr("step1"))
+        self.step2_lbl.configure(text=self._tr("step2"))
+        self.step3_lbl.configure(text=self._tr("step3"))
+        self.play_output_btn.configure(text=self._tr("play_clean_btn"))
+        self.open_folder_btn.configure(text=self._tr("open_folder_btn"))
+        self.footer_meta_lbl.configure(text=self._tr("footer_meta").format(ver=APP_VERSION))
+        self.licenses_btn.configure(text=self._tr("licenses_btn"))
+        self.latest_version_btn.configure(text=self._tr("latest_version_btn"))
+        self.details_btn.configure(
+            text=self._tr("hide_btn") if self.details_visible else self._tr("details_btn")
+        )
+        self.settings_heading_lbl.configure(text=self._tr("settings_title"))
+        self.voice_style_lbl.configure(text=self._tr("voice_style_lbl"))
+        self.power_mode_lbl.configure(text=self._tr("speed_power_lbl"))
+        self.adv_toggle_btn.configure(
+            text=self._tr("adv_open") if self.advanced_visible else self._tr("adv_closed")
+        )
+        self.naming_lbl.configure(text=self._tr("naming_lbl"))
+        self.base_name_lbl.configure(text=self._tr("base_name_lbl"))
+        self.order_lbl.configure(text=self._tr("order_lbl"))
+        self.start_num_lbl.configure(text=self._tr("start_num_lbl"))
+        self.oss_title_lbl.configure(text=self._tr("oss_title"))
+        self.oss_body_lbl.configure(text=self._tr("oss_body"))
+
+        voice_opts = [
+            (self._tr("voice_opt_max"), "max"),
+            (self._tr("voice_opt_natural"), "natural"),
+        ]
+        self._voice_label_to_key = {lbl: k for lbl, k in voice_opts}
+        self.voice_style_menu.configure(values=[lbl for lbl, _ in voice_opts])
+        self.strength_var.set(next((lbl for lbl, k in voice_opts if k == voice_key), voice_opts[0][0]))
+
+        power_opts = [
+            (self._tr("power_opt_balanced"), "balanced"),
+            (self._tr("power_opt_max"), "max"),
+        ]
+        self._power_label_to_key = {lbl: k for lbl, k in power_opts}
+        self.power_mode_menu.configure(values=[lbl for lbl, _ in power_opts])
+        self.power_var.set(next((lbl for lbl, k in power_opts if k == power_key), power_opts[0][0]))
+
+        naming_opts = [
+            (self._tr("naming_no_music"), "suffix_no_music"),
+            (self._tr("naming_clean"), "suffix_clean"),
+            (self._tr("naming_orig"), "original_only"),
+            (self._tr("naming_custom"), "custom_base"),
+        ]
+        self._naming_label_to_key = {lbl: k for lbl, k in naming_opts}
+        self.naming_menu.configure(values=[lbl for lbl, _ in naming_opts])
+        self.naming_style_var.set(
+            next((lbl for lbl, k in naming_opts if k == naming_key), naming_opts[0][0])
+        )
+
+        order_opts = [
+            (self._tr("order_none"), "none"),
+            (self._tr("order_padded"), "prefix_padded"),
+            (self._tr("order_dash"), "prefix_dash"),
+            (self._tr("order_part"), "suffix_part"),
+        ]
+        self._order_label_to_key = {lbl: k for lbl, k in order_opts}
+        self.order_menu.configure(values=[lbl for lbl, _ in order_opts])
+        self.order_style_var.set(
+            next((lbl for lbl, k in order_opts if k == order_key), order_opts[0][0])
+        )
+
+        self._update_power_hint()
+        if not self.is_running:
+            if not self.queue:
+                self.step_label.configure(text=self._tr("waiting_video"))
+            else:
+                noun = self._tr("file_singular") if len(self.queue) == 1 else self._tr("file_plural")
+                self.step_label.configure(
+                    text=self._tr("ready_tpl").format(count=f"{len(self.queue):,}", noun=noun)
+                )
+        self._refresh_workspace_ui()
+
     def _update_power_hint(self) -> None:
-        mode = POWER_MODE_OPTIONS[self.power_var.get()]
+        mode = self._get_power_mode_key()
         if mode == "max":
-            self.power_hint_lbl.configure(
-                text="Uses full computer power for maximum speed on long videos and batches."
-            )
+            self.power_hint_lbl.configure(text=self._tr("hint_max"))
         else:
-            self.power_hint_lbl.configure(
-                text="Uses half your computer's speed so other apps stay smooth."
-            )
+            self.power_hint_lbl.configure(text=self._tr("hint_balanced"))
 
     def _toggle_advanced(self) -> None:
         self.advanced_visible = not self.advanced_visible
         if self.advanced_visible:
             self.adv_content.pack(fill="x", padx=12, pady=(0, 12))
-            self.adv_toggle_btn.configure(text="Advanced Settings (Output Naming & Order)  ▾")
+            self.adv_toggle_btn.configure(text=self._tr("adv_open"))
             self._on_naming_changed()
         else:
             self.adv_content.pack_forget()
-            self.adv_toggle_btn.configure(text="Advanced Settings (Output Naming & Order)  ▸")
+            self.adv_toggle_btn.configure(text=self._tr("adv_closed"))
 
     def _open_download_page(self) -> None:
         try:
@@ -2909,17 +3759,19 @@ class KeepVoiceDesktopApp(_BaseCTk):
         self.reset_save_btn.configure(state=btn_state)
 
         if self.output_dir is not None:
-            self.save_mode_badge.configure(text="· Custom", text_color="#FBBF24")
+            self.save_mode_badge.configure(text=self._tr("badge_custom"), text_color="#FBBF24")
             default_short = f"{self.default_output_dir.parent.name}/{self.default_output_dir.name}"
-            self.reset_save_btn.configure(text=f"↺ Reset to {truncate_middle(default_short, 32)}")
+            self.reset_save_btn.configure(
+                text=self._tr("reset_to_tpl").format(short=truncate_middle(default_short, 32))
+            )
             if not self.reset_save_btn.winfo_ismapped():
                 self.reset_save_btn.pack(side="right", padx=(0, 8))
             self.save_hint_label.configure(
-                text=f"Default folder: {self.default_output_dir}",
+                text=self._tr("default_folder_tpl").format(path=self.default_output_dir),
                 text_color="#94A3B8",
             )
         else:
-            self.save_mode_badge.configure(text="· Default", text_color="#14B8A6")
+            self.save_mode_badge.configure(text=self._tr("badge_default"), text_color="#14B8A6")
             self.reset_save_btn.pack_forget()
             if self.save_location_notice:
                 self.save_hint_label.configure(
@@ -2928,12 +3780,12 @@ class KeepVoiceDesktopApp(_BaseCTk):
                 )
             else:
                 self.save_hint_label.configure(
-                    text="Cleaned files save here automatically. Folder batches mirror subfolders inside <Folder> - cleaned.",
+                    text=self._tr("save_hint_default"),
                     text_color="#94A3B8",
                 )
 
     def _on_naming_changed(self) -> None:
-        style_key = NAMING_STYLE_OPTIONS[self.naming_style_var.get()]
+        style_key = self._get_naming_style_key()
         if style_key == "custom_base":
             self.custom_name_frame.pack(fill="x", before=self.order_lbl)
         else:
@@ -2953,8 +3805,8 @@ class KeepVoiceDesktopApp(_BaseCTk):
             return 1
 
     def _refresh_naming_preview(self) -> None:
-        style_key = NAMING_STYLE_OPTIONS[self.naming_style_var.get()]
-        order_key = ORDER_STYLE_OPTIONS[self.order_style_var.get()]
+        style_key = self._get_naming_style_key()
+        order_key = self._get_order_style_key()
         start_num = self._get_start_number()
         sample_stem = self.queue[0].path.stem if self.queue else "My_Lesson"
         sample_ext = (
@@ -2973,17 +3825,17 @@ class KeepVoiceDesktopApp(_BaseCTk):
             preview_only=False,
         )
         self.naming_preview_lbl.configure(
-            text=f"Preview: {truncate_middle(preview_stem + sample_ext, 38)}"
+            text=self._tr("preview_tpl").format(name=truncate_middle(preview_stem + sample_ext, 38))
         )
 
     def _toggle_details(self) -> None:
         self.details_visible = not self.details_visible
         if self.details_visible:
             self.log_box.pack(fill="x", pady=(8, 0))
-            self.details_btn.configure(text="Hide")
+            self.details_btn.configure(text=self._tr("hide_btn"))
         else:
             self.log_box.pack_forget()
-            self.details_btn.configure(text="Details")
+            self.details_btn.configure(text=self._tr("details_btn"))
 
     def _log(self, msg: str) -> None:
         clean = msg.rstrip()
@@ -3029,8 +3881,11 @@ class KeepVoiceDesktopApp(_BaseCTk):
             self.queue_section.pack(fill="x", before=self.prog_box)
 
         total_dur = sum(item.duration_sec for item in self.queue)
+        noun = self._tr("video_singular") if len(self.queue) == 1 else self._tr("video_plural")
         self.queue_count_lbl.configure(
-            text=f"Queue ({len(self.queue)} {'video' if len(self.queue) == 1 else 'videos'} · {format_duration(total_dur)} total)"
+            text=self._tr("queue_hdr_tpl").format(
+                count=len(self.queue), noun=noun, dur=format_duration(total_dur)
+            )
         )
         self.clear_queue_btn.configure(state="disabled" if self.is_running else "normal")
 
@@ -3041,6 +3896,13 @@ class KeepVoiceDesktopApp(_BaseCTk):
             "Saved": "#34D399",
             "Error": "#F87171",
             "Stopped": "#FBBF24",
+        }
+        status_labels = {
+            "Waiting": self._tr("status_waiting"),
+            "Cleaning": self._tr("status_cleaning"),
+            "Saved": self._tr("status_saved"),
+            "Error": self._tr("status_error"),
+            "Stopped": self._tr("status_stopped"),
         }
 
         visible_items = self.queue[:MAX_VISIBLE_QUEUE_ROWS]
@@ -3115,7 +3977,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
 
             ctk.CTkLabel(
                 row,
-                text=item.status,
+                text=status_labels.get(item.status, item.status),
                 font=("SF Pro Text", 11, "bold"),
                 text_color=status_colors.get(item.status, "#94A3B8"),
             ).pack(side="right", padx=(4, 8))
@@ -3124,7 +3986,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
         if hidden_count > 0:
             ctk.CTkLabel(
                 self.queue_list_frame,
-                text=f"... and {hidden_count:,} more queued files (all {len(self.queue):,} will process in order)",
+                text=f"... +{hidden_count:,} ({len(self.queue):,})",
                 font=("SF Pro Text", 11),
                 text_color="#94A3B8",
                 anchor="w",
@@ -3132,7 +3994,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
 
     def _refresh_workspace_ui(self) -> None:
         self.secondary_btn.configure(
-            text="15-Second Quick Test",
+            text=self._tr("quick_test_btn"),
             state="disabled" if (self.is_running or not self.queue) else "normal",
         )
 
@@ -3141,15 +4003,11 @@ class KeepVoiceDesktopApp(_BaseCTk):
         self.stop_btn.pack_forget()
 
         if not self.queue:
-            self.hero_title.configure(text="Drop videos or a folder here to remove music")
+            self.hero_title.configure(text=self._tr("drop_title"))
             self.hero_subtitle.configure(
-                text=(
-                    "Drag and drop files or an entire folder here, or use Add Files / Add Folder below."
-                    if HAS_DND
-                    else "Choose files or a folder (MP4, MOV, MKV, WEBM, MP3, WAV) to clean in sorted order."
-                )
+                text=self._tr("drop_hint_dnd") if HAS_DND else self._tr("drop_hint_nodnd")
             )
-            self.main_action_btn.configure(text="Add Files...", state="normal")
+            self.main_action_btn.configure(text=self._tr("add_files_btn"), state="normal")
             self.add_folder_btn.configure(state="normal")
             self.add_folder_btn.pack(side="left", padx=(10, 0))
         else:
@@ -3158,22 +4016,32 @@ class KeepVoiceDesktopApp(_BaseCTk):
                 only = self.queue[0]
                 self.hero_title.configure(text=truncate_middle(only.path.name, 44))
                 self.hero_subtitle.configure(
-                    text=f"{format_size(only.size_bytes)}  ·  Length {format_duration(only.duration_sec)}  ·  Drop more files or a folder anytime"
+                    text=self._tr("single_sub_tpl").format(
+                        size=format_size(only.size_bytes), dur=format_duration(only.duration_sec)
+                    )
                 )
             else:
                 total_size = sum(i.size_bytes for i in self.queue)
                 total_dur = sum(i.duration_sec for i in self.queue)
-                dur_part = f"  ·  {format_duration(total_dur)} combined" if total_dur > 0 else ""
-                self.hero_title.configure(text=f"{count:,} files queued in sorted order")
+                dur_part = f"  ·  {format_duration(total_dur)}" if total_dur > 0 else ""
+                self.hero_title.configure(
+                    text=self._tr("multi_count_tpl").format(count=f"{count:,}")
+                )
                 self.hero_subtitle.configure(
-                    text=f"{format_size(total_size)} total{dur_part}  ·  Runs sequentially one after another"
+                    text=self._tr("multi_sub_tpl").format(
+                        size=format_size(total_size), dur_part=dur_part
+                    )
                 )
 
             if self.is_running:
-                self.main_action_btn.configure(text="Cleaning...", state="disabled")
+                self.main_action_btn.configure(text=self._tr("cleaning_btn"), state="disabled")
                 self.stop_btn.pack(side="left", padx=(10, 0))
             else:
-                cta_label = "Remove Music" if count == 1 else f"Remove Music ({count:,} Files)"
+                cta_label = (
+                    self._tr("remove_music_single")
+                    if count == 1
+                    else self._tr("remove_music_multi").format(count=f"{count:,}")
+                )
                 self.main_action_btn.configure(text=cta_label, state="normal")
                 self.add_files_btn.configure(state="normal")
                 self.add_files_btn.pack(side="left", padx=(10, 0))
@@ -3283,9 +4151,10 @@ class KeepVoiceDesktopApp(_BaseCTk):
 
         self.result_actions.pack_forget()
         if self.queue:
+            noun = self._tr("file_singular") if len(self.queue) == 1 else self._tr("file_plural")
             self._set_progress(
                 0.0,
-                f"Ready — click Remove Music to clean {len(self.queue):,} {'file' if len(self.queue) == 1 else 'files'}",
+                self._tr("ready_tpl").format(count=f"{len(self.queue):,}", noun=noun),
                 step=0,
                 eta_text="",
             )
@@ -3302,7 +4171,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
             return
         self.queue.pop(idx)
         if not self.queue:
-            self._set_progress(0.0, "Waiting for a video", step=0, eta_text="")
+            self._set_progress(0.0, self._tr("waiting_video"), step=0, eta_text="")
         self._refresh_workspace_ui()
 
     def _move_queue_item(self, idx: int, delta: int) -> None:
@@ -3319,7 +4188,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
             return
         self.queue = []
         self.result_actions.pack_forget()
-        self._set_progress(0.0, "Waiting for a video", step=0, eta_text="")
+        self._set_progress(0.0, self._tr("waiting_video"), step=0, eta_text="")
         self._refresh_workspace_ui()
 
     def _choose_output_dir(self) -> None:
@@ -3371,14 +4240,14 @@ class KeepVoiceDesktopApp(_BaseCTk):
         self.result_actions.pack_forget()
         self._refresh_workspace_ui()
 
-        strength_mode = VOICE_STYLE_OPTIONS[self.strength_var.get()]
-        power_mode = POWER_MODE_OPTIONS[self.power_var.get()]
-        naming_style = NAMING_STYLE_OPTIONS[self.naming_style_var.get()]
-        order_style = ORDER_STYLE_OPTIONS[self.order_style_var.get()]
+        strength_mode = self._get_voice_style_key()
+        power_mode = self._get_power_mode_key()
+        naming_style = self._get_naming_style_key()
+        order_style = self._get_order_style_key()
         custom_base = self.custom_name_var.get()
         start_num = self._get_start_number()
 
-        self._set_progress(0.02, "Preparing...", step=1, eta_text="Estimating time...")
+        self._set_progress(0.02, self._tr("preparing"), step=1, eta_text=self._tr("estimating_time"))
 
         threading.Thread(
             target=self._run_batch_worker,
@@ -3403,7 +4272,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
                 self.active_proc.terminate()
             except Exception:
                 pass
-        self._set_progress(0.0, "Stopping...", step=0, eta_text="")
+        self._set_progress(0.0, self._tr("stopping"), step=0, eta_text="")
 
     def _run_ffmpeg(self, cmd: list[str], power_mode: str) -> int:
         creationflags = 0
@@ -3474,7 +4343,11 @@ class KeepVoiceDesktopApp(_BaseCTk):
         check_free_disk_space(dest_dir, Path(tempfile.gettempdir()), item.size_bytes, clip_dur)
 
         dsp_workers, ffmpeg_threads = resolve_worker_plan(power_mode, self.cpu_cores)
-        item_prefix = f"File {item_idx + 1} of {total_items} · " if total_items > 1 else ""
+        item_prefix = (
+            self._tr("file_of_tpl").format(idx=item_idx + 1, total=total_items)
+            if total_items > 1
+            else ""
+        )
 
         tmp_dir = Path(tempfile.mkdtemp(prefix="keep_voice_"))
         self.current_tmp_dir = tmp_dir
@@ -3485,7 +4358,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
 
             # Step 1: Read Sound (0% -> 10% of item)
             frac, eta = tracker.update(weight_start + weight_span * 0.03)
-            self._set_progress(frac, f"{item_prefix}Reading sound...", step=1, eta_text=eta)
+            self._set_progress(frac, f"{item_prefix}{self._tr('prog_reading')}", step=1, eta_text=eta)
 
             extract_cmd = [
                 self.ffmpeg_bin,
@@ -3517,14 +4390,14 @@ class KeepVoiceDesktopApp(_BaseCTk):
 
             # Step 2: Fast Multi-Core Vectorized Music Removal (10% -> 92% of item)
             frac, eta = tracker.update(weight_start + weight_span * 0.10)
-            self._set_progress(frac, f"{item_prefix}Removing background music...", step=2, eta_text=eta)
+            self._set_progress(frac, f"{item_prefix}{self._tr('prog_removing')}", step=2, eta_text=eta)
 
             def _on_chunk(done: int, total: int) -> None:
                 item_frac = 0.10 + 0.82 * (done / max(1, total))
                 g_frac, g_eta = tracker.update(weight_start + weight_span * item_frac)
                 self._set_progress(
                     g_frac,
-                    f"{item_prefix}Removing background music...",
+                    f"{item_prefix}{self._tr('prog_removing')}",
                     step=2,
                     eta_text=g_eta,
                 )
@@ -3543,7 +4416,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
 
             # Step 3: Save Clean Video (92% -> 100% of item)
             frac, eta = tracker.update(weight_start + weight_span * 0.94)
-            self._set_progress(frac, f"{item_prefix}Saving clean file...", step=3, eta_text=eta)
+            self._set_progress(frac, f"{item_prefix}{self._tr('prog_saving')}", step=3, eta_text=eta)
 
             is_audio_only = src.suffix.lower() in AUDIO_ONLY_EXTS
             out_ext = ".wav" if is_audio_only else ".mp4"
@@ -3740,17 +4613,27 @@ class KeepVoiceDesktopApp(_BaseCTk):
                     self.last_output_dir = base_dest
 
             if self.cancel_requested:
-                self._set_progress(0.0, "Stopped", step=0, eta_text="")
+                self._set_progress(0.0, self._tr("stopped"), step=0, eta_text="")
             elif saved_count > 0:
                 if total_items == 1 and self.last_output_file:
-                    done_msg = f"Done — Saved {truncate_middle(self.last_output_file.name, 34)}"
-                    saved_path_text = f"Saved to: {self.last_output_file}"
+                    done_msg = self._tr("done_single_tpl").format(
+                        name=truncate_middle(self.last_output_file.name, 34)
+                    )
+                    saved_path_text = self._tr("saved_to_tpl").format(path=self.last_output_file)
                 elif failed_notes:
-                    done_msg = f"Finished {saved_count:,} of {total_items:,} files ({len(failed_notes)} skipped)"
-                    saved_path_text = f"Saved to: {self.last_output_dir or base_dest}"
+                    done_msg = self._tr("done_partial_tpl").format(
+                        saved=f"{saved_count:,}",
+                        total=f"{total_items:,}",
+                        skipped=len(failed_notes),
+                    )
+                    saved_path_text = self._tr("saved_to_tpl").format(
+                        path=self.last_output_dir or base_dest
+                    )
                 else:
-                    done_msg = f"Done — Saved all {saved_count:,} clean files"
-                    saved_path_text = f"Saved to: {self.last_output_dir or base_dest}"
+                    done_msg = self._tr("done_all_tpl").format(count=f"{saved_count:,}")
+                    saved_path_text = self._tr("saved_to_tpl").format(
+                        path=self.last_output_dir or base_dest
+                    )
                 self._set_progress(1.0, done_msg, step=3, eta_text="")
                 self.after(0, lambda sp=saved_path_text: self._on_job_success(sp))
                 if failed_notes:
@@ -3762,10 +4645,10 @@ class KeepVoiceDesktopApp(_BaseCTk):
                         ),
                     )
             else:
-                first_err = failed_notes[0] if failed_notes else "Could not finish cleaning."
-                self._set_progress(0.0, "Could not finish", step=0, eta_text="")
+                first_err = failed_notes[0] if failed_notes else self._tr("could_not_finish")
+                self._set_progress(0.0, self._tr("could_not_finish"), step=0, eta_text="")
                 self.after(
-                    0, lambda m=first_err: self._show_alert("Could Not Finish", m, is_error=True)
+                    0, lambda m=first_err: self._show_alert(self._tr("could_not_finish"), m, is_error=True)
                 )
         finally:
             self.after(0, self._on_job_finished)

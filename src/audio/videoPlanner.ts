@@ -279,11 +279,15 @@ export interface PreferredExportModeDecision {
   reason: string;
 }
 
+/** Conservative mobile 1-shot default bounds to avoid silent iOS/WebKit Jetsam kills. */
+export const MOBILE_DEFAULT_SINGLE_FILE_MAX_BYTES = 180 * 1024 * 1024;
+export const MOBILE_DEFAULT_SINGLE_FILE_MAX_DURATION_SEC = 600;
+
 /**
  * Selects the default export tab for a loaded file:
  * - Short clips & audio-only stay on fast direct processing ('direct').
- * - Long eligible videos default to 'Complete Video (1 File)' ('direct') on desktop
- *   and 'In Parts (Fast)' ('split') on mobile.
+ * - Long eligible videos default to 'Complete Video (1 File)' ('direct') on desktop,
+ *   and on mobile/tablet up to 180 MB / 10 min; larger mobile clips auto-route to 'split'.
  * - Unsupported containers/Dolby Vision/low-quota devices auto-route to 'split'.
  */
 export function resolvePreferredExportMode(
@@ -312,11 +316,24 @@ export function resolvePreferredExportMode(
   }
 
   if (input.inspection.isMobileDevice) {
+    const withinConservativeMobileDefault =
+      input.inspection.fileSizeBytes <= MOBILE_DEFAULT_SINGLE_FILE_MAX_BYTES &&
+      input.inspection.durationSec <= MOBILE_DEFAULT_SINGLE_FILE_MAX_DURATION_SEC;
+
+    if (withinConservativeMobileDefault) {
+      return {
+        defaultMode: 'direct',
+        usesStreamingSingleFile: true,
+        reason:
+          'Mobile clip within 180 MB / 10 min Jetsam-safe bounds starts in Complete Video (1 File); In Parts (Fast) stays one tap away.',
+      };
+    }
+
     return {
       defaultMode: 'split',
       usesStreamingSingleFile: true,
       reason:
-        'Long mobile clips default to In Parts (Fast); Complete Video (1 File) remains available as an opt-in.',
+        'Large mobile clips (> 180 MB or > 10 min) default to In Parts (Fast) upfront to avoid browser tab reloads.',
     };
   }
 

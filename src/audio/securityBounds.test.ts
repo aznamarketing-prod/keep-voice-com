@@ -111,6 +111,7 @@ describe('securityBounds: WORKERFS filenames & CI workflows', () => {
     expect(r2Workflow).toContain("PYINSTALLER_VERSION: '6.22.3'");
     expect(r2Workflow).toContain('environment: release');
     expect(r2Workflow).toContain('keep-voice-${RELEASE_TAG}-src.tar.gz');
+    expect(r2Workflow).not.toMatch(/^\s+if:\s*.*\benv\./m);
     expect(r2Workflow).not.toMatch(/uses:\s+actions\/[a-z-]+@v\d+/);
 
     expect(

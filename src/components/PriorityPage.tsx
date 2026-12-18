@@ -1,5 +1,10 @@
 import React from 'react';
-import { ArrowRight, Check, ChevronDown, Laptop, Lock, Play } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Globe, Laptop, Lock, Play } from 'lucide-react';
+import {
+  DOWNLOAD_PAGE_SWITCHER_LABEL,
+  getPriorityPageForLocale,
+} from '../content/desktopDownloadUi';
+import { LOCALE_REGISTRY, type SiteLocale } from '../content/pricing';
 import { PRIORITY_PAGES } from '../content/priorityPages';
 import { getPathForRoute, type AppRouteId, type PriorityPageId } from '../content/useCases';
 import { LAST_UPDATED_LABEL } from '../seo/routeSeo';
@@ -11,6 +16,8 @@ import { ShareButton } from './ShareButton';
 
 interface PriorityPageProps {
   pageId: PriorityPageId;
+  locale?: SiteLocale;
+  onSelectLocale?: (locale: SiteLocale) => void;
   onNavigate: (route: AppRouteId) => void;
   onOpenDesktopApp: () => void;
   embeddedStudio?: React.ReactNode;
@@ -20,13 +27,16 @@ interface PriorityPageProps {
 
 export const PriorityPage: React.FC<PriorityPageProps> = ({
   pageId,
+  locale = 'en',
+  onSelectLocale,
   onNavigate,
   onOpenDesktopApp,
   embeddedStudio,
   embeddedStudioExpanded = false,
   onPrimaryStudioAction,
 }) => {
-  const page = PRIORITY_PAGES[pageId];
+  const isDownloadPage = pageId === 'mac' || pageId === 'windows';
+  const page = isDownloadPage ? getPriorityPageForLocale(pageId, locale) : PRIORITY_PAGES[pageId];
   const isRtl = page.dir === 'rtl';
 
   const handleRouteAnchor =
@@ -299,7 +309,28 @@ export const PriorityPage: React.FC<PriorityPageProps> = ({
         {!embeddedStudioExpanded && (
           <div className="lg:col-span-6 space-y-6">
             <div className="space-y-4">
-              <p className="text-xs font-semibold tracking-wide text-teal-700">{page.kicker}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold tracking-wide text-teal-700">{page.kicker}</p>
+                {isDownloadPage && onSelectLocale && (
+                  <label className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs min-h-[38px]">
+                    <Globe className="h-3.5 w-3.5 text-teal-700 shrink-0" aria-hidden="true" />
+                    <span className="sr-only">{DOWNLOAD_PAGE_SWITCHER_LABEL[page.lang]}</span>
+                    <select
+                      data-testid="download-page-locale-select"
+                      aria-label={DOWNLOAD_PAGE_SWITCHER_LABEL[page.lang]}
+                      value={page.lang}
+                      onChange={(e) => onSelectLocale(e.target.value as SiteLocale)}
+                      className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                    >
+                      {LOCALE_REGISTRY.map((item) => (
+                        <option key={item.locale} value={item.locale}>
+                          {item.nativeName} ({item.langCode})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
               <h1
                 className={`font-display font-extrabold ltr:tracking-tight rtl:tracking-normal text-slate-900 ${
                   page.lang === 'ur' || page.lang === 'ar' || page.lang === 'fa'
@@ -361,7 +392,7 @@ export const PriorityPage: React.FC<PriorityPageProps> = ({
       </section>
 
       {/* 2b. Transparent macOS First-Launch Approval Guide (Unsigned Open-Source Build) */}
-      {pageId === 'mac' && <MacInstallGuide />}
+      {pageId === 'mac' && <MacInstallGuide locale={page.lang} />}
 
       {/* 3. Zero-Cloud Private Videos & Confidential Conversations Callout (GEO Passage) */}
       <section className="rounded-2xl border border-teal-200/80 bg-teal-50/45 p-6 md:p-8 flex flex-col md:flex-row md:items-start gap-5">
