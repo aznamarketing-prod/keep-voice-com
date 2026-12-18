@@ -198,6 +198,23 @@ export function terminateOrResetFFmpeg(onLog?: (msg: string) => void): void {
   ffmpegLoadingPromise = null;
 }
 
+/**
+ * Awaits any in-flight FFmpeg initialization and terminates the active worker cleanly
+ * before switching export modes or resetting scratch storage.
+ */
+export async function terminateActiveFfmpegWorker(onLog?: (msg: string) => void): Promise<void> {
+  const pendingLoad = ffmpegLoadingPromise;
+  if (pendingLoad) {
+    try {
+      const loadedInstance = await pendingLoad;
+      loadedInstance.terminate();
+    } catch {
+      // Ignore pending load failure when tearing down
+    }
+  }
+  terminateOrResetFFmpeg(onLog);
+}
+
 export async function inspectVideoFileMetadata(
   file: File
 ): Promise<{ durationSec: number; width: number; height: number }> {

@@ -38,20 +38,49 @@ type OpenDropdown = 'use-cases' | 'desktop' | 'lang' | null;
 import type { StudioViewProps } from "./StudioView";
 const STUDIO_LOCALE_STORAGE_KEY = 'keepvoice_ui_locale';
 
-type StudioControls = StudioViewProps & {onNavigate: (route: AppRouteId) => void; onOpenDesktopApp: () => void};
+function resolveQueryLocale(searchStr: string | undefined): SiteLocale | null {
+  if (!searchStr) return null;
+  const normalized = searchStr.startsWith('?') ? searchStr : `?${searchStr}`;
+  const candidate = new URLSearchParams(normalized).get('lang');
+  if (candidate && ALL_SITE_LOCALES.includes(candidate as SiteLocale)) {
+    return candidate as SiteLocale;
+  }
+  return null;
+}
+
+type StudioControls = StudioViewProps & {
+  onNavigate: (route: AppRouteId) => void;
+  onOpenDesktopApp: () => void;
+  onSelectLocale: (locale: SiteLocale) => void;
+};
 export const StudioContext = createContext<StudioControls | null>(null);
 export function useStudioContext() { const controls = useContext(StudioContext); if (!controls) throw new Error("Missing studio controls"); return controls; }
 export default function SiteLayout() {
   useEffect(() => { void initializeOfflineApp(); }, []);
   const pathname = useRouterState({select: state => state.location.pathname});
+  const searchStr = useRouterState({select: state => state.location.searchStr});
   const hydrated = useHydrated();
   useEffect(() => {setMobileMenuOpen(false); setOpenDropdown(null);}, [pathname]);
   const activeRoute = resolveRouteFromLocation(pathname);
   const routeLocale = getLocaleForRoute(activeRoute);
+  const queryLocale = useMemo(() => resolveQueryLocale(searchStr), [searchStr]);
+  const supportsInPlaceLocale =
+    activeRoute === 'studio' || activeRoute === 'mac' || activeRoute === 'windows';
   const downloadConfig = useMemo(() => getDesktopDownloadConfig(), []);
-  const [preferredStudioLocale, setPreferredStudioLocale] = useState<SiteLocale>('en');
+  const [preferredStudioLocale, setPreferredStudioLocale] = useState<SiteLocale>(
+    () => queryLocale ?? 'en'
+  );
 
   useEffect(() => {
+    if (queryLocale) {
+      setPreferredStudioLocale(queryLocale);
+      try {
+        localStorage.setItem(STUDIO_LOCALE_STORAGE_KEY, queryLocale);
+      } catch {
+        // Storage unavailable
+      }
+      return;
+    }
     try {
       const saved = localStorage.getItem(STUDIO_LOCALE_STORAGE_KEY) as SiteLocale | null;
       if (saved && ALL_SITE_LOCALES.includes(saved)) {
@@ -60,11 +89,11 @@ export default function SiteLayout() {
     } catch {
       // Storage unavailable
     }
-  }, []);
+  }, [queryLocale]);
 
   useEffect(() => {
     if (
-      activeRoute !== 'studio' &&
+      !supportsInPlaceLocale &&
       (LOCALE_REGISTRY.some((item) => item.route === activeRoute) || activeRoute === 'de-noise')
     ) {
       setPreferredStudioLocale(routeLocale);
@@ -74,7 +103,7 @@ export default function SiteLayout() {
         // Storage unavailable
       }
     }
-  }, [activeRoute, routeLocale]);
+  }, [activeRoute, routeLocale, supportsInPlaceLocale]);
 
   const handleSelectLanguage = useCallback((selectedLocale: SiteLocale) => {
     setPreferredStudioLocale(selectedLocale);
@@ -87,16 +116,23 @@ export default function SiteLayout() {
     }
   }, []);
 
-  const effectiveLocale = activeRoute === 'studio' ? preferredStudioLocale : routeLocale;
+  const effectiveLocale = supportsInPlaceLocale ? preferredStudioLocale : routeLocale;
   const chrome = SITE_CHROME[effectiveLocale];
   const isRtl = chrome.dir === 'rtl';
   const t = (text: string) => (isRtl ? renderBidiText(text, true) : text);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.lang = effectiveLocale;
+    document.documentElement.dir = chrome.dir;
+  }, [effectiveLocale, chrome.dir]);
 
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<OpenDropdown>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
+  const langDropdownRef = useRef<HTMLDivElement | null>(null);
 
   const [cachedModels, setCachedModels] = useState<CachedOnnxModel[]>([]);
   const [outputFolderHandle, setOutputFolderHandle] =
@@ -127,7 +163,11 @@ export default function SiteLayout() {
     if (!openDropdown && !mobileMenuOpen) return;
     const handleOutside = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (openDropdown && navRef.current && !navRef.current.contains(target)) {
+      if (
+        openDropdown &&
+        !(navRef.current && navRef.current.contains(target)) &&
+        !(langDropdownRef.current && langDropdownRef.current.contains(target))
+      ) {
         setOpenDropdown(null);
       }
       if (mobileMenuOpen && headerRef.current && !headerRef.current.contains(target)) {
@@ -391,21 +431,25 @@ export default function SiteLayout() {
               )}
             </div>
 
-            {/* Language Switcher (10 Locales) */}
-            <div className="relative">
+          </nav>
+
+          {/* Zone 3: Language Switcher (always visible) + Share + Primary Action (+ Mobile Menu Button on < lg) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div ref={langDropdownRef} className="relative">
               <button
                 type="button"
                 onClick={() => setOpenDropdown((v) => (v === 'lang' ? null : 'lang'))}
                 aria-expanded={openDropdown === 'lang'}
                 aria-haspopup="menu"
                 aria-label={chrome.chooseLanguageAria}
-                className={`inline-flex items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors rounded-sm ${
+                data-testid="header-language-switcher"
+                className={`inline-flex items-center gap-1 rounded-lg border px-2 sm:px-2.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors min-h-[40px] touch-manipulation ${
                   langActive || openDropdown === 'lang'
-                    ? 'text-teal-700'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'border-teal-300 bg-teal-50 text-teal-800'
+                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
-                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span dir="ltr">{chrome.langCode}</span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform ${
@@ -418,36 +462,54 @@ export default function SiteLayout() {
               {openDropdown === 'lang' && (
                 <div
                   role="menu"
-                  className="absolute end-0 mt-3 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10 z-50 grid grid-cols-2 gap-1"
+                  className="absolute end-0 mt-2 w-64 sm:w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10 z-50 grid grid-cols-2 gap-1"
                 >
-                  {LOCALE_REGISTRY.map((item) => (
-                    <Link
-                      key={item.locale}
-                      role="menuitem"
-                      to={getPathForRoute(item.route)}
-                      hrefLang={item.locale}
-                      dir={item.dir}
-                      lang={item.locale}
-                      onClick={() => handleSelectLanguage(item.locale)}
-                      className={`flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-start text-xs font-semibold transition-colors ${
-                        effectiveLocale === item.locale
-                          ? 'bg-teal-50 text-teal-800'
-                          : 'text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      <span className="truncate">{item.nativeName}</span>
-                      <span dir="ltr" className="text-[10px] font-mono-tabular text-slate-400 shrink-0">
-                        {item.langCode}
-                      </span>
-                    </Link>
-                  ))}
+                  {LOCALE_REGISTRY.map((item) => {
+                    const itemClass = `flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-start text-xs font-semibold transition-colors min-h-[38px] ${
+                      effectiveLocale === item.locale
+                        ? 'bg-teal-50 text-teal-800'
+                        : 'text-slate-700 hover:bg-slate-50'
+                    }`;
+                    if (supportsInPlaceLocale) {
+                      return (
+                        <button
+                          key={item.locale}
+                          type="button"
+                          role="menuitem"
+                          dir={item.dir}
+                          lang={item.locale}
+                          onClick={() => handleSelectLanguage(item.locale)}
+                          className={itemClass}
+                        >
+                          <span className="truncate">{item.nativeName}</span>
+                          <span dir="ltr" className="text-[10px] font-mono-tabular text-slate-400 shrink-0">
+                            {item.langCode}
+                          </span>
+                        </button>
+                      );
+                    }
+                    return (
+                      <Link
+                        key={item.locale}
+                        role="menuitem"
+                        to={getPathForRoute(item.route)}
+                        hrefLang={item.locale}
+                        dir={item.dir}
+                        lang={item.locale}
+                        onClick={() => handleSelectLanguage(item.locale)}
+                        className={itemClass}
+                      >
+                        <span className="truncate">{item.nativeName}</span>
+                        <span dir="ltr" className="text-[10px] font-mono-tabular text-slate-400 shrink-0">
+                          {item.langCode}
+                        </span>
+                      </Link>
+                    );
+                  })}
                 </div>
               )}
             </div>
-          </nav>
 
-          {/* Zone 3: Share + Primary Action (+ Mobile Menu Button on < lg) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <ShareButton locale={effectiveLocale} route={activeRoute} variant="header" />
 
             {activeRoute === 'studio' ? (
@@ -549,26 +611,49 @@ export default function SiteLayout() {
               >
                 {t(chrome.mobileMenu.windowsAppShort)}
               </Link>
-              {LOCALE_REGISTRY.map((item) => (
-                <Link
-                  key={item.locale}
-                  to={getPathForRoute(item.route)}
-                  hrefLang={item.locale}
-                  dir={item.dir}
-                  lang={item.locale}
-                  onClick={() => handleSelectLanguage(item.locale)}
-                  className={`flex items-center justify-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-semibold min-h-[40px] ${
-                    effectiveLocale === item.locale
-                      ? 'border-teal-600 bg-teal-50 text-teal-800'
-                      : 'border-slate-200 text-slate-800 hover:bg-slate-50'
-                  }`}
-                >
-                  <span className="truncate">{item.nativeName}</span>
-                  <span dir="ltr" className="text-[10px] text-slate-400">
-                    ({item.langCode})
-                  </span>
-                </Link>
-              ))}
+              {LOCALE_REGISTRY.map((item) =>
+                supportsInPlaceLocale ? (
+                  <button
+                    key={item.locale}
+                    type="button"
+                    dir={item.dir}
+                    lang={item.locale}
+                    onClick={() => {
+                      handleSelectLanguage(item.locale);
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`flex items-center justify-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-semibold min-h-[40px] ${
+                      effectiveLocale === item.locale
+                        ? 'border-teal-600 bg-teal-50 text-teal-800'
+                        : 'border-slate-200 text-slate-800 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className="truncate">{item.nativeName}</span>
+                    <span dir="ltr" className="text-[10px] text-slate-400">
+                      ({item.langCode})
+                    </span>
+                  </button>
+                ) : (
+                  <Link
+                    key={item.locale}
+                    to={getPathForRoute(item.route)}
+                    hrefLang={item.locale}
+                    dir={item.dir}
+                    lang={item.locale}
+                    onClick={() => handleSelectLanguage(item.locale)}
+                    className={`flex items-center justify-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-semibold min-h-[40px] ${
+                      effectiveLocale === item.locale
+                        ? 'border-teal-600 bg-teal-50 text-teal-800'
+                        : 'border-slate-200 text-slate-800 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className="truncate">{item.nativeName}</span>
+                    <span dir="ltr" className="text-[10px] text-slate-400">
+                      ({item.langCode})
+                    </span>
+                  </Link>
+                )
+              )}
             </div>
             <div className="pt-2 flex items-center gap-2">
               <button
@@ -594,7 +679,8 @@ export default function SiteLayout() {
           locale: effectiveLocale,
           onPickOutputFolder: handlePickOutputFolder, onClearOutputFolder: handleClearOutputFolder,
           onToggleAutoExport: setAutoExportEnabled, onOpenDesktopPro: () => setDesktopProOpen(true),
-          onNavigate: navigateTo, onOpenDesktopApp: () => setDesktopProOpen(true)}}>
+          onNavigate: navigateTo, onOpenDesktopApp: () => setDesktopProOpen(true),
+          onSelectLocale: handleSelectLanguage}}>
           <Outlet />
         </StudioContext.Provider>
       </main>
@@ -804,7 +890,18 @@ export default function SiteLayout() {
         </div>
       </footer>
 
-      <ClientOnly><Suspense fallback={null}>{desktopProOpen && <DesktopProModal open={desktopProOpen} onClose={() => setDesktopProOpen(false)} locale="en" />}</Suspense></ClientOnly>
+      <ClientOnly>
+        <Suspense fallback={null}>
+          {desktopProOpen && (
+            <DesktopProModal
+              open={desktopProOpen}
+              onClose={() => setDesktopProOpen(false)}
+              locale={effectiveLocale}
+              onSelectLocale={handleSelectLanguage}
+            />
+          )}
+        </Suspense>
+      </ClientOnly>
     </div>
   );
 }

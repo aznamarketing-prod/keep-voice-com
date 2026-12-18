@@ -92,6 +92,7 @@ import { WaveformCompare } from './WaveformCompare';
 
 const inspectVideoFileMetadata = async (...args: Parameters<typeof import('../audio/ffmpegPipeline').inspectVideoFileMetadata>) => (await import('../audio/ffmpegPipeline')).inspectVideoFileMetadata(...args);
 const runOfflineRemovalPipeline = async (...args: Parameters<typeof import('../audio/ffmpegPipeline').runOfflineRemovalPipeline>) => (await import('../audio/ffmpegPipeline')).runOfflineRemovalPipeline(...args);
+const terminateActiveFfmpegWorker = async (...args: Parameters<typeof import('../audio/ffmpegPipeline').terminateActiveFfmpegWorker>) => (await import('../audio/ffmpegPipeline')).terminateActiveFfmpegWorker(...args);
 const inspectMediaInRemuxWorker = async (...args: Parameters<typeof import('../audio/mediabunnyRemuxClient').inspectMediaInRemuxWorker>) => (await import('../audio/mediabunnyRemuxClient')).inspectMediaInRemuxWorker(...args);
 const runSingleFileStreamingPipeline = async (...args: Parameters<typeof import('../audio/singleFilePipeline').runSingleFileStreamingPipeline>) => (await import('../audio/singleFilePipeline')).runSingleFileStreamingPipeline(...args);
 const detectDeviceContext = async () => (await import('../audio/singleFilePipeline')).detectDeviceContext();
@@ -228,6 +229,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
     };
 
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isSwitchingMode, setIsSwitchingMode] = useState(false);
+  const [slowRunElapsedSec, setSlowRunElapsedSec] = useState(0);
   const [progress, setProgress] = useState<PipelineProgress | null>(null);
   const [exportedPartNames, setExportedPartNames] = useState<string[]>([]);
   const [logs, setLogs] = useState<string[]>([]);
@@ -250,10 +253,23 @@ export const StudioView: React.FC<StudioViewProps> = ({
   const onnxInputRef = useRef<HTMLInputElement | null>(null);
   const processStartMsRef = useRef<number>(0);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const activeRunPromiseRef = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     void sweepOrphanedOpfsJobs();
   }, []);
+
+  useEffect(() => {
+    if (!isProcessing) {
+      setSlowRunElapsedSec(0);
+      return;
+    }
+    const startedAt = processStartMsRef.current || Date.now();
+    const timerId = window.setInterval(() => {
+      setSlowRunElapsedSec(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return () => window.clearInterval(timerId);
+  }, [isProcessing]);
 
   useEffect(() => {
     onFileActiveChange?.(Boolean(sourceFile || result));
@@ -967,6 +983,30 @@ export const StudioView: React.FC<StudioViewProps> = ({
     abortControllerRef.current?.abort();
   };
 
+  const handleSwitchToInParts = async () => {
+    if (isSwitchingMode) return;
+    setIsSwitchingMode(true);
+    try {
+      abortControllerRef.current?.abort();
+      if (activeRunPromiseRef.current) {
+        await activeRunPromiseRef.current.catch(() => undefined);
+      }
+      await terminateActiveFfmpegWorker((msg) =>
+        setLogs((prev) => [...prev.slice(-180), `[switch] ${msg}`])
+      );
+      await sweepOrphanedOpfsJobs().catch(() => undefined);
+      setProcessingMode('split');
+      if (inspection) {
+        setPartCount(Math.max(2, recommendMinimumPartCount(inspection)));
+      }
+      setProgress(null);
+      setSlowRunElapsedSec(0);
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    } finally {
+      setIsSwitchingMode(false);
+    }
+  };
+
   const handleClearRetainedOpfsFile = async () => {
     if (cleanUrl) {
       URL.revokeObjectURL(cleanUrl);
@@ -979,7 +1019,15 @@ export const StudioView: React.FC<StudioViewProps> = ({
     }
   };
 
-  const handleProcessVideo = () => executePipelineRun();
+  const handleProcessVideo = async () => {
+    const runPromise = executePipelineRun();
+    activeRunPromiseRef.current = runPromise;
+    try {
+      await runPromise;
+    } finally {
+      activeRunPromiseRef.current = null;
+    }
+  };
 
   const handleReset = () => {
     if (retainedOpfsJobId) {
@@ -1024,6 +1072,16 @@ export const StudioView: React.FC<StudioViewProps> = ({
   const isAudioOnlyOutput =
     result?.remuxStrategy === 'audio-wav-only' ||
     Boolean(sourceFile && isAudioOnlyFile(sourceFile.name, sourceFile.type));
+
+  const showSlowOneShotSuggestion = Boolean(
+    isProcessing &&
+      processingMode === 'direct' &&
+      !isAudioInput &&
+      slowRunElapsedSec >= 25 &&
+      (progress?.percent ?? 0) < 65 &&
+      !isSwitchingMode
+  );
+  const currentPercent = progress ? progress.percent : result ? 100 : 0;
 
   const renderErrorCard = (errInfo: DiagnosedError) => (
     <div
@@ -1784,6 +1842,64 @@ export const StudioView: React.FC<StudioViewProps> = ({
       ===================================================================== */}
       {(sourceFile || result) && (
         <div className="space-y-6">
+          {/* Mobile & Tablet Header-Replacing Compact Sticky Progress Strip (<= 48px, < 15% height) */}
+          {(isProcessing || isSwitchingMode) && (
+            <div
+              role="status"
+              aria-live="polite"
+              data-testid="mobile-sticky-progress-strip"
+              className="fixed top-0 inset-x-0 z-40 h-12 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-sm lg:hidden"
+            >
+              <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-2 px-3">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <Loader2 className="h-3.5 w-3.5 text-teal-700 animate-spin shrink-0" aria-hidden="true" />
+                  <span className="truncate text-xs font-semibold text-slate-900">
+                    {isSwitchingMode
+                      ? ws.switchingToInPartsLabel
+                      : progress?.stepLabel ?? ws.mobileStripWorkingLabel}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <div
+                    role="progressbar"
+                    aria-label="Music removal progress"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={currentPercent}
+                    className="h-1.5 w-14 sm:w-24 overflow-hidden rounded-full bg-slate-200"
+                  >
+                    <div
+                      className="h-full bg-teal-600 transition-all duration-200"
+                      style={{ width: `${currentPercent}%` }}
+                    />
+                  </div>
+                  <span className="font-mono-tabular text-xs font-bold text-teal-700 w-8 text-end">
+                    {currentPercent}%
+                  </span>
+                  {showSlowOneShotSuggestion && (
+                    <button
+                      type="button"
+                      onClick={() => void handleSwitchToInParts()}
+                      className="rounded-md bg-amber-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-amber-700 whitespace-nowrap min-h-[30px]"
+                    >
+                      {ws.exportModeInParts}
+                    </button>
+                  )}
+                  {abortControllerRef.current && !isSwitchingMode && (
+                    <button
+                      type="button"
+                      onClick={handleCancelProcessing}
+                      className="rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap min-h-[30px]"
+                    >
+                      {ws.cancelButton}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Compact Save Location Bar */}
           <section
             aria-label="Where finished videos save"
@@ -2089,6 +2205,28 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   </p>
                 )}
 
+                {(showSlowOneShotSuggestion || isSwitchingMode) && (
+                  <div
+                    role="status"
+                    data-testid="slow-oneshot-suggestion"
+                    className="rounded-lg border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-950 space-y-2"
+                  >
+                    <p className="leading-relaxed font-medium">
+                      {isSwitchingMode ? ws.switchingToInPartsLabel : ws.slowOneShotPrompt}
+                    </p>
+                    {!isSwitchingMode && (
+                      <button
+                        type="button"
+                        onClick={() => void handleSwitchToInParts()}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-800 min-h-[36px] transition-colors"
+                      >
+                        <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{ws.switchToInPartsButton}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] text-slate-500">
                   <div
                     className={`truncate ${
@@ -2362,41 +2500,66 @@ export const StudioView: React.FC<StudioViewProps> = ({
 
               {/* 4. Primary Action Button + Cancel */}
               {sourceFile && (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void handleProcessVideo()}
-                    disabled={isProcessing}
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 min-h-[48px]"
-                  >
-                    {isProcessing ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
-                        <span>
-                          {cleanupMode === 'noise' ? ws.processingNoise : ws.processingMusic}
-                        </span>
-                      </>
-                    ) : processingMode === 'split' ? (
-                      ws.startSplitParts.replace('{count}', String(splitPlan.length))
-                    ) : result ? (
-                      ws.startProcessAgain
-                    ) : cleanupMode === 'noise' ? (
-                      isAudioOnlyOutput ? ws.startRemoveNoiseAudio : ws.startRemoveNoiseVideo
-                    ) : isAudioOnlyOutput ? (
-                      ws.startRemoveMusicAudio
-                    ) : (
-                      ws.startRemoveMusicVideo
-                    )}
-                  </button>
-
-                  {isProcessing && abortControllerRef.current && (
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={handleCancelProcessing}
-                      className="rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 min-h-[48px] whitespace-nowrap"
+                      onClick={() => void handleProcessVideo()}
+                      disabled={isProcessing || isSwitchingMode}
+                      className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 min-h-[48px]"
                     >
-                      {ws.cancelButton}
+                      {isSwitchingMode ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
+                          <span>{ws.switchingToInPartsLabel}</span>
+                        </>
+                      ) : isProcessing ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
+                          <span>
+                            {cleanupMode === 'noise' ? ws.processingNoise : ws.processingMusic}
+                          </span>
+                        </>
+                      ) : processingMode === 'split' ? (
+                        ws.startSplitParts.replace('{count}', String(splitPlan.length))
+                      ) : result ? (
+                        ws.startProcessAgain
+                      ) : cleanupMode === 'noise' ? (
+                        isAudioOnlyOutput ? ws.startRemoveNoiseAudio : ws.startRemoveNoiseVideo
+                      ) : isAudioOnlyOutput ? (
+                        ws.startRemoveMusicAudio
+                      ) : (
+                        ws.startRemoveMusicVideo
+                      )}
                     </button>
+
+                    {isProcessing && abortControllerRef.current && !isSwitchingMode && (
+                      <button
+                        type="button"
+                        onClick={handleCancelProcessing}
+                        className="rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 min-h-[48px] whitespace-nowrap"
+                      >
+                        {ws.cancelButton}
+                      </button>
+                    )}
+                  </div>
+
+                  {(showSlowOneShotSuggestion || isSwitchingMode) && (
+                    <div className="lg:hidden rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 space-y-2">
+                      <p className="leading-relaxed font-medium">
+                        {isSwitchingMode ? ws.switchingToInPartsLabel : ws.slowOneShotPrompt}
+                      </p>
+                      {!isSwitchingMode && (
+                        <button
+                          type="button"
+                          onClick={() => void handleSwitchToInParts()}
+                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-700 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-800 min-h-[38px]"
+                        >
+                          <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>{ws.switchToInPartsButton}</span>
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
               )}

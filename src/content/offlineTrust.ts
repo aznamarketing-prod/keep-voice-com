@@ -90,14 +90,14 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     },
     desktopPath: {
       badge: 'Option 2 · Eigenständige Offline-App',
-      title: 'Offline Desktop-App laden (Mac & Windows · Englisch)',
-      body: 'Einmal installieren und dauerhaft ohne Internet nutzen – ganz ohne Browser-Cache und ohne Längenbeschränkung.',
+      title: 'Offline Desktop-App laden (Mac & Windows)',
+      body: 'Einmal installieren und dauerhaft ohne Internet nutzen – auf Deutsch oder Englisch, ganz ohne Browser-Cache und Längenbeschränkung.',
       bullets: [
         'Null Netzwerkaufrufe nach der Installation',
         'Mehrstündige 4K/HD-Videos und ganze Ordner am Stück',
-        'Kostenlos & Open Source (GPL-3.0-or-later · Englisch)',
+        'Kostenlos & Open Source (GPL-3.0-or-later · DE/EN)',
       ],
-      ctaLabel: 'Desktop-App laden (Englisch)',
+      ctaLabel: 'Desktop-App laden (.dmg / .exe)',
     },
   },
 
@@ -127,14 +127,14 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     },
     desktopPath: {
       badge: 'Option 2 · Application hors ligne autonome',
-      title: 'Application Desktop hors ligne (Mac & Windows · en anglais)',
-      body: 'Installez-la une fois et travaillez hors connexion sans limite de durée ni étape de cache navigateur.',
+      title: 'Application Desktop hors ligne (Mac & Windows)',
+      body: 'Installez-la une fois et travaillez hors connexion en français ou en anglais, sans limite de durée ni cache navigateur.',
       bullets: [
         'Zéro appel réseau après installation',
         'Vidéos 4K/HD longues et dossiers complets sans coupure',
-        'Gratuit et open source (GPL-3.0-or-later · en anglais)',
+        'Gratuit et open source (GPL-3.0-or-later · FR/EN)',
       ],
-      ctaLabel: 'Télécharger l’app Desktop (en anglais)',
+      ctaLabel: 'Télécharger l’app Desktop (.dmg / .exe)',
     },
   },
 
@@ -312,14 +312,14 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     },
     desktopPath: {
       badge: 'Pilihan 2 · Aplikasi Luar Talian Berasingan',
-      title: 'Muat Turun Aplikasi Desktop Luar Talian (Mac & Windows · Bahasa Inggeris)',
-      body: 'Pasang sekali dan jalankan sepenuhnya tanpa internet selama-lamanya — tiada langkah cache pelayar dan tiada had panjang.',
+      title: 'Muat Turun Aplikasi Desktop Luar Talian (Mac & Windows)',
+      body: 'Pasang sekali dan jalankan sepenuhnya tanpa internet selama-lamanya — menyokong Bahasa Melayu terus di dalam aplikasi tanpa had panjang.',
       bullets: [
         'Sifar panggilan rangkaian selepas pemasangan',
         'Proses video 4K/HD berjam-jam dan keseluruhan folder',
-        'Percuma & sumber terbuka (GPL-3.0-or-later · Bahasa Inggeris)',
+        'Percuma & sumber terbuka (GPL-3.0-or-later · MS/EN)',
       ],
-      ctaLabel: 'Muat Turun Aplikasi Desktop (Bahasa Inggeris)',
+      ctaLabel: 'Muat Turun Aplikasi Desktop (.dmg / .exe)',
     },
   },
 
@@ -349,14 +349,14 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     },
     desktopPath: {
       badge: 'Opsi 2 · Aplikasi Offline Mandiri',
-      title: 'Unduh Aplikasi Desktop Offline (Mac & Windows · Inggris)',
-      body: 'Instal sekali lalu jalankan sepenuhnya tanpa internet selamanya — tanpa cache browser dan tanpa batas durasi.',
+      title: 'Unduh Aplikasi Desktop Offline (Mac & Windows)',
+      body: 'Instal sekali lalu jalankan sepenuhnya tanpa internet selamanya — mendukung Bahasa Indonesia langsung di antarmuka tanpa batas durasi.',
       bullets: [
         'Nol panggilan jaringan setelah instalasi',
         'Proses video 4K/HD berjam-jam dan seluruh folder',
-        'Gratis & sumber terbuka (GPL-3.0-or-later · Bahasa Inggris)',
+        'Gratis & sumber terbuka (GPL-3.0-or-later · ID/EN)',
       ],
-      ctaLabel: 'Unduh Aplikasi Desktop (Inggris)',
+      ctaLabel: 'Unduh Aplikasi Desktop (.dmg / .exe)',
     },
   },
 
@@ -386,14 +386,14 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     },
     desktopPath: {
       badge: 'Seçenek 2 · Bağımsız Çevrimdışı Uygulama',
-      title: 'Çevrimdışı Masaüstü Uygulamasını İndirin (Mac ve Windows · İngilizce)',
-      body: 'Bir kez kurun ve tarayıcı önbelleği ya da süre sınırı olmadan sonsuza dek internetsiz çalıştırın.',
+      title: 'Çevrimdışı Masaüstü Uygulamasını İndirin (Mac ve Windows)',
+      body: 'Bir kez kurun ve tarayıcı önbelleği ya da süre sınırı olmadan Türkçe veya İngilizce arayüzle sonsuza dek internetsiz çalıştırın.',
       bullets: [
         'Kurulumdan sonra sıfır ağ bağlantısı',
         'Saatlerce süren 4K/HD videoları ve tüm klasörleri işler',
-        'Ücretsiz ve açık kaynaklı (GPL-3.0-or-later · İngilizce)',
+        'Ücretsiz ve açık kaynaklı (GPL-3.0-or-later · TR/EN)',
       ],
-      ctaLabel: 'Masaüstü Uygulamasını İndir (İngilizce)',
+      ctaLabel: 'Masaüstü Uygulamasını İndir (.dmg / .exe)',
     },
   },
 };

@@ -1002,7 +1002,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
       'Buang muzik latar daripada kuliah, pelajaran, dokumentari, kartun, dan klip keluarga sambil memastikan kata-kata yang dituturkan jelas dan kualiti video asal kekal utuh. Percuma terus dalam pelayar anda atau dengan aplikasi desktop yang ringan.',
     primaryCta: 'Uji dalam Pelayar',
     primaryAction: 'studio',
-    secondaryCta: 'Muat Turun Aplikasi Desktop (.dmg / .exe · Bahasa Inggeris)',
+    secondaryCta: 'Muat Turun Aplikasi Desktop (.dmg / .exe)',
     secondaryAction: 'desktop',
     microTrust:
       'Tiada akaun diperlukan · Fail tidak pernah meninggalkan peranti anda · Menyokong MP4, MOV, MKV, MP3 & WAV',
@@ -1021,7 +1021,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
         body: 'Pilih mana-mana video pada peranti anda untuk mengasingkan pertuturan secara setempat dalam pelayar, dengan gambar penuh tanpa kehilangan kualiti serta penstriman selamat atau eksport bahagian demi bahagian untuk video panjang.',
       },
       {
-        title: 'Aplikasi Desktop Ringan (.dmg untuk Mac & .exe untuk Windows · Bahasa Inggeris)',
+        title: 'Aplikasi Desktop Ringan (.dmg untuk Mac & .exe untuk Windows)',
         body: 'Untuk kuliah 4K berjam-jam atau membersihkan berpuluh-puluh episod sekaligus, letakkan seluruh folder ke dalam baris gilir desktop dan proses semuanya secara luar talian.',
       },
       {
@@ -1059,7 +1059,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
       {
         question: 'Adakah terdapat aplikasi desktop untuk Mac dan Windows?',
         answer:
-          'Ada. Kami menyediakan aplikasi desktop Bahasa Inggeris yang percuma dan sumber terbuka (.dmg untuk Mac dan .exe untuk Windows 10 & 11) yang berjalan luar talian tanpa kunci pengaktifan. RAM 16 GB disyorkan untuk video lebih daripada ~1 jam.',
+          'Ada. Kami menyediakan aplikasi desktop percuma dan sumber terbuka (.dmg untuk Mac dan .exe untuk Windows 10 & 11) yang berjalan luar talian dalam Bahasa Melayu dan bahasa lain tanpa kunci pengaktifan. RAM 16 GB disyorkan untuk video lebih daripada ~1 jam.',
       },
       {
         question: 'Adakah benar-benar percuma, dan bagaimana saya boleh menyokong projek ini?',
@@ -1074,7 +1074,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
     ],
     ctaBannerTitle: 'Cuba buang muzik latar secara percuma sekarang.',
     ctaBannerBody:
-      'Mulakan serta-merta dalam pelayar anda, atau muat turun aplikasi desktop Mac & Windows Bahasa Inggeris untuk baris gilir kelompok seluruh folder.',
+      'Mulakan serta-merta dalam pelayar anda, atau muat turun aplikasi desktop Mac & Windows untuk baris gilir kelompok seluruh folder.',
   },
 
   id: {
@@ -1089,7 +1089,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
       'Hapus musik latar dari kuliah, pelajaran, dokumenter, kartun, dan klip keluarga sambil menjaga ucapan tetap jernih dan kualitas video asli tetap utuh. Gratis langsung di browser Anda atau dengan aplikasi desktop yang ringan.',
     primaryCta: 'Uji di Browser',
     primaryAction: 'studio',
-    secondaryCta: 'Unduh Aplikasi Desktop (.dmg / .exe · Inggris)',
+    secondaryCta: 'Unduh Aplikasi Desktop (.dmg / .exe)',
     secondaryAction: 'desktop',
     microTrust:
       'Tanpa akun · File tidak pernah meninggalkan perangkat Anda · Mendukung MP4, MOV, MKV, MP3 & WAV',
@@ -1108,7 +1108,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
         body: 'Pilih video apa pun di perangkat Anda untuk memisahkan ucapan secara lokal di browser, dengan gambar penuh tanpa kehilangan kualitas serta streaming aman atau ekspor bagian demi bagian untuk video panjang.',
       },
       {
-        title: 'Aplikasi Desktop Ringan (.dmg untuk Mac & .exe untuk Windows · Inggris)',
+        title: 'Aplikasi Desktop Ringan (.dmg untuk Mac & .exe untuk Windows)',
         body: 'Untuk kuliah 4K berjam-jam atau membersihkan puluhan episode sekaligus, letakkan seluruh folder ke antrean desktop dan proses semuanya secara offline.',
       },
       {
@@ -1146,7 +1146,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
       {
         question: 'Apakah ada aplikasi desktop untuk Mac dan Windows?',
         answer:
-          'Ya. Kami menyediakan aplikasi desktop berbahasa Inggris yang gratis dan bersumber terbuka (.dmg untuk Mac dan .exe untuk Windows 10 & 11) yang berjalan offline tanpa kunci aktivasi. RAM 16 GB disarankan untuk video lebih dari ~1 jam.',
+          'Ya. Kami menyediakan aplikasi desktop gratis bersumber terbuka (.dmg untuk Mac dan .exe untuk Windows 10 & 11) yang berjalan offline dalam Bahasa Indonesia dan bahasa lainnya tanpa kunci aktivasi. RAM 16 GB disarankan untuk video lebih dari ~1 jam.',
       },
       {
         question: 'Apakah benar-benar gratis, dan bagaimana saya bisa mendukung proyek ini?',
@@ -1161,7 +1161,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
     ],
     ctaBannerTitle: 'Coba hapus musik latar secara gratis sekarang juga.',
     ctaBannerBody:
-      'Mulai langsung di browser Anda, atau unduh aplikasi desktop Mac & Windows berbahasa Inggris untuk antrean batch seluruh folder.',
+      'Mulai langsung di browser Anda, atau unduh aplikasi desktop Mac & Windows untuk antrean batch seluruh folder.',
   },
 
   tr: {
@@ -1176,7 +1176,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
       'Derslerden, eğitimlerden, belgesellerden, çizgi filmlerden ve aile kliplerinden arka plan müziğini çıkarın; konuşulan sözler net ve özgün video kalitesi bozulmadan kalsın. Tarayıcınızda veya hafif masaüstü uygulamasıyla ücretsiz.',
     primaryCta: 'Tarayıcıda Şimdi Dene',
     primaryAction: 'studio',
-    secondaryCta: 'Masaüstü Uygulamasını İndir (.dmg / .exe · İngilizce)',
+    secondaryCta: 'Masaüstü Uygulamasını İndir (.dmg / .exe)',
     secondaryAction: 'desktop',
     microTrust:
       'Hesap gerekmez · Dosyalar cihazınızdan çıkmaz · MP4, MOV, MKV, MP3 ve WAV desteklenir',
@@ -1195,7 +1195,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
         body: 'Cihazınızdaki herhangi bir videoyu seçin, konuşmayı tarayıcınızda yerel olarak ayırın; tam kayıpsız görüntü ve uzun videolar için güvenli akış veya parça parça dışa aktarma ile.',
       },
       {
-        title: 'Hafif Masaüstü Uygulaması (Mac için .dmg ve Windows için .exe · İngilizce)',
+        title: 'Hafif Masaüstü Uygulaması (Mac için .dmg ve Windows için .exe)',
         body: 'Saatler süren 4K dersler veya düzinelerce bölümü aynı anda temizlemek için tüm klasörü masaüstü kuyruğuna bırakın ve her şeyi çevrimdışı işleyin.',
       },
       {
@@ -1233,7 +1233,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
       {
         question: 'Mac ve Windows için masaüstü uygulaması var mı?',
         answer:
-          'Evet. Etkinleştirme anahtarı olmadan çevrimdışı çalışan ücretsiz, açık kaynaklı bir İngilizce masaüstü uygulaması sunuyoruz (Mac için .dmg, Windows 10 ve 11 için .exe). ~1 saatten uzun videolar için 16 GB RAM önerilir.',
+          'Evet. Etkinleştirme anahtarı olmadan Türkçe ve diğer dillerde çevrimdışı çalışan ücretsiz, açık kaynaklı masaüstü uygulamamız mevcuttur (Mac için .dmg, Windows 10 ve 11 için .exe). ~1 saatten uzun videolar için 16 GB RAM önerilir.',
       },
       {
         question: 'Gerçekten ücretsiz mi ve projeyi nasıl destekleyebilirim?',
@@ -1248,7 +1248,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
     ],
     ctaBannerTitle: 'Arka plan müziğini şimdi ücretsiz kaldırmayı deneyin.',
     ctaBannerBody:
-      'Hemen tarayıcınızda başlayın veya tüm klasörlük toplu kuyruklar için İngilizce Mac ve Windows masaüstü uygulamasını indirin.',
+      'Hemen tarayıcınızda başlayın veya tüm klasörlük toplu kuyruklar için Mac ve Windows masaüstü uygulamasını indirin.',
   },
 };
 
