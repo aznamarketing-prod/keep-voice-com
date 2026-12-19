@@ -40,7 +40,7 @@ export const SHARE_LABELS_BY_LOCALE: Record<SiteLocale, ShareLocaleCopy> = {
     email: 'Email',
     defaultShareTitle: 'keep-voice.com — Remove Music, Keep Voice (100% On-Device)',
     defaultShareText:
-      'Remove background music and steady noise from videos 100% privately on your own device with zero cloud uploads:',
+      'Remove background music and steady noise from videos locally on your own device with zero media uploads:',
     emailSubject: 'Free offline tool to remove music from videos (keep-voice.com)',
     postExportTitle: 'Happy with your cleaned video?',
     postExportBody:

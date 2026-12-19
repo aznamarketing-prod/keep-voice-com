@@ -192,62 +192,62 @@ export const PriorityPage: React.FC<PriorityPageProps> = ({
   const privacyBanner =
     page.lang === 'ar'
       ? {
-          kicker: 'خصوصية مطلقة بدون سحابة',
-          title: 'آمن تماماً للفيديوهات العائلية والمحادثات الخاصة',
-          body: 'لأن keep-voice.com يعالج الفيديو محلياً بالكامل على جهازك دون رفع بايت واحد إلى الإنترنت، يمكنك تنظيف فيديوهات الأطفال والمحاضرات الخاصة والدروس النسائية بثقة تامة، حتى عند إيقاف الواي فاي.',
+          kicker: 'معالجة محلية بدون رفع ملفات',
+          title: 'مصمم لخصوصية الفيديوهات العائلية والمحادثات الخاصة',
+          body: 'يعالج keep-voice.com ملفات الفيديو والصوت محلياً على جهازك دون رفع أي ملفات وسائط إلى خوادمنا، حتى عند إيقاف الواي فاي بعد فتح الصفحة (بيانات الاتصال التقنية لتحميل الموقع عبر Cloudflare موضحة في سياسة الخصوصية).',
         }
       : page.lang === 'ur'
         ? {
-            kicker: 'کلاؤڈ کے بغیر مکمل رازداری',
-            title: 'نجی خاندانی ویڈیوز اور رازدارانہ گفتگو کے لیے 100% محفوظ',
-            body: 'کیونکہ keep-voice.com انٹرنیٹ پر ایک بائٹ بھی اپ لوڈ کیے بغیر آپ کے اپنے آلے پر ہر ویڈیو کو مقامی طور پر صاف کرتا ہے، آپ بچوں کے کلپس، نجی دروس اور ذاتی گفتگو کو وائی فائی بند کر کے بھی مکمل اطمینان کے ساتھ صاف کر سکتے ہیں۔',
+            kicker: 'کلاؤڈ اپ لوڈ کے بغیر مقامی پروسیسنگ',
+            title: 'نجی خاندانی ویڈیوز اور حساس گفتگو کے لیے موزوں',
+            body: 'keep-voice.com ویڈیو اور آڈیو فائلیں آپ کے آلے پر مقامی طور پر صاف کرتا ہے اور کوئی میڈیا فائل ہمارے سرورز پر اپ لوڈ نہیں کرتا، چاہے صفحہ لوڈ ہونے کے بعد وائی فای بند کر دیں (ویب سائٹ کی میزبانی سے متعلق تکنیکی کنکشن ڈیٹا کی تفصیل پرائیویسی پالیسی میں موجود ہے)۔',
           }
         : page.lang === 'fa'
           ? {
-              kicker: 'حریم خصوصی مطلق بدون سرور ابری',
-              title: 'کاملاً امن برای ویدیوهای خانوادگی و گفتگوهای محرمانه',
-              body: 'از آنجا که keep-voice.com بدون ارسال حتی یک بایت به اینترنت تمام ویدیوها را روی دستگاه خودتان پردازش می‌کند، می‌توانید ویدیوهای کودکان، دروس خصوصی و فایل‌های حساس را حتی با وای‌فای خاموش با اطمینان کامل پاک‌سازی کنید.',
+              kicker: 'پردازش محلی بدون آپلود فایل',
+              title: 'طراحی‌شده برای ویدیوهای خانوادگی و گفتگوهای حساس',
+              body: 'keep-voice.com فایل‌های ویدیویی و صوتی را به‌صورت محلی روی دستگاه خودتان پردازش می‌کند و هیچ فایل رسانه‌ای را به سرورهای ما ارسال نمی‌کند—حتی پس از بارگذاری صفحه با وای‌فای خاموش (جزئیات داده‌های فنی اتصال میزبانی Cloudflare در سیاست حریم خصوصی درج شده است).',
             }
           : page.lang === 'bn'
             ? {
-                kicker: 'শূন্য-ক্লাউড গোপনীয়তার নিশ্চয়তা',
-                title: 'ব্যক্তিগত ভিডিও ও গোপনীয় কথোপকথনের জন্য সম্পূর্ণ নিরাপদ',
-                body: 'দূরবর্তী সার্ভারে ভিডিও আপলোড করা ক্লাউড টুলের মতো নয়—keep-voice.com আপনার নিজের ডিভাইসে ১০০% স্থানীয়ভাবে কাজ করে। পারিবারিক ক্লিপ, শিশুদের ভিডিও এবং ব্যক্তিগত রেকর্ডিং কখনোই আপনার ডিভাইসের বাইরে যায় না, এমনকি ওয়াই-ফাই বন্ধ থাকলেও।',
+                kicker: 'ফাইল আপলোড ছাড়াই লোকাল প্রসেসিং',
+                title: 'পারিবারিক ভিডিও ও সংবেদনশীল রেকর্ডিংয়ের জন্য তৈরি',
+                body: 'দূরবর্তী সার্ভারে ফাইল আপলোড করা ক্লাউড টুলের মতো নয়—keep-voice.com আপনার নিজের ডিভাইসে লোকালি ভিডিও ও অডিও প্রসেস করে এবং কোনো মিডিয়া ফাইল আমাদের সার্ভারে পাঠায় না, এমনকি পৃষ্ঠা লোড হওয়ার পর ওয়াই-ফাই বন্ধ থাকলেও (Cloudflare হোস্টিংয়ের প্রযুক্তিগত সংযোগ তথ্য গোপনীয়তা নীতিতে দেখুন)।',
               }
             : page.lang === 'ms'
               ? {
-                  kicker: 'JAMINAN PRIVASI SIFAR AWAN',
-                  title: 'Selamat untuk video peribadi dan perbualan sulit',
-                  body: 'Tidak seperti alat awan yang memuat naik rakaman anda ke pelayan jauh, keep-voice.com berjalan 100% secara setempat pada peranti anda. Video keluarga, klip kanak-kanak, rakaman kelas, dan perbualan sulit tidak pernah meninggalkan peranti anda—walaupun Wi-Fi dimatikan.',
+                  kicker: 'PEMPROSESAN MEDIA SETEMPAT · SIFAR MUAT NAIK FAIL',
+                  title: 'Direka untuk video peribadi dan perbualan sensitif',
+                  body: 'Tidak seperti alat awan yang memuat naik rakaman anda ke pelayan jauh, keep-voice.com memproses fail audio dan video secara setempat pada peranti anda tanpa memuat naik fail media ke pelayan kami—walaupun Wi-Fi dimatikan selepas halaman dimuatkan (lihat Dasar Privasi untuk butiran sambungan pengehosan Cloudflare).',
                 }
               : page.lang === 'id'
                 ? {
-                    kicker: 'JAMINAN PRIVASI NOL CLOUD',
-                    title: 'Aman untuk video pribadi dan percakapan rahasia',
-                    body: 'Tidak seperti alat cloud yang mengunggah rekaman Anda ke server jarak jauh, keep-voice.com berjalan 100% lokal di perangkat Anda sendiri. Video keluarga pribadi, klip anak-anak, panggilan klien, dan rekaman belajar tidak pernah meninggalkan perangkat Anda—bahkan saat Wi-Fi dimatikan.',
+                    kicker: 'PEMROSESAN MEDIA LOKAL · NOL UNGGAHAN FILE',
+                    title: 'Dirancang untuk video pribadi dan percakapan sensitif',
+                    body: 'Tidak seperti alat cloud yang mengunggah rekaman Anda ke server jarak jauh, keep-voice.com memproses file audio dan video secara lokal di perangkat Anda tanpa mengunggah file media ke server kami—bahkan saat Wi-Fi dimatikan setelah halaman dimuat (lihat Kebijakan Privasi untuk detail koneksi hosting Cloudflare).',
                   }
                 : page.lang === 'tr'
                   ? {
-                      kicker: 'SIFIR BULUT GİZLİLİK GARANTİSİ',
-                      title: 'Özel videolar ve gizli konuşmalar için tamamen güvenli',
-                      body: 'Dosyalarınızı uzak sunuculara yükleyen bulut sitelerinin aksine keep-voice.com her işlemi %100 yerel olarak kendi cihazınızda çalıştırır. Özel aile videoları, çocuk klipleri, ders kayıtları ve gizli görüşmeler Wi-Fi kapalıyken bile asla cihazınızdan çıkmaz.',
+                      kicker: 'YEREL MEDYA İŞLEME · DOSYA YÜKLEMESİZ',
+                      title: 'Özel videolar ve hassas kayıtlar için tasarlandı',
+                      body: 'Dosyalarınızı uzak sunuculara yükleyen bulut sitelerinin aksine keep-voice.com ses ve video dosyalarını kendi cihazınızda yerel olarak işler; sunucularımıza hiçbir medya dosyası yüklenmez—sayfa açıldıktan sonra Wi-Fi kapalıyken bile çalışır (Cloudflare barındırma bağlantı verileri için Gizlilik Politikasına bakın).',
                     }
                   : page.lang === 'de'
                     ? {
-                        kicker: '100 % OHNE CLOUD · DSGVO-KONFORM OHNE AVV',
-                        title: 'Sicher für private Familienvideos, Schulen und vertrauliche Gespräche',
-                        body: 'Da keep-voice.com jedes Video ausschließlich lokal auf Ihrem eigenen Gerät verarbeitet, landen weder Familienaufnahmen noch vertrauliche Interviews, Unterrichts- oder Kundengespräche jemals auf fremden Servern – selbst ohne Internetverbindung. Für Schulen, Behörden und Kanzleien entfällt dadurch die Cloud-Auftragsverarbeitung (kein AVV nach Art. 28 DSGVO erforderlich).',
+                        kicker: 'LOKALE MEDIENVERARBEITUNG · KEIN DATEI-UPLOAD',
+                        title: 'Entwickelt für Familienvideos, Unterricht und sensible Aufnahmen',
+                        body: 'keep-voice.com verarbeitet Video- und Audiodateien ausschließlich lokal auf Ihrem eigenen Gerät, ohne Mediendateien an unsere Server zu übertragen – nach dem Laden auch offline nutzbar. Hinweise zu technisch nötigen Verbindungsdaten bei der Web-Bereitstellung (Cloudflare) sowie zur DSGVO finden Sie in unserer Datenschutzerklärung; prüfen Sie bei dienstlicher oder schulischer Nutzung ggf. Ihre internen Vorgaben.',
                       }
                     : page.lang === 'fr'
                       ? {
-                          kicker: 'CONFIDENTIALITÉ ZÉRO CLOUD · CONFORME RGPD',
-                          title: 'Sûr pour vos vidéos familiales, cours et entretiens confidentiels',
-                          body: 'Contrairement aux convertisseurs en ligne qui envoient vos vidéos vers des serveurs distants, keep-voice.com traite chaque seconde localement. Vos souvenirs de famille, cours, interviews clients et enregistrements privés ne quittent jamais votre ordinateur – même avec le Wi-Fi désactivé.',
+                          kicker: 'TRAITEMENT LOCAL · ZÉRO ENVOI DE FICHIER',
+                          title: 'Conçu pour vos vidéos familiales, cours et enregistrements sensibles',
+                          body: 'Contrairement aux outils en ligne qui envoient vos vidéos vers des serveurs distants, keep-voice.com traite vos fichiers audio et vidéo localement sur votre ordinateur, sans transfert de média vers nos serveurs (voir notre politique de confidentialité pour les données techniques liées à l’hébergement Cloudflare).',
                         }
                       : {
-                          kicker: 'ZERO-CLOUD PRIVACY GUARANTEE',
-                          title: 'Safe for private videos and confidential conversations',
-                          body: 'Unlike cloud tools that upload your raw footage to remote servers, keep-voice.com runs 100% locally on your own hardware. Private family videos, children’s clips, client calls, interviews, and study recordings never leave your device—even with Wi-Fi turned off.',
+                          kicker: 'ON-DEVICE MEDIA PROCESSING · ZERO FILE UPLOADS',
+                          title: 'Built for private videos and sensitive recordings',
+                          body: 'Unlike cloud tools that upload your raw footage to remote servers, keep-voice.com processes audio and video files locally on your own hardware without uploading media files to our servers—even with Wi-Fi turned off once loaded (see our Privacy Policy for Cloudflare hosting connection details).',
                         };
 
   const renderActionControl = (

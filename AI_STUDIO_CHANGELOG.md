@@ -2,6 +2,14 @@
 
 ## v1.0.0 — Clean Public Open-Source Release Baseline (2026-12-17)
 
+- **2026-12-19 Privacy & Compliance Claim Calibration (`DSGVO`, `RGPD`, `NDA`, Hosting vs. Media Processing):**
+  - **Paths:** `src/content/priorityPages.ts`, `src/seo/routeSeo.ts`, `src/content/useCases.ts`, `src/content/pricing.ts`, `src/content/studioWorkspace.ts`, `src/content/siteChrome.ts`, `src/content/offlineTrust.ts`, `src/content/shareLabels.ts`, `src/components/PriorityPage.tsx`, `src/components/StudioView.tsx`, `src/content/localizationAndPricing.test.ts`, `src/seo/routeSeo.test.ts`
+  - **Rationale:**
+    - Replaced blanket legal/regulatory compliance claims (`DSGVO-konform`, `DSGVO-sicher ohne AVV`, `kein AVV nach Art. 28 DSGVO erforderlich`, `conforme RGPD`, `GDPR/FERPA peace of mind`, `NDA, legal & medical privacy safe`, `avoid cloud compliance blockers completely`) with factual statements describing the technical architecture: video and audio files are processed locally on-device with zero media file uploads, while institutional users remain responsible for their own internal IT/DPO review and standard Cloudflare website hosting connection logs remain governed by `/privacy`.
+    - Softened absolute `"100% private in normal mode"` / `"Privacy Guarantee"` wording across all 10 locales (`en`, `de`, `fr`, `ar`, `ur`, `fa`, `bn`, `ms`, `id`, `tr`) to accurately distinguish zero media uploads from standard web page hosting requests.
+    - Added automated regex regression guards in `src/content/localizationAndPricing.test.ts` preventing reintroduction of overstated legal compliance or blanket privacy guarantee claims.
+  - **Checks run:** `bun run test`, `node scripts/audit-licenses.mjs`, `bun run build`, `compile_applet`, `lint_applet`, and scoped ESLint check.
+  - **Outstanding:** Push branch to `aznamarketing-prod/keep-voice-com` with DCO `Signed-off-by` and merge PR after CI turns green (web-only copy/SEO update).
 - **2026-12-18 Post-Export Share Keep Voice Dropdown, Ko-fi Support CTA & Mobile/Tablet UI Polish:**
   - **Paths:** `src/content/shareLabels.ts`, `src/components/ShareButton.tsx`, `src/components/PricingSection.tsx`, `src/components/SiteLayout.tsx`, `src/components/PWAInstallButton.tsx`, `src/components/StudioView.tsx`, `src/content/localizationAndPricing.test.ts`, `src/components/ShareButton.test.tsx`
   - **Rationale:**

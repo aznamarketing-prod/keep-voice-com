@@ -272,6 +272,43 @@ describe('Localization, Free Open-Source Parity, Content-Ban, Hreflang & RTL Log
       assert.equal(banned.test(hostedModelBanSurfaces), false, `Retired hosted model reference matched ${banned}`);
     }
 
+    // Forbid overstated legal compliance guarantees & blanket "100% private" / "privacy guarantee" claims
+    const legalOverclaimSurfaces = [
+      JSON.stringify([
+        PRIORITY_PAGES,
+        ALL_INDEXABLE_ROUTES.map((r) => getRouteSeoMeta(r, SITE_ORIGIN)),
+        SUPPORT_BY_LOCALE,
+        SITE_CHROME,
+        STUDIO_WORKSPACE_BY_LOCALE,
+        OFFLINE_TRUST_BY_LOCALE,
+        SHARE_LABELS_BY_LOCALE,
+      ]),
+      readFileSync('src/content/useCases.ts', 'utf8'),
+      readFileSync('src/components/PriorityPage.tsx', 'utf8'),
+      readFileSync('src/components/StudioView.tsx', 'utf8'),
+    ].join('\n');
+    for (const banned of [
+      /DSGVO-konform/i,
+      /DSGVO-sicher/i,
+      /(kein|ohne)\s+AVV/i,
+      /Art\.\s*28\s*DSGVO\s*(nötig|erforderlich)/i,
+      /conforme\s+RGPD/i,
+      /GDPR\/FERPA/i,
+      /legal\s*&\s*medical\s+privacy\s+safe/i,
+      /avoid\s+cloud\s+compliance\s+blockers\s+completely/i,
+      /\bNDA\s+Safe\b/i,
+      /PRIVACY\s+GUARANTEE/i,
+      /GİZLİLİK\s+GARANTİSİ/i,
+      /JAMINAN\s+PRIVASI/i,
+      /100\s*%\s*(privat|private|privé|peribadi)/i,
+    ]) {
+      assert.equal(
+        banned.test(legalOverclaimSurfaces),
+        false,
+        `Overstated legal/privacy compliance claim matched ${banned}`
+      );
+    }
+
     // Verify RAM guidance & GPL-3.0-or-later license across all locales and Terms
     for (const locale of ALL_LOCALES) {
       const s = SUPPORT_BY_LOCALE[locale];

@@ -178,7 +178,7 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
   },
 
   de: {
-    heroKicker: 'Kein Cloud-Upload · 100 % lokal · DSGVO-sicher für private Videos',
+    heroKicker: 'Kein Datei-Upload · Lokal auf Ihrem Gerät · Für private Videos',
     heroHeadlineStart: 'Hintergrundmusik entfernen.',
     heroHeadlineAccent: 'Klare Stimmen behalten.',
     heroSubheadline:

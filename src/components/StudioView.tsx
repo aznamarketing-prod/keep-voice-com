@@ -124,7 +124,7 @@ const HOME_FAQS: Array<{ question: string; answer: string }> = [
   {
     question: 'Is keep-voice.com safe for private videos and confidential conversations?',
     answer:
-      'Yes. Unlike cloud audio tools that upload your recordings to remote servers, keep-voice.com processes every video 100% locally on your own computer or phone. Zero bytes are ever uploaded—so private family clips, children’s videos, client calls, interviews, and confidential conversations never leave your device. You can even turn off Wi-Fi after opening the page and it still works.',
+      'Yes. Unlike cloud audio tools that upload your recordings to remote servers, keep-voice.com processes video and audio files locally on your own computer or phone. Zero media files are uploaded—so private family clips, children’s videos, client calls, interviews, and confidential conversations stay on your device (see our Privacy Policy for Cloudflare website hosting details). You can even turn off Wi-Fi after opening the page and it still works.',
   },
   {
     question: 'Can I remove background music from a video and keep the voice clear?',
@@ -1440,11 +1440,11 @@ export const StudioView: React.FC<StudioViewProps> = ({
 
               <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
                 <h3 className="font-display text-sm font-bold text-slate-900">
-                  Schools &amp; GDPR / DSGVO
+                  Schools &amp; Data Minimization
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Because zero bytes leave school computers, teachers avoid cloud compliance
-                  blockers completely.{' '}
+                  Video and audio files are processed locally without cloud uploads, helping align
+                  with school data-minimization rules (check your IT policy as needed).{' '}
                   <a
                     href={getPathForRoute('education')}
                     onClick={handleRouteAnchor('education')}
@@ -1459,7 +1459,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                     onClick={handleRouteAnchor('de')}
                     className="font-semibold text-teal-700 hover:text-teal-900 underline underline-offset-2"
                   >
-                    Deutsch (DSGVO)
+                    Deutsch
                   </a>
                 </p>
               </div>
@@ -1760,7 +1760,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                         Private Videos &amp; Conversations
                       </td>
                       <td className="py-3 px-2.5 sm:py-4 sm:px-5 bg-teal-50/35 text-slate-800 font-medium align-top break-words">
-                        0 bytes uploaded—runs 100% locally, even with Wi-Fi turned off
+                        0 media bytes uploaded—runs locally, even with Wi-Fi turned off
                       </td>
                       <td className="py-3 px-2.5 sm:py-4 sm:px-5 text-slate-600 align-top break-words">
                         Raw videos uploaded to remote cloud servers (stored up to 24h+)

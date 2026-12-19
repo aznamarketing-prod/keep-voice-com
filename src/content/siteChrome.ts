@@ -240,7 +240,7 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
       },
       education: {
         label: 'Schule & Lehre',
-        summary: 'DSGVO-sichere Lernvideos direkt auf dem Schullaptop ohne Konto vorbereiten.',
+        summary: 'Lernvideos direkt auf dem Schullaptop ohne Datei-Upload und ohne Konto vorbereiten.',
       },
       'language-transcription': {
         label: 'Sprachen & Transkripte',

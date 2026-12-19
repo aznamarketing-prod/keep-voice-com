@@ -327,12 +327,12 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
     proofItems: [
       'No 1-hour daily cloud caps',
       'Natural strength control (no robotic voice)',
-      'NDA, legal & medical privacy safe',
+      'No media files uploaded to cloud servers',
       '100% free & open source (no $35/mo fee)',
     ],
     sectionHeading: 'One clean offline workflow for noisy real-world recordings.',
     sectionSubheading:
-      'Built for podcasters, interviewers, remote teachers, and compliance teams who cannot upload confidential audio to cloud enhancers.',
+      'Built for podcasters, interviewers, teachers, and teams who prefer not to upload sensitive audio to cloud enhancers.',
     highlights: [
       {
         title: 'Background Music + Environmental Noise Together',
@@ -343,8 +343,8 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
         body: 'Cloud tools often push enhancement too hard and burn credits before you can dial it back. Preview locally and tune clarity smoothly so speech still sounds unmistakably human.',
       },
       {
-        title: 'Safe for Confidential Legal, Medical & Journalism Audio',
-        body: 'Because not a single audio frame leaves your laptop, you can clean client interviews, HR meetings, depositions, and research recordings under strict NDA or GDPR rules.',
+        title: 'Designed for Confidential & Sensitive Recordings',
+        body: 'Because audio and video frames stay on your device during cleanup rather than being sent to external AI enhancers, you can work offline on client interviews, HR meetings, and research recordings (always verify internal NDA or GDPR rules with your organization).',
       },
     ],
     comparisonTitle: 'Offline Voice Cleanup vs. Cloud Enhancers',
@@ -352,8 +352,8 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
     comparisonRightCol: 'Adobe Podcast / Descript Cloud',
     comparisonRows: [
       {
-        feature: 'Privacy & Compliance',
-        keepVoice: '100% offline on your own Mac or Windows PC',
+        feature: 'Media Privacy & Uploads',
+        keepVoice: '100% offline on your own Mac or Windows PC (zero media uploads)',
         others: 'Cloud-only uploads to external servers',
       },
       {
@@ -486,7 +486,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
     lang: 'de',
     dir: 'ltr',
     pageTitle: 'Musik & Hintergrundgeräusche aus Video entfernen (100 % lokal) – keep-voice.com',
-    kicker: '100 % lokal & DSGVO-konform · Kein Upload · Kein Abo',
+    kicker: 'Lokale Medienverarbeitung · Kein Datei-Upload · Kein Abo',
     headlinePrimary: 'Musik & Störgeräusche raus.',
     headlineAccent: 'Klare Stimmen bleiben.',
     subheadline:
@@ -495,7 +495,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
     primaryAction: 'studio',
     secondaryCta: 'Mac- & Windows-App laden',
     secondaryAction: 'desktop',
-    microTrust: 'DSGVO-sicher ohne AVV (kein Cloud-Upload) · Original-MP4 bleibt scharf · Kostenlos & Open Source',
+    microTrust: 'Kein Cloud-Upload Ihrer Videodateien · Original-MP4 bleibt scharf · Kostenlos & Open Source',
     proofItems: [
       'Kein Upload (100 % lokal)',
       'Kein Konto & kein Wasserzeichen',
@@ -511,8 +511,8 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
         body: 'Stimmen fließen ruhig und lippensynchron weiter – ohne blechernen Klang oder abgehackte Übergänge zwischen den Sätzen.',
       },
       {
-        title: 'Maximale Privatsphäre nach DSGVO (kein AVV nötig)',
-        body: 'Da kein einziges Byte an einen Server übertragen wird, ist kein Auftragsverarbeitungsvertrag (AVV nach Art. 28 DSGVO) erforderlich – ideal für Unterricht, Kanzleien und vertrauliche Interviews.',
+        title: 'Datensparsame Verarbeitung direkt auf Ihrem Gerät',
+        body: 'Ihre Video- und Audiodateien werden lokal auf Ihrem Gerät verarbeitet und nicht auf unsere Server hochgeladen. Details zur Web-Bereitstellung (Cloudflare) und zur DSGVO finden Sie in unserer Datenschutzerklärung; prüfen Sie bei schulischer oder dienstlicher Nutzung ggf. Ihre internen Vorgaben.',
       },
       {
         title: 'Ausbalancierter Modus oder Maximalleistung auf Mac & Windows',
@@ -524,8 +524,8 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
     comparisonRightCol: 'Cloud-Upload-Dienste',
     comparisonRows: [
       {
-        feature: 'Datenschutz / DSGVO',
-        keepVoice: '100 % lokal auf Ihrem Gerät – kein Upload, kein AVV erforderlich',
+        feature: 'Dateischutz & Upload',
+        keepVoice: 'Video- & Audiodateien bleiben lokal – kein Datei-Upload auf unsere Server',
         others: 'Upload auf fremde Server erforderlich',
       },
       {
@@ -544,7 +544,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
       {
         question: 'Werden meine Videos auf einen Server hochgeladen?',
         answer:
-          'Nein. Sowohl die Browser-Version als auch die Mac- und Windows-App verarbeiten Bild und Ton vollständig lokal auf Ihrem eigenen Gerät. Deshalb ist kein AVV nach Art. 28 DSGVO nötig.',
+          'Nein. Sowohl die Browser-Version als auch die Mac- und Windows-App verarbeiten Bild und Ton lokal auf Ihrem eigenen Gerät – es werden keine Mediendateien hochgeladen. Beim Website-Aufruf verarbeitet Cloudflare lediglich technisch notwendige Verbindungsdaten (siehe Datenschutzerklärung); ob intern weitere Prüfungen nötig sind, klärt Ihre Einrichtung.',
       },
       {
         question: 'Bleibt die Bildqualität meiner MP4- oder 4K-Videos erhalten?',
@@ -576,16 +576,16 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
     primaryAction: 'studio',
     secondaryCta: 'Mac- & Windows-App laden',
     secondaryAction: 'desktop',
-    microTrust: '100 % lokal im Browser, Mac (.dmg) & Windows (.exe) · Kein Upload · DSGVO ohne AVV',
+    microTrust: 'Lokal im Browser, Mac (.dmg) & Windows (.exe) · Kein Datei-Upload · Ohne Konto',
     proofItems: [
       'Ohne tägliche Cloud-Stundenlimits',
       'Einstellbare Stärke (kein Roboterklang)',
-      'DSGVO-sicher ohne AVV (Art. 28)',
+      'Kein Server-Upload von Mediendateien',
       'Kostenlos & Open Source statt Abo',
     ],
     sectionHeading: 'Ein ruhiger Offline-Workflow für echte Alltagsaufnahmen.',
     sectionSubheading:
-      'Für Interviews, Podcasts, Unterricht, Familienvideos und vertrauliche Gespräche, die niemals auf fremde Server hochgeladen werden dürfen.',
+      'Für Interviews, Podcasts, Unterricht, Familienvideos und vertrauliche Gespräche, die auf dem eigenen Gerät bleiben sollen.',
     highlights: [
       {
         title: 'Wind, Brummen, Lüfter & Musik in einem Werkzeug',
@@ -596,8 +596,8 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
         body: 'Cloud-Tools übertreiben oft und verbrauchen Guthaben, bevor man nachregeln kann. Hier vergleichen Sie Original und bereinigte Stimme direkt lokal und dosieren die Stärke präzise.',
       },
       {
-        title: 'DSGVO-konform ohne AVV für vertrauliche Aufnahmen',
-        body: 'Weil kein einziges Audio-Frame Ihren Computer verlässt, ist kein Auftragsverarbeitungsvertrag (AVV nach Art. 28 DSGVO) erforderlich – sicher für Kanzleien, Schulen, Forschung und HR.',
+        title: 'Datensparsam ohne Datei-Upload für sensible Aufnahmen',
+        body: 'Audio- und Videodaten werden direkt auf Ihrem Rechner verarbeitet und nicht an externe KI-Server übertragen. Hinweise zum Web-Hosting (Cloudflare) und zur DSGVO stehen in unserer Datenschutzerklärung; institutionelle Vorgaben klären Sie bei Bedarf mit Ihrem Datenschutzbeauftragten.',
       },
     ],
     comparisonTitle: 'Lokale Stimm-Reinigung vs. Cloud-Audio-Enhancer',
@@ -605,8 +605,8 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
     comparisonRightCol: 'Cloud-Enhancer (Abo)',
     comparisonRows: [
       {
-        feature: 'Datenschutz & DSGVO',
-        keepVoice: '100 % lokal – kein Cloud-Upload, kein AVV nötig',
+        feature: 'Mediendateien & Datenschutz (DSGVO-Kontext)',
+        keepVoice: 'Kein Cloud-Upload von Mediendateien (Offline-App ohne Netzaufrufe)',
         others: 'Upload auf externe Server erforderlich',
       },
       {
@@ -633,9 +633,9 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
           'Die Voreinstellung für Störgeräusche und Wind reduziert konstantes Hintergrundrauschen, tieffrequentes Brummen, Lüftergeräusche, Wind und begleitende Hintergrundmusik – direkt auf Ihrem Gerät.',
       },
       {
-        question: 'Brauche ich für vertrauliche Interviews oder Unterricht einen AVV nach DSGVO?',
+        question: 'Werden bei vertraulichen Interviews oder im Unterricht Dateien hochgeladen (DSGVO)?',
         answer:
-          'Nein. Da Ihre Video- und Audiodateien ausschließlich lokal in Ihrem Browser oder in der Offline-Desktop-App verarbeitet werden und nichts hochgeladen wird, findet keine Auftragsverarbeitung Ihrer Mediendateien statt.',
+          'Nein. Ihre Video- und Audiodateien werden ausschließlich lokal in Ihrem Browser oder in der Offline-Desktop-App verarbeitet. Technische Hinweise zur Web-Auslieferung über Cloudflare finden Sie in der Datenschutzerklärung; ob im Einzelfall interne Freigaben nötig sind, entscheidet Ihre Organisation bzw. Ihr Datenschutzbeauftragter.',
       },
       {
         question: 'Wie funktioniert die Desktop-App für lange Videos auf Mac und Windows?',
@@ -653,7 +653,7 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
     lang: 'fr',
     dir: 'ltr',
     pageTitle: 'Supprimer la musique d’une vidéo, garder la voix (100 % local) – keep-voice.com',
-    kicker: '100 % local & conforme RGPD · Zéro envoi cloud · Sans abonnement',
+    kicker: 'Traitement local des médias · Zéro envoi de fichier · Sans abonnement',
     headlinePrimary: 'Supprimer la musique d’une vidéo,',
     headlineAccent: 'garder la voix intacte.',
     subheadline:
@@ -662,9 +662,9 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
     primaryAction: 'studio',
     secondaryCta: 'Télécharger l’app Mac & Windows',
     secondaryAction: 'desktop',
-    microTrust: 'Zéro octet envoyé (conforme RGPD) · Vidéo MP4 4K/HD intacte · Gratuit & open source',
+    microTrust: 'Aucun fichier envoyé vers le cloud · Vidéo MP4 4K/HD intacte · Gratuit & open source',
     proofItems: [
-      'Zéro envoi vers le cloud (100 % local)',
+      'Zéro envoi de fichiers (traitement local)',
       'Sans compte ni filigrane',
       'Qualité vidéo 4K / HD préservée',
       'App Mac & Windows · Gratuit & open source',
@@ -678,8 +678,8 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
         body: 'Le traitement suit la voix avec douceur pendant les pauses et les syllabes faibles, tout en gardant une synchronisation labiale parfaite sur votre vidéo MP4.',
       },
       {
-        title: 'Confidentialité totale et conforme RGPD',
-        body: 'Vos vidéos de famille, cours scolaires ou interviews confidentielles ne quittent jamais votre ordinateur – aucun fichier n’est transféré sur un serveur distant.',
+        title: 'Minimisation des données (approche RGPD)',
+        body: 'Vos fichiers vidéo et audio sont traités localement sur votre ordinateur sans transfert vers nos serveurs (voir notre politique de confidentialité pour les données de connexion Cloudflare ; vérifiez les règles de votre établissement si besoin).',
       },
       {
         title: 'Modes Équilibré ou Puissance maximale sur Mac & Windows',
@@ -691,8 +691,8 @@ export const PRIORITY_PAGES: Record<PriorityPageId, PriorityPageContent> = {
     comparisonRightCol: 'Sites cloud par abonnement',
     comparisonRows: [
       {
-        feature: 'Confidentialité & RGPD',
-        keepVoice: '100 % local sur votre appareil – zéro transfert serveur',
+        feature: 'Confidentialité des fichiers',
+        keepVoice: 'Traitement local sur votre appareil – zéro transfert de fichier',
         others: 'Envoi obligatoire vers des serveurs externes',
       },
       {
