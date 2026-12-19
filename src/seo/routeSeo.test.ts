@@ -142,7 +142,7 @@ describe('Module 1.1 HTML-First SSR Rendering Parity', () => {
     assert.equal(ssr.dir, 'rtl');
     assert.ok(ssr.headTags.includes('https://keep-voice.com/ar'));
     assert.ok(ssr.html.includes('إزالة الموسيقى'));
-    assert.ok(ssr.html.includes('آمن تماماً للفيديوهات العائلية والمحادثات الخاصة'));
+    assert.ok(ssr.html.includes('مصمم لخصوصية الفيديوهات العائلية والمحادثات الخاصة'));
     assert.ok(ssr.html.includes('جرّب على ملفك'));
     assert.ok(ssr.html.includes('مجاناً'));
     assert.equal(ssr.html.includes('$0'), false);

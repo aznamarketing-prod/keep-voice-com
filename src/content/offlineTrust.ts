@@ -31,9 +31,9 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     locale: 'en',
     dir: 'ltr',
     kicker: 'ZERO-UPLOAD PRIVACY · VERIFY IT YOURSELF',
-    headline: 'Already 100% private in normal mode—or test it offline anytime.',
+    headline: 'Your files stay on-device even online—or verify it offline anytime.',
     reassurance:
-      'You do not need to go offline to protect private recordings: zero bytes leave your device during normal browsing. Want physical proof? Run the 30-second Airplane-Mode Test in your browser or use the standalone Desktop App.',
+      'You do not need to go offline to keep media files local: zero video or audio files leave your device during normal browsing. Want physical proof? Run the 30-second Airplane-Mode Test in your browser or use the standalone Desktop App.',
     browserPath: {
       badge: 'Option 1 · Browser Airplane-Mode Test',
       title: 'Test Keep Voice with Wi-Fi off',
@@ -68,9 +68,9 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     locale: 'de',
     dir: 'ltr',
     kicker: 'OHNE CLOUD-UPLOAD · SELBST NACHPRÜFBAR',
-    headline: 'Im Normalbetrieb schon 100 % privat – oder jederzeit offline testen.',
+    headline: 'Auch online bleiben Ihre Dateien lokal – oder jederzeit offline testen.',
     reassurance:
-      'Sie müssen das Internet nicht trennen, um private Aufnahmen zu schützen: Auch normal im Browser werden 0 Bytes hochgeladen. Für den eigenen Beweis testen Sie einfach den Flugmodus-Check oder laden Sie die Desktop-App.',
+      'Sie müssen das Internet nicht trennen, damit Mediendateien lokal bleiben: Auch normal im Browser werden keine Video- oder Audiodateien hochgeladen. Für den eigenen Test nutzen Sie einfach den Flugmodus-Check oder die Desktop-App.',
     browserPath: {
       badge: 'Option 1 · Browser-Flugmodus-Test',
       title: 'Selbsttest mit ausgeschaltetem WLAN',
@@ -105,9 +105,9 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     locale: 'fr',
     dir: 'ltr',
     kicker: 'CONFIDENTIALITÉ ZÉRO ENVOI · VÉRIFIEZ VOUS-MÊME',
-    headline: 'Déjà 100 % privé en mode normal – ou vérifiable hors ligne à tout moment.',
+    headline: 'Vos fichiers restent locaux même en ligne – ou testez hors ligne à tout moment.',
     reassurance:
-      'Inutile de couper Internet pour protéger vos vidéos : aucun octet n’est jamais envoyé en ligne. Envie d’une preuve concrète ? Essayez le test en mode Avion ou utilisez l’application Desktop.',
+      'Inutile de couper Internet pour garder vos médias en local : aucun fichier vidéo ou audio n’est envoyé pendant l’utilisation normale. Envie de vérifier concrètement ? Essayez le test en mode Avion ou utilisez l’application Desktop.',
     browserPath: {
       badge: 'Option 1 · Test mode Avion dans le navigateur',
       title: 'Tester Keep Voice Wi-Fi désactivé',
@@ -142,9 +142,9 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     locale: 'ar',
     dir: 'rtl',
     kicker: 'خصوصية بدون رفع ملفات · تحقّق بنفسك',
-    headline: 'الأداة آمنة 100% في التصفح العادي — ويمكنك اختبارها بدون إنترنت أيضاً.',
+    headline: 'ملفاتك تبقى على جهازك حتى أثناء التصفح العادي — ويمكنك الاختبار بدون إنترنت أيضاً.',
     reassurance:
-      'لست مضطراً لفصل الإنترنت لحماية فيديوهاتك الخاصة؛ فالمتصفح لا يرفع أي بايت أصلاً. وإذا أردت دليلاً عملياً بنفسك، جرّب اختبار وضع الطيران أو استخدم برنامج الكمبيوتر المكتبي.',
+      'لست مضطراً لفصل الإنترنت لإبقاء ملفاتك محلية؛ فالمتصفح لا يرفع أي ملفات فيديو أو صوت إلى خوادمنا. وإذا أردت دليلاً عملياً بنفسك، جرّب اختبار وضع الطيران أو استخدم برنامج الكمبيوتر المكتبي.',
     browserPath: {
       badge: 'الخيار 1 · اختبار وضع الطيران في المتصفح',
       title: 'جرّب التنظيف مع إيقاف الواي فاي',
@@ -179,9 +179,9 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     locale: 'ur',
     dir: 'rtl',
     kicker: 'صفر اپ لوڈ رازداری · خود تصدیق کریں',
-    headline: 'عام براؤزنگ میں بھی 100% محفوظ — یا کسی بھی وقت آف لائن آزما کر دیکھ لیں۔',
+    headline: 'عام براؤزنگ میں بھی آپ کی فائلیں آلے پر رہتی ہیں — یا آف لائن آزما کر دیکھ لیں۔',
     reassurance:
-      'اپنی نجی ویڈیوز محفوظ رکھنے کے لیے انٹرنیٹ بند کرنا ضروری نہیں ہے، کیونکہ عام موڈ میں بھی صفر بائٹس اپ لوڈ ہوتے ہیں۔ اگر آپ خود یقین کرنا چاہتے ہیں تو ایئرپلین موڈ ٹیسٹ چلائیں یا ڈیسک ٹاپ ایپ ڈاؤن لوڈ کریں۔',
+      'اپنی میڈیا فائلوں کو مقامی رکھنے کے لیے انٹرنیٹ بند کرنا ضروری نہیں ہے، کیونکہ عام موڈ میں بھی کوئی ویڈیو یا آڈیو فائل اپ لوڈ نہیں ہوتی۔ اگر آپ خود جانچنا چاہتے ہیں تو ایئرپلین موڈ ٹیسٹ چلائیں یا ڈیسک ٹاپ ایپ ڈاؤن لوڈ کریں۔',
     browserPath: {
       badge: 'آپشن 1 · براؤزر ایئرپلین موڈ ٹیسٹ',
       title: 'وائی فائی بند کر کے خود چیک کریں',
@@ -216,9 +216,9 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     locale: 'fa',
     dir: 'rtl',
     kicker: 'حریم خصوصی بدون آپلود · خودتان امتحان کنید',
-    headline: 'در حالت عادی هم ۱۰۰٪ خصوصی است — و هر زمان بخواهید آفلاین هم آزمایش می‌شود.',
+    headline: 'در حالت عادی هم فایل‌های شما روی دستگاه می‌مانند — یا آفلاین آزمایش کنید.',
     reassurance:
-      'برای حفظ حریم خصوصی نیازی به قطع اینترنت ندارید؛ در مرورگر عادی هم صفر بایت آپلود می‌شود. اما اگر می‌خواهید با چشمان خودتان مطمئن شوید، تست حالت هواپیما یا برنامه دسکتاپ آفلاین را امتحان کنید.',
+      'برای محلی ماندن فایل‌های رسانه‌ای نیازی به قطع اینترنت ندارید؛ در مرورگر عادی هم هیچ فایل ویدیو یا صوتی آپلود نمی‌شود. اما اگر می‌خواهید خودتان امتحان کنید، تست حالت هواپیما یا برنامه دسکتاپ آفلاین را امتحان کنید.',
     browserPath: {
       badge: 'گزینه ۱ · تست حالت هواپیما در مرورگر',
       title: 'آزمایش با وای‌فای خاموش',
@@ -253,9 +253,9 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     locale: 'bn',
     dir: 'ltr',
     kicker: 'শূন্য-আপলোড গোপনীয়তা · নিজেই যাচাই করুন',
-    headline: 'সাধারণ মোডেও ১০০% নিরাপদ — চাইলে এয়ারপ্লেন মোডেও পরীক্ষা করতে পারেন।',
+    headline: 'সাধারণ মোডেও আপনার ফাইল ডিভাইসেই থাকে — চাইলে এয়ারপ্লেন মোডেও পরীক্ষা করুন।',
     reassurance:
-      'ভিডিও নিরাপদ রাখতে ইন্টারনেট বন্ধ করা বাধ্যতামূলক নয়: সাধারণ ব্যবহারেই আপনার ডিভাইস থেকে ০ বাইট আপলোড হয়। তবুও নিজে প্রমাণ দেখতে চাইলে ৩০ সেকেন্ডের এয়ারপ্লেন মোড টেস্ট বা অফলাইন ডেস্কটপ অ্যাপ ব্যবহার করুন।',
+      'মিডিয়া ফাইল লোকাল রাখতে ইন্টারনেট বন্ধ করা বাধ্যতামূলক নয়: সাধারণ ব্যবহারেও কোনো ভিডিও বা অডিও ফাইল আপলোড হয় না। তবুও নিজে যাচাই করতে চাইলে ৩০ সেকেন্ডের এয়ারপ্লেন মোড টেস্ট বা অফলাইন ডেস্কটপ অ্যাপ ব্যবহার করুন।',
     browserPath: {
       badge: 'বিকল্প ১ · ব্রাউজারে এয়ারপ্লেন মোড টেস্ট',
       title: 'ওয়াই-ফাই বন্ধ রেখে পরীক্ষা করুন',
@@ -290,9 +290,9 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     locale: 'ms',
     dir: 'ltr',
     kicker: 'PRIVASI SIFAR MUAT NAIK · SAHKAN SENDIRI',
-    headline: 'Sudah 100% peribadi dalam mod biasa — atau uji sendiri secara luar talian bila-bila masa.',
+    headline: 'Fail anda kekal pada peranti walaupun dalam mod biasa — atau uji luar talian bila-bila masa.',
     reassurance:
-      'Anda tidak perlu mematikan internet untuk melindungi video anda: sifar bait dimuat naik semasa pelayaran biasa. Mahukan bukti nyata? Jalankan Ujian Mod Pesawat 30 saat di pelayar atau guna Aplikasi Desktop luar talian.',
+      'Anda tidak perlu mematikan internet agar fail media kekal setempat: tiada fail video atau audio dimuat naik semasa pelayaran biasa. Ingin mengujinya sendiri? Jalankan Ujian Mod Pesawat 30 saat di pelayar atau guna Aplikasi Desktop luar talian.',
     browserPath: {
       badge: 'Pilihan 1 · Ujian Mod Pesawat Pelayar',
       title: 'Uji Keep Voice dengan Wi-Fi dimatikan',
@@ -327,9 +327,9 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     locale: 'id',
     dir: 'ltr',
     kicker: 'PRIVASI NOL UNGGAHAN · BUKTIKAN SENDIRI',
-    headline: 'Sudah 100% privat di mode biasa — atau uji secara offline kapan saja.',
+    headline: 'File Anda tetap di perangkat saat online — atau uji secara offline kapan saja.',
     reassurance:
-      'Anda tidak wajib memutus internet agar video tetap privat: nol byte diunggah saat pemakaian normal. Ingin bukti langsung? Jalankan Tes Mode Pesawat 30 detik di browser atau gunakan Aplikasi Desktop offline.',
+      'Anda tidak wajib memutus internet agar file media tetap lokal: tidak ada file video atau audio yang diunggah saat pemakaian normal. Ingin mencoba langsung? Jalankan Tes Mode Pesawat 30 detik di browser atau gunakan Aplikasi Desktop offline.',
     browserPath: {
       badge: 'Opsi 1 · Tes Mode Pesawat di Browser',
       title: 'Uji Keep Voice saat Wi-Fi mati',
@@ -364,9 +364,9 @@ export const OFFLINE_TRUST_BY_LOCALE: Record<SiteLocale, OfflineTrustCopy> = {
     locale: 'tr',
     dir: 'ltr',
     kicker: 'SIFIR YÜKLEME GİZLİLİĞİ · KENDİNİZ DOĞRULAYIN',
-    headline: 'Normal modda da %100 gizlidir — dilerseniz çevrimdışı test edin.',
+    headline: 'Normal modda da dosyalarınız cihazınızda kalır — dilerseniz çevrimdışı test edin.',
     reassurance:
-      'Videolarınızı korumak için interneti kapatmanız gerekmez: normal kullanımda cihazınızdan 0 bayt gönderilir. Somut kanıt isterseniz tarayıcıda 30 saniyelik Uçak Modu Testini yapın veya Masaüstü Uygulamasını indirin.',
+      'Medya dosyalarınızın yerelde kalması için interneti kapatmanız gerekmez: normal kullanımda hiçbir video veya ses dosyası yüklenmez. Kendiniz test etmek isterseniz tarayıcıda 30 saniyelik Uçak Modu Testini yapın veya Masaüstü Uygulamasını indirin.',
     browserPath: {
       badge: 'Seçenek 1 · Tarayıcıda Uçak Modu Testi',
       title: "Wi-Fi kapalıyken Keep Voice'u test edin",

@@ -121,20 +121,20 @@ const ROUTE_SEO_OVERRIDES: Record<
   de: {
     title: 'Musik & Geräusche offline aus Video entfernen | keep-voice.com',
     description:
-      'Hintergrundmusik und Störgeräusche 100 % lokal ohne Cloud-Upload aus Videos entfernen. Kostenlos, Open Source und DSGVO-sicher ohne AVV für Mac & Windows.',
+      'Hintergrundmusik und Störgeräusche lokal auf Ihrem Gerät ohne Datei-Upload aus Videos entfernen. Kostenlos & Open Source für Browser, Mac & Windows.',
     crumbName: 'Deutsch',
   },
   'de-noise': {
     title: 'Hintergrundgeräusche offline aus Video entfernen | keep-voice.com',
     description:
-      'Hintergrundgeräusche, Wind, Brummen und Musik 100 % lokal ohne Cloud-Upload aus Videos entfernen. Kostenlos, Open Source und DSGVO-sicher ohne AVV.',
+      'Hintergrundgeräusche, Wind, Brummen und Musik lokal auf Ihrem Gerät ohne Datei-Upload aus Videos entfernen. Kostenlos & Open Source ohne Konto.',
     crumbName: 'Hintergrundgeräusche entfernen',
     parentCrumb: { name: 'Deutsch', path: '/de' },
   },
   fr: {
     title: 'Supprimer la musique d’une vidéo hors ligne | keep-voice.com',
     description:
-      'Retirez la musique de fond et les bruits constants de vos vidéos 100 % localement sans envoi cloud. Gratuit, open source et conforme RGPD sur Mac & Windows.',
+      'Retirez la musique de fond et les bruits constants de vos vidéos localement sans envoi de fichier. Gratuit et open source sur navigateur, Mac & Windows.',
     crumbName: 'Français',
   },
   ur: {
@@ -190,7 +190,7 @@ const ROUTE_SEO_OVERRIDES: Record<
   accessibility: {
     title: 'Clear Dialogue for Hearing & Focus – keep-voice.com',
     description:
-      'Strip distracting background music from videos for hearing-aid, APD, and sensory-sensitive listeners. 100% private local processing with zero uploads.',
+      'Strip distracting background music from videos for hearing-aid, APD, and sensory-sensitive listeners. Local on-device processing with zero file uploads.',
     crumbName: 'Hearing & Focus',
     parentCrumb: { name: 'Remove Music, Keep Voice', path: '/remove-music-keep-voice' },
   },
@@ -204,7 +204,7 @@ const ROUTE_SEO_OVERRIDES: Record<
   education: {
     title: 'Offline Music Remover for Teachers & Schools – keep-voice.com',
     description:
-      'Prepare distraction-free classroom videos and student recordings 100% offline. Zero cloud uploads for school privacy and GDPR/FERPA peace of mind.',
+      'Prepare distraction-free classroom videos and student recordings offline. Local on-device processing with zero media uploads and no student accounts.',
     crumbName: 'Education',
     parentCrumb: { name: 'Remove Music, Keep Voice', path: '/remove-music-keep-voice' },
   },

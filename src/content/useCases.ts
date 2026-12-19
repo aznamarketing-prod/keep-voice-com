@@ -310,7 +310,7 @@ export const USE_CASE_PAGES: Record<UseCaseId, UseCasePageContent> = {
         title: 'Ready for Caregivers & University Accessibility Teams',
         description:
           'Clean individual clips free in the browser, or equip a caregiver laptop or campus accessibility office with the Mac & Windows app to batch-clean an entire course in minutes.',
-        outcome: 'Zero cloud uploads respect student accommodation and medical privacy.',
+        outcome: 'Local processing avoids uploading sensitive recordings to third-party servers.',
       },
     ],
     workflowSteps: [
@@ -438,7 +438,7 @@ export const USE_CASE_PAGES: Record<UseCaseId, UseCasePageContent> = {
     cardSummary:
       'Prepare focused classroom clips and student-safe recordings offline on school laptops.',
     metrics: [
-      { value: '0 KB Uploaded', label: 'Matches strict school & GDPR privacy policies' },
+      { value: '0 KB Uploaded', label: 'No media files uploaded to cloud servers (check school IT rules)' },
       { value: 'No Install', label: 'Works right in browser on locked school laptops' },
       { value: 'Crisp Slides', label: 'Original video resolution kept sharp' },
     ],
@@ -454,7 +454,7 @@ export const USE_CASE_PAGES: Record<UseCaseId, UseCasePageContent> = {
         number: '02.',
         title: 'School-IT & Privacy Friendly Without Accounts',
         description:
-          'The browser tool runs directly on the device with zero sign-up and zero uploads—so student presentations and classroom recordings never leave the school network.',
+          'The browser tool runs directly on the device with zero sign-up and zero media uploads—so student presentations and classroom recordings stay inside your local environment.',
         outcome: 'Even works offline once opened in the browser.',
       },
       {
@@ -476,7 +476,7 @@ export const USE_CASE_PAGES: Record<UseCaseId, UseCasePageContent> = {
         'Free in the browser for quick classroom clips, and free on Mac & Windows for unrestricted batch lecture cleaning across your entire department.',
       bullets: [
         'Zero seat limits, zero license keys, and zero procurement friction',
-        'No student logins, no tracking, and zero cloud retention',
+        'No student logins, no analytics trackers, and no cloud media retention',
         'Processes 60–90 minute recorded lectures in one piece at original sharpness',
       ],
     },
@@ -516,7 +516,7 @@ export const USE_CASE_PAGES: Record<UseCaseId, UseCasePageContent> = {
     metrics: [
       { value: 'No 8 GB Setup', label: 'Zero command-line installs or heavy Python packs' },
       { value: 'Exact Timing', label: 'Zero timecode drift for synced subtitles' },
-      { value: 'NDA Safe', label: 'Confidential research interviews stay 100% local' },
+      { value: 'Local Only', label: 'Interview audio is processed locally without cloud uploads' },
     ],
     pillars: [
       {
@@ -537,7 +537,7 @@ export const USE_CASE_PAGES: Record<UseCaseId, UseCasePageContent> = {
         number: '03.',
         title: 'Private Offline Batches Without Command-Line Bloat',
         description:
-          'Skip complex 8 GB command-line installs and never upload NDA or IRB-protected interviews to cloud converters. Drop a whole folder into the lightweight desktop app and clean locally.',
+          'Skip complex 8 GB command-line installs and process sensitive interviews locally without uploading them to cloud converters (verify NDA or IRB requirements with your institution). Drop a whole folder into the lightweight desktop app and clean locally.',
         outcome: 'Optional 01_, 02_ numbering keeps study decks and interview archives organized.',
       },
     ],

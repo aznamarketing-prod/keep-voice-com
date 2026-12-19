@@ -152,7 +152,7 @@ export const SUPPORT_BY_LOCALE: Record<SiteLocale, LocaleSupportOffer> = {
       subtitleNote: 'Dauerhaft kostenlos · Open Source · Kein Konto · Kein Wasserzeichen',
       bullets: [
         'Hintergrundmusik sowie konstante Geräusche & Wind direkt im Browser entfernen',
-        '0 Bytes Upload – DSGVO-sicher ohne AVV (funktioniert offline)',
+        '0 Bytes Datei-Upload – Mediendateien bleiben lokal (funktioniert offline)',
         'Fertiges MP4-Video in Originalqualität + sauberes WAV',
         'Große Dateien werden im Browser sicher automatisch aufgeteilt',
       ],
@@ -254,7 +254,7 @@ export const SUPPORT_BY_LOCALE: Record<SiteLocale, LocaleSupportOffer> = {
       subtitleNote: 'Gratuit · Open source · Sans compte · Sans filigrane',
       bullets: [
         'Supprimez la musique de fond ou les bruits constants & le vent directement dans le navigateur',
-        'Zéro octet envoyé – conforme RGPD et utilisable hors ligne',
+        'Aucun fichier envoyé – traitement local utilisable hors ligne',
         'Vidéo MP4 finale en qualité d’origine + piste voix WAV propre',
         'Découpage automatique sécurisé pour les fichiers volumineux dans le navigateur',
       ],
