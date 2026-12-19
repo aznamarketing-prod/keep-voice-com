@@ -227,6 +227,13 @@ describe('Module 1.1 HTML-First SSR Rendering Parity', () => {
     assert.ok(privacy.html.includes('Cloudflare'));
     assert.ok(privacy.html.includes('https://ko-fi.com/aznamarketing'));
     assert.ok(privacy.html.includes('HBDI'));
+    assert.ok(privacy.html.includes('Keep Voice Live Browser Extension (Chrome &amp; Edge)'));
+    assert.ok(privacy.html.includes('DeepFilterNet3 WebAssembly worker'));
+    assert.ok(privacy.html.includes('chrome.storage.session'));
+    assert.ok(privacy.html.includes('chrome.storage.local'));
+    assert.ok(privacy.html.includes('Chrome Web Store User Data Policy'));
+    assert.ok(privacy.html.includes('Limited Use'));
+    assert.ok(privacy.html.includes('support@keep-voice.com'));
     assert.equal(privacy.html.includes('Paddle'), false);
 
     const imprint = renderRouteToHtml('imprint', SITE_ORIGIN);
