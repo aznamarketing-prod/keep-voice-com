@@ -425,6 +425,15 @@ function escapeHtmlAttr(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
 export function renderSeoHeadTags(route: AppRouteId, origin = SITE_ORIGIN): string {
   const meta = getRouteSeoMeta(route, origin);
   const lines: string[] = [
@@ -463,7 +472,7 @@ export function renderSeoHeadTags(route: AppRouteId, origin = SITE_ORIGIN): stri
     `<meta name="twitter:description" content="${escapeHtmlAttr(meta.description)}" />`,
     `<meta name="twitter:image" content="${escapeHtmlAttr(meta.ogImage)}" />`,
     `<meta name="twitter:image:alt" content="${escapeHtmlAttr(meta.ogImageAlt)}" />`,
-    `<script id="kv-jsonld" type="application/ld+json">${JSON.stringify(meta.jsonLd)}</script>`
+    `<script id="kv-jsonld" type="application/ld+json">${serializeJsonLd(meta.jsonLd)}</script>`
   );
 
   return lines.join('\n    ');

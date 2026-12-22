@@ -121,6 +121,14 @@ test('engineAssets supports valid VITE_ENGINES_BASE_URL overrides and rejects un
     getEnginesBaseUrl({ VITE_ENGINES_BASE_URL: 'javascript:alert(1)' }),
     DEFAULT_ENGINES_BASE_URL
   );
+  assert.equal(
+    getEnginesBaseUrl({ VITE_ENGINES_BASE_URL: '//example.com/engines' }),
+    DEFAULT_ENGINES_BASE_URL
+  );
+  assert.equal(
+    getEnginesBaseUrl({ VITE_ENGINES_BASE_URL: '/\\example.com/engines' }),
+    DEFAULT_ENGINES_BASE_URL
+  );
 });
 
 test('isValidEngineBuffer rejects HTML redirect fallbacks and validates WASM magic header', () => {

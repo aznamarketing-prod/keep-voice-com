@@ -319,7 +319,7 @@ export async function preCacheAirplaneModeEngine(
       const shellTargets = Array.from(
         new Set(
           ['/engines/mediabunny-aac-encoder.worker.js', '/', currentPathname].filter(
-            (p): p is string => Boolean(p && p.startsWith('/'))
+            (p): p is string => Boolean(p && p.startsWith('/') && !p.startsWith('//') && !p.includes('\\'))
           )
         )
       );
