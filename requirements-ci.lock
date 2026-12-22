@@ -1,0 +1,19 @@
+# CI lockfile for Python 3.11 desktop installer builds (macOS arm64/x86_64 and Windows x64).
+# Enforced via: python -m pip install --require-hashes --only-binary=:all: -r requirements-ci.lock
+#
+# Before running a release build, populate verified SHA-256 wheel digests for all
+# direct and transitive dependencies across Python 3.11 (macOS arm64, macOS x86_64, win_amd64):
+#
+#   pip-compile --generate-hashes --allow-unsafe --output-file=requirements-ci.lock requirements-ci.in
+#
+# Where requirements-ci.in lists:
+#   numpy==2.2.6
+#   customtkinter==5.2.2
+#   tkinterdnd2==0.4.3
+#   pyinstaller==6.22.3
+#
+# Note: Do not add unverified or placeholder hashes. CI fails closed until verified digests are present.
+numpy==2.2.6
+customtkinter==5.2.2
+tkinterdnd2==0.4.3
+pyinstaller==6.22.3
