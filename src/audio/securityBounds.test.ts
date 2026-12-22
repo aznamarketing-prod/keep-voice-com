@@ -105,14 +105,23 @@ describe('securityBounds: WORKERFS filenames & CI workflows', () => {
       path.resolve('.github/workflows/build-and-publish-r2.yml'),
       'utf8'
     );
+    expect(r2Workflow).toContain("FFMPEG_VERSION: '8.1.4'");
     expect(r2Workflow).toContain('FFMPEG_SOURCE_SHA256:');
     expect(r2Workflow).toContain('BTBN_WIN64_LGPL_SHA256:');
     expect(r2Workflow).toContain('--disable-network');
+    expect(r2Workflow).toContain('--disable-demuxer=hls,concat,dash,rtsp,sdp,rtp,ffmetadata');
+    expect(r2Workflow).toContain('ffmpeg -hide_banner -demuxers');
+    expect(r2Workflow).toContain('LC_RPATH');
+    expect(r2Workflow).toContain('Contents/Resources/NOTICE');
+    expect(r2Workflow).toContain('--require-hashes --only-binary=:all:');
+    expect(r2Workflow).toContain('requirements-ci.lock');
+    expect(r2Workflow).toContain("6.2.2");
     expect(r2Workflow).toContain("PYINSTALLER_VERSION: '6.22.3'");
     expect(r2Workflow).toContain('environment: release');
     expect(r2Workflow).toContain('keep-voice-${RELEASE_TAG}-src.tar.gz');
     expect(r2Workflow).not.toMatch(/^\s+if:\s*.*\benv\./m);
     expect(r2Workflow).not.toMatch(/uses:\s+actions\/[a-z-]+@v\d+/);
+    expect(fs.existsSync(path.resolve('requirements-ci.lock'))).toBe(true);
 
     expect(
       fs.existsSync(path.resolve('.github/workflows/sync-aistudio-to-main.yml'))

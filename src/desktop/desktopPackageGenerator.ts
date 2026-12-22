@@ -307,6 +307,7 @@ import os
 import platform
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -319,7 +320,22 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 from tkinter import filedialog
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
+
+
+def _harden_windows_dll_search_order() -> None:
+    """Keep app dir and System32 searchable while excluding cwd and PATH."""
+    if sys.platform != "win32":
+        return
+    try:
+        kernel32 = ctypes.WinDLL("kernel32", winmode=0x00000800)  # type: ignore[attr-defined]
+        kernel32.SetDefaultDllDirectories(0x00001000)  # LOAD_LIBRARY_SEARCH_DEFAULT_DIRS
+        kernel32.SetDllDirectoryW("")
+    except Exception:
+        pass
+
+
+_harden_windows_dll_search_order()
 
 import customtkinter as ctk
 import numpy as np
@@ -350,6 +366,8 @@ LICENSES_PAGE_URL = "https://keep-voice.com/licenses"
 PREVIEW_LIMIT_SECONDS = 15
 MAX_QUEUE_ITEMS = 2000
 MAX_VISIBLE_QUEUE_ROWS = 100
+MAX_CONFIG_FILE_BYTES = 64 * 1024
+PLAYLIST_SNIFF_BYTES = 4096
 DEFAULT_EXPORT_SUBFOLDER = "Keep Voice Cleaned"
 CONFIG_DIR = Path.home() / ".keep-voice"
 
@@ -511,6 +529,8 @@ DESKTOP_TRANSLATIONS: dict[str, dict[str, str]] = {
         "oss_title": "Free & Open Source · GPL-3.0-or-later",
         "oss_body": "Long videos and folder batches run unrestricted offline with zero keys, zero uploads, and zero telemetry.",
         "quick_test_btn": "15-Second Quick Test",
+        "network_path_blocked_title": "Network Path Blocked",
+        "network_path_blocked_body": "Network-share and remote paths are blocked in offline mode. Copy the files to a local drive and try again.",
     },
     "de": {
         "window_title": "keep-voice.com — Kostenloser Offline-Musikentferner für Videos",
@@ -602,6 +622,8 @@ DESKTOP_TRANSLATIONS: dict[str, dict[str, str]] = {
         "oss_title": "Kostenlos & Open Source · GPL-3.0-or-later",
         "oss_body": "Lange Videos und Ordner-Stapel laufen uneingeschränkt offline ohne Schlüssel, Uploads oder Telemetrie.",
         "quick_test_btn": "15-Sekunden-Schnelltest",
+        "network_path_blocked_title": "Netzwerkpfad blockiert",
+        "network_path_blocked_body": "Netzwerkfreigaben und entfernte Pfade sind im Offline-Modus blockiert. Bitte kopieren Sie die Dateien auf ein lokales Laufwerk.",
     },
     "fr": {
         "window_title": "keep-voice.com — Suppresseur de musique hors ligne (Open Source)",
@@ -693,6 +715,8 @@ DESKTOP_TRANSLATIONS: dict[str, dict[str, str]] = {
         "oss_title": "Gratuit & Open Source · GPL-3.0-or-later",
         "oss_body": "Les longues vidéos et dossiers complets fonctionnent hors ligne sans clé ni télémétrie.",
         "quick_test_btn": "Test rapide 15 secondes",
+        "network_path_blocked_title": "Chemin réseau bloqué",
+        "network_path_blocked_body": "Les partages réseau et chemins distants sont bloqués en mode hors ligne. Copiez les fichiers sur un disque local.",
     },
     "ms": {
         "window_title": "keep-voice.com — Pembuang Muzik Video Luar Talian (Sumber Terbuka)",
@@ -784,6 +808,8 @@ DESKTOP_TRANSLATIONS: dict[str, dict[str, str]] = {
         "oss_title": "Percuma & Sumber Terbuka · GPL-3.0-or-later",
         "oss_body": "Video panjang dan kelompok folder berjalan tanpa had secara luar talian tanpa kunci lesen.",
         "quick_test_btn": "Ujian Pantas 15 Saat",
+        "network_path_blocked_title": "Laluan Rangkaian Disekat",
+        "network_path_blocked_body": "Perkongsian rangkaian dan laluan jauh disekat dalam mod luar talian. Salin fail ke pemacu setempat dan cuba lagi.",
     },
     "id": {
         "window_title": "keep-voice.com — Penghapus Musik Video Offline (Sumber Terbuka)",
@@ -875,6 +901,8 @@ DESKTOP_TRANSLATIONS: dict[str, dict[str, str]] = {
         "oss_title": "Gratis & Sumber Terbuka · GPL-3.0-or-later",
         "oss_body": "Video panjang dan folder penuh berjalan bebas offline tanpa kunci lisensi atau unggahan.",
         "quick_test_btn": "Tes Cepat 15 Detik",
+        "network_path_blocked_title": "Jalur Jaringan Diblokir",
+        "network_path_blocked_body": "Berbagi jaringan dan jalur jarak jauh diblokir dalam mode offline. Salin file ke drive lokal lalu coba lagi.",
     },
     "tr": {
         "window_title": "keep-voice.com — Ücretsiz Çevrimdışı Video Müzik Kaldırıcı",
@@ -966,6 +994,8 @@ DESKTOP_TRANSLATIONS: dict[str, dict[str, str]] = {
         "oss_title": "Ücretsiz ve Açık Kaynak · GPL-3.0-or-later",
         "oss_body": "Uzun videolar ve tüm klasörler lisans anahtarı veya yükleme olmadan çevrimdışı çalışır.",
         "quick_test_btn": "15 Saniyelik Hızlı Test",
+        "network_path_blocked_title": "Ağ Yolu Engellendi",
+        "network_path_blocked_body": "Ağ paylaşımları ve uzak yollar çevrimdışı modda engellenir. Dosyaları yerel bir sürücüye kopyalayıp tekrar deneyin.",
     },
 }
 
@@ -1955,6 +1985,151 @@ def get_settings_file() -> Path:
     return get_user_config_dir() / "settings.json"
 
 
+_REPARSE_LINK_TAGS = frozenset(
+    {
+        getattr(stat, "IO_REPARSE_TAG_SYMLINK", 0xA000000C),
+        getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", 0xA0000003),
+    }
+)
+
+_PLAYLIST_HEADER_PREFIXES = (
+    b"#extm3u",
+    b"ffconcat version",
+    b"<mpd",
+    b"[playlist]",
+)
+
+
+def is_network_path(raw: str | os.PathLike[str]) -> bool:
+    """Return True for UNC, device, double-slash, or non-local file:// paths."""
+    text = os.fspath(raw) if not isinstance(raw, str) else raw
+    s = text.strip()
+    if not s:
+        return False
+    bs2 = chr(92) * 2
+    if s.lower().startswith("file:"):
+        parsed = urlsplit(s)
+        host = (parsed.netloc or "").strip().lower()
+        if host and host != "localhost":
+            return True
+        decoded = unquote(parsed.path or "")
+        if decoded.startswith("//") or decoded.startswith(bs2):
+            return True
+        return False
+    return s.startswith(bs2) or s.startswith("//")
+
+
+def reject_network_path(raw: str | os.PathLike[str], label: str = "path") -> None:
+    """Raise RuntimeError if raw refers to a network share or remote URI."""
+    if is_network_path(raw):
+        raise RuntimeError(
+            f"Network share paths are blocked in offline mode ({label}). Copy files to a local drive first."
+        )
+
+
+def is_link_or_junction(path: Path) -> bool:
+    """Return True for symlinks and NTFS mount-point junctions only.
+    Cloud-synced local folders (OneDrive, Dropbox, iCloud) remain allowed."""
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return False
+    if stat.S_ISLNK(st.st_mode):
+        return True
+    reparse_tag = getattr(st, "st_reparse_tag", 0)
+    return reparse_tag in _REPARSE_LINK_TAGS
+
+
+def safe_rmtree(target: Path) -> None:
+    """Remove a directory tree bottom-up without traversing symlinks or NTFS junctions."""
+    if is_network_path(target):
+        return
+    try:
+        if is_link_or_junction(target):
+            try:
+                os.unlink(target)
+            except OSError:
+                try:
+                    os.rmdir(target)
+                except OSError:
+                    pass
+            return
+        if not target.exists():
+            return
+        if not target.is_dir():
+            try:
+                os.unlink(target)
+            except OSError:
+                pass
+            return
+    except OSError:
+        return
+
+    try:
+        with os.scandir(target) as it:
+            entries = list(it)
+    except OSError:
+        return
+
+    for entry in entries:
+        child = Path(entry.path)
+        if is_link_or_junction(child):
+            try:
+                os.unlink(child)
+            except OSError:
+                try:
+                    os.rmdir(child)
+                except OSError:
+                    pass
+        elif entry.is_dir(follow_symlinks=False):
+            safe_rmtree(child)
+        else:
+            try:
+                os.unlink(child)
+            except OSError:
+                pass
+    try:
+        os.rmdir(target)
+    except OSError:
+        pass
+
+
+def read_json_file_bounded(path: Path, max_bytes: int = MAX_CONFIG_FILE_BYTES) -> dict | None:
+    """Read a local JSON config file up to max_bytes, rejecting links and network paths."""
+    if is_network_path(path):
+        return None
+    try:
+        st = os.lstat(path)
+        if stat.S_ISLNK(st.st_mode) or getattr(st, "st_reparse_tag", 0) in _REPARSE_LINK_TAGS:
+            return None
+        if not stat.S_ISREG(st.st_mode) or st.st_size > max_bytes:
+            return None
+        with open(path, "rb") as fh:
+            raw = fh.read(max_bytes + 1)
+        if len(raw) > max_bytes:
+            return None
+        loaded = json.loads(raw.decode("utf-8"))
+        return loaded if isinstance(loaded, dict) else None
+    except Exception:
+        return None
+
+
+def _assert_not_playlist_file(path: Path) -> None:
+    """Reject playlist/manifest headers disguised under media extensions."""
+    try:
+        with open(path, "rb") as fh:
+            head = fh.read(PLAYLIST_SNIFF_BYTES)
+    except OSError:
+        return
+    if head.startswith(b"\\xef\\xbb\\xbf"):
+        head = head[3:]
+    stripped = head.lstrip().lower()
+    if any(stripped.startswith(prefix) for prefix in _PLAYLIST_HEADER_PREFIXES):
+        raise RuntimeError(f"Unsupported playlist/manifest file rejected: {path.name}")
+    if stripped.startswith(b"<?xml") and b"<mpd" in stripped:
+        raise RuntimeError(f"Unsupported playlist/manifest file rejected: {path.name}")
+
+
 def windows_known_downloads() -> Path | None:
     """Ask Windows for the redirected Known Folder Downloads path via SHGetKnownFolderPath."""
     if sys.platform != "win32":
@@ -1979,15 +2154,18 @@ def windows_known_downloads() -> Path | None:
                     (ctypes.c_ubyte * 8)(*u.bytes[8:]),
                 )
 
+        shell32 = ctypes.WinDLL("shell32", winmode=0x00000800)  # type: ignore[attr-defined]
+        ole32 = ctypes.WinDLL("ole32", winmode=0x00000800)  # type: ignore[attr-defined]
         folder_id = GUID("{374DE290-123F-4565-9164-39C4925E467B}")
         p_path = ctypes.c_wchar_p()
-        hr = ctypes.windll.shell32.SHGetKnownFolderPath(  # type: ignore[attr-defined]
+        hr = shell32.SHGetKnownFolderPath(
             ctypes.byref(folder_id), 0, None, ctypes.byref(p_path)
         )
         if hr == 0 and p_path.value:
             resolved = Path(p_path.value)
-            ctypes.windll.ole32.CoTaskMemFree(p_path)  # type: ignore[attr-defined]
-            return resolved
+            ole32.CoTaskMemFree(p_path)
+            if not is_network_path(resolved):
+                return resolved
     except Exception:
         pass
     return None
@@ -2005,6 +2183,8 @@ def default_export_dir() -> Path:
 
 def check_dir_writable(target_dir: Path, create_if_missing: bool = True) -> tuple[bool, str]:
     """Confirm target_dir is writable by creating and deleting a temporary probe file."""
+    if is_network_path(target_dir):
+        return False, "Network-share paths are blocked in offline mode."
     try:
         if create_if_missing:
             target_dir.mkdir(parents=True, exist_ok=True)
@@ -2028,13 +2208,18 @@ def load_saved_output_dir(settings_file: Path | None = None) -> tuple[Path | Non
     If the saved folder no longer exists or is not writable, falls back to None with a notice.
     """
     sf = settings_file or get_settings_file()
-    if not sf.exists():
+    data = read_json_file_bounded(sf)
+    if not data:
         return None, None
     try:
-        data = json.loads(sf.read_text(encoding="utf-8"))
         raw_dir = data.get("output_dir")
         if not raw_dir or not isinstance(raw_dir, str):
             return None, None
+        if is_network_path(raw_dir):
+            return (
+                None,
+                "Previous save folder used a network share, which is blocked in offline mode. Switched back to default.",
+            )
         candidate = Path(raw_dir)
         if not candidate.exists() or not candidate.is_dir():
             return (
@@ -2054,17 +2239,12 @@ def load_saved_output_dir(settings_file: Path | None = None) -> tuple[Path | Non
 
 def save_output_dir_setting(output_dir: Path | None, settings_file: Path | None = None) -> None:
     """Persist the user's chosen output folder locally (None = default Downloads subfolder)."""
+    if output_dir is not None and is_network_path(output_dir):
+        return
     sf = settings_file or get_settings_file()
     try:
         sf.parent.mkdir(parents=True, exist_ok=True)
-        data: dict = {}
-        if sf.exists():
-            try:
-                loaded = json.loads(sf.read_text(encoding="utf-8"))
-                if isinstance(loaded, dict):
-                    data = loaded
-            except Exception:
-                data = {}
+        data = read_json_file_bounded(sf) or {}
         data["output_dir"] = str(output_dir) if output_dir is not None else None
         sf.write_text(json.dumps(data, indent=2), encoding="utf-8")
     except OSError:
@@ -2074,13 +2254,7 @@ def save_output_dir_setting(output_dir: Path | None, settings_file: Path | None 
 def load_user_prefs(prefs_path: Path | None = None) -> dict:
     """Load persisted desktop UI preferences (e.g. chosen language) offline."""
     target = prefs_path or PREFS_PATH
-    if not target.exists():
-        return {}
-    try:
-        loaded = json.loads(target.read_text(encoding="utf-8"))
-        return loaded if isinstance(loaded, dict) else {}
-    except Exception:
-        return {}
+    return read_json_file_bounded(target) or {}
 
 
 def save_user_prefs(updates: dict, prefs_path: Path | None = None) -> None:
@@ -2105,10 +2279,14 @@ def is_generated_output_file(path: Path) -> bool:
     return bool(_GENERATED_OUTPUT_RE.search(path.stem))
 
 
-def parse_dropped_paths(raw_data: str, tk_splitlist=None) -> list[Path]:
+def parse_dropped_paths(
+    raw_data: str,
+    tk_splitlist=None,
+    blocked_out: list[str] | None = None,
+) -> list[Path]:
     """
     Parse macOS / Windows TkDnD drop strings safely (uses root.tk.splitlist when
-    available, with a brace-aware fallback; handles spaces, umlauts, emojis, and file:// URIs).
+    available, with a brace-aware fallback; handles spaces, umlauts, emojis, and local file:// URIs).
     """
     if not raw_data:
         return []
@@ -2153,10 +2331,23 @@ def parse_dropped_paths(raw_data: str, tk_splitlist=None) -> list[Path]:
         cleaned = tok.strip().strip('"').strip("'")
         if not cleaned:
             continue
-        if cleaned.startswith("file://"):
-            cleaned = unquote(cleaned[7:])
+        if is_network_path(cleaned):
+            if blocked_out is not None:
+                blocked_out.append(cleaned)
+            continue
+        if cleaned.lower().startswith("file:"):
+            parsed = urlsplit(cleaned)
+            cleaned = unquote(parsed.path or "")
+            if is_network_path(cleaned):
+                if blocked_out is not None:
+                    blocked_out.append(tok)
+                continue
             if platform.system() == "Windows" and re.match(r"^/[A-Za-z]:", cleaned):
                 cleaned = cleaned[1:]
+        if not cleaned or is_network_path(cleaned):
+            if cleaned and blocked_out is not None:
+                blocked_out.append(cleaned)
+            continue
         p = Path(cleaned)
         key = str(p)
         if key not in seen:
@@ -2171,14 +2362,18 @@ def collect_media(
     skip_dirs: set[Path] | None = None,
 ) -> tuple[list[Path], bool]:
     """
-    Deterministically walk a folder without following symlinks, skipping hidden/._ files,
+    Deterministically walk a folder without following symlinks or junctions, skipping hidden/._ files,
     already-cleaned outputs, and mirrored ' - cleaned' output folders.
     Returns (files, truncated).
     """
+    if is_network_path(root) or is_link_or_junction(root):
+        return [], False
     found: list[Path] = []
     skip_resolved: set[str] = set()
     if skip_dirs:
         for sd in skip_dirs:
+            if is_network_path(sd):
+                continue
             try:
                 skip_resolved.add(str(sd.resolve(strict=False)))
             except OSError:
@@ -2191,7 +2386,7 @@ def collect_media(
             if d.startswith(".") or d.lower().endswith(" - cleaned"):
                 continue
             cand_dir = dp / d
-            if cand_dir.is_symlink():
+            if is_link_or_junction(cand_dir):
                 continue
             try:
                 if str(cand_dir.resolve(strict=False)) in skip_resolved:
@@ -2209,7 +2404,7 @@ def collect_media(
                 continue
             if is_generated_output_file(p):
                 continue
-            if not p.is_file():
+            if is_link_or_junction(p) or not p.is_file():
                 continue
             if len(found) >= limit:
                 return found, True
@@ -2234,9 +2429,13 @@ def collect_media_entries(
         if remaining <= 0:
             truncated = True
             break
+        if is_network_path(p) or is_link_or_junction(p):
+            continue
         if p.is_dir():
             folder_files, folder_trunc = collect_media(p, limit=remaining, skip_dirs=skip_dirs)
             for child in folder_files:
+                if is_network_path(child) or is_link_or_junction(child):
+                    continue
                 key = str(child.resolve())
                 if key not in seen:
                     seen.add(key)
@@ -2265,10 +2464,12 @@ _WINDOWS_RESERVED_STEMS = frozenset(
 
 
 def _assert_no_symlink_components(path: Path, boundary: Path | None = None) -> None:
-    """Reject symlinked leaf files/dirs and any symlink traversal inside a root boundary."""
-    if path.is_symlink():
-        raise RuntimeError(f"Refusing to follow symbolic link: {path.name}")
+    """Reject network paths, symlinked/junction leaf files/dirs, and link traversal inside a root boundary."""
+    reject_network_path(path, label=path.name)
+    if is_link_or_junction(path):
+        raise RuntimeError(f"Refusing to follow symbolic link or junction: {path.name}")
     if boundary is not None:
+        reject_network_path(boundary, label=boundary.name)
         boundary_resolved = boundary.resolve(strict=False)
         target_resolved = path.resolve(strict=False)
         try:
@@ -2282,13 +2483,15 @@ def _assert_no_symlink_components(path: Path, boundary: Path | None = None) -> N
             rel_parts = ()
         for part in rel_parts:
             cur = cur / part
-            if cur.exists() and cur.is_symlink():
-                raise RuntimeError(f"Refusing to traverse symbolic link: {part}")
+            if is_link_or_junction(cur):
+                raise RuntimeError(f"Refusing to traverse symbolic link or junction: {part}")
 
 
 def _safe_ffmpeg_path(path: Path) -> str:
-    """Format a resolved filesystem path safely for FFmpeg/FFprobe arguments."""
+    """Format a resolved local filesystem path safely for FFmpeg/FFprobe arguments."""
+    reject_network_path(path, label=path.name)
     resolved = path.resolve(strict=False)
+    reject_network_path(resolved, label=path.name)
     if platform.system() == "Windows":
         return str(resolved)
     return f"file:{resolved}"
@@ -2377,6 +2580,7 @@ def build_unique_output_path(
     Ensure we NEVER overwrite an existing file or the original source video.
     Uses atomic exclusive file creation (open(..., "xb")) and falls back to 'name (2).ext'.
     """
+    reject_network_path(dest_dir, label=dest_dir.name)
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest_resolved = dest_dir.resolve(strict=False)
     stem = sanitize_filename_part(stem) or "video"
@@ -2410,7 +2614,7 @@ def find_ffmpeg_binary(name: str = "ffmpeg") -> str:
     exe_name = f"{name}.exe" if platform.system() == "Windows" else name
     env_var = "KEEP_VOICE_FFMPEG_PATH" if name == "ffmpeg" else "KEEP_VOICE_FFPROBE_PATH"
     override = os.environ.get(env_var, "").strip()
-    if override and Path(override).is_file():
+    if override and not is_network_path(override) and Path(override).is_file():
         return override
 
     # LGPLv2.1 Section 6 replaceability: prefer standalone external bin/ alongside the app binary
@@ -2428,7 +2632,7 @@ def find_ffmpeg_binary(name: str = "ffmpeg") -> str:
             return str(candidate_path)
 
     found = shutil.which(name)
-    if found:
+    if found and not is_network_path(found):
         return found
     for candidate in (
         f"/opt/homebrew/bin/{name}",
@@ -2472,6 +2676,7 @@ def select_hardware_h264_encoder(ffmpeg_bin: str) -> list[str] | None:
 def probe_duration_seconds(ffprobe_bin: str, video_path: Path) -> float:
     try:
         _assert_no_symlink_components(video_path)
+        _assert_not_playlist_file(video_path)
         res = subprocess.run(
             [
                 ffprobe_bin,
@@ -2499,6 +2704,10 @@ def probe_duration_seconds(ffprobe_bin: str, video_path: Path) -> float:
 def has_audio_stream(ffprobe_bin: str, video_path: Path) -> bool:
     try:
         _assert_no_symlink_components(video_path)
+        _assert_not_playlist_file(video_path)
+    except RuntimeError:
+        return False
+    try:
         res = subprocess.run(
             [
                 ffprobe_bin,
@@ -2612,9 +2821,11 @@ def preflight_batch_checks(
 
 
 def reveal_in_file_manager(path: Path) -> None:
-    """Reveal a file or open a folder in Finder / File Explorer using safe list arguments."""
+    """Reveal a local file or open a local folder in Finder / File Explorer using safe list arguments."""
+    if is_network_path(path):
+        return
     path = path.resolve(strict=False)
-    if not path.exists():
+    if is_network_path(path) or not path.exists():
         return
     if sys.platform == "darwin":
         if path.is_file():
@@ -2622,10 +2833,13 @@ def reveal_in_file_manager(path: Path) -> None:
         else:
             subprocess.Popen(["open", "--", str(path)])
     elif sys.platform == "win32":
-        if path.is_file():
+        path_str = str(path)
+        if path.is_file() and "," not in path_str:
             subprocess.Popen(["explorer", f"/select,{path}"])
+        elif path.is_file():
+            subprocess.Popen(["explorer", str(path.parent)])
         else:
-            subprocess.Popen(["explorer", str(path)])
+            subprocess.Popen(["explorer", path_str])
     else:
         subprocess.Popen(["xdg-open", str(path.parent if path.is_file() else path)])
 
@@ -2904,7 +3118,18 @@ class KeepVoiceDesktopApp(_BaseCTk):
             self._show_alert(APP_NAME, "Please wait for the current batch to finish before dropping more files.")
             return "copy"
         raw = getattr(event, "data", "") or ""
-        dropped = parse_dropped_paths(raw, tk_splitlist=self.tk.splitlist)
+        blocked_network: list[str] = []
+        dropped = parse_dropped_paths(
+            raw, tk_splitlist=self.tk.splitlist, blocked_out=blocked_network
+        )
+        if blocked_network:
+            self._show_alert(
+                self._tr("network_path_blocked_title"),
+                self._tr("network_path_blocked_body"),
+                is_error=True,
+            )
+            if not dropped:
+                return "copy"
         remaining = max(0, MAX_QUEUE_ITEMS - len(self.queue))
         if remaining <= 0:
             self._show_alert(
@@ -3841,6 +4066,8 @@ class KeepVoiceDesktopApp(_BaseCTk):
         clean = msg.rstrip()
         if not clean:
             return
+        if len(clean) > 1024:
+            clean = clean[:1024] + "..."
         self.log_lines.append(clean)
         if len(self.log_lines) > 160:
             self.log_lines = self.log_lines[-160:]
@@ -4077,6 +4304,15 @@ class KeepVoiceDesktopApp(_BaseCTk):
         )
         if not selected:
             return
+        local_selected = [s for s in selected if not is_network_path(s)]
+        if len(local_selected) != len(selected):
+            self._show_alert(
+                self._tr("network_path_blocked_title"),
+                self._tr("network_path_blocked_body"),
+                is_error=True,
+            )
+            if not local_selected:
+                return
         remaining = MAX_QUEUE_ITEMS if replace else max(0, MAX_QUEUE_ITEMS - len(self.queue))
         if remaining <= 0:
             self._show_alert(
@@ -4084,7 +4320,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
                 f"The queue already holds the maximum of {MAX_QUEUE_ITEMS:,} files. Clean or clear the current queue first.",
             )
             return
-        entries, truncated = collect_media_entries([Path(s) for s in selected], limit=remaining)
+        entries, truncated = collect_media_entries([Path(s) for s in local_selected], limit=remaining)
         if not entries:
             return
         self._enqueue_entries(entries, replace=replace, truncated=truncated)
@@ -4094,6 +4330,13 @@ class KeepVoiceDesktopApp(_BaseCTk):
             return
         chosen = filedialog.askdirectory(title="Choose Folder of Videos/Audios")
         if not chosen:
+            return
+        if is_network_path(chosen):
+            self._show_alert(
+                self._tr("network_path_blocked_title"),
+                self._tr("network_path_blocked_body"),
+                is_error=True,
+            )
             return
         remaining = max(0, MAX_QUEUE_ITEMS - len(self.queue))
         if remaining <= 0:
@@ -4197,6 +4440,13 @@ class KeepVoiceDesktopApp(_BaseCTk):
         chosen = filedialog.askdirectory(title="Choose Output Folder")
         if not chosen:
             return
+        if is_network_path(chosen):
+            self._show_alert(
+                self._tr("network_path_blocked_title"),
+                self._tr("network_path_blocked_body"),
+                is_error=True,
+            )
+            return
         candidate = Path(chosen)
         writable, err = check_dir_writable(candidate, create_if_missing=False)
         if not writable:
@@ -4274,7 +4524,9 @@ class KeepVoiceDesktopApp(_BaseCTk):
                 pass
         self._set_progress(0.0, self._tr("stopping"), step=0, eta_text="")
 
-    def _run_ffmpeg(self, cmd: list[str], power_mode: str) -> int:
+    def _run_ffmpeg(
+        self, cmd: list[str], power_mode: str, timeout_sec: float = 900.0
+    ) -> int:
         creationflags = 0
         if platform.system() == "Windows":
             creationflags = subprocess.CREATE_NO_WINDOW  # type: ignore[attr-defined]
@@ -4295,16 +4547,40 @@ class KeepVoiceDesktopApp(_BaseCTk):
             creationflags=creationflags,
         )
         self.active_proc = proc
-        assert proc.stdout is not None
-        for line in proc.stdout:
-            if self.cancel_requested:
-                proc.terminate()
-                break
-            clean = line.strip()
-            if clean:
-                self._log(clean)
-        proc.wait()
-        self.active_proc = None
+        timed_out = threading.Event()
+
+        def _on_timeout() -> None:
+            timed_out.set()
+            if proc.poll() is None:
+                try:
+                    proc.terminate()
+                    proc.wait(timeout=2.0)
+                except Exception:
+                    try:
+                        proc.kill()
+                    except Exception:
+                        pass
+
+        effective_timeout = max(60.0, min(14400.0, float(timeout_sec)))
+        timer = threading.Timer(effective_timeout, _on_timeout)
+        timer.daemon = True
+        timer.start()
+        try:
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                if self.cancel_requested or timed_out.is_set():
+                    if proc.poll() is None:
+                        proc.terminate()
+                    break
+                clean = line.strip()
+                if clean:
+                    self._log(clean)
+            proc.wait()
+        finally:
+            timer.cancel()
+            self.active_proc = None
+        if timed_out.is_set():
+            raise RuntimeError("Processing timed out before finishing this media file.")
         return proc.returncode
 
     def _process_single_item(
@@ -4328,6 +4604,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
         _assert_no_symlink_components(src)
         if not src.exists():
             raise RuntimeError(f"Could not find {src.name}.")
+        _assert_not_playlist_file(src)
         if not has_audio_stream(self.ffprobe_bin, src):
             raise RuntimeError("This file has no audio track.")
         if item.duration_sec <= 0:
@@ -4340,6 +4617,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
             if preview_only
             else (item.duration_sec or 120.0)
         )
+        ffmpeg_timeout_sec = max(300.0, min(14400.0, clip_dur * 4.0 + 180.0))
         check_free_disk_space(dest_dir, Path(tempfile.gettempdir()), item.size_bytes, clip_dur)
 
         dsp_workers, ffmpeg_threads = resolve_worker_plan(power_mode, self.cpu_cores)
@@ -4383,7 +4661,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
                 "pcm_s16le",
                 _safe_ffmpeg_path(extracted_wav),
             ]
-            if self._run_ffmpeg(extract_cmd, power_mode) != 0 or not extracted_wav.exists():
+            if self._run_ffmpeg(extract_cmd, power_mode, timeout_sec=ffmpeg_timeout_sec) != 0 or not extracted_wav.exists():
                 if self.cancel_requested:
                     raise RuntimeError("Cancelled")
                 raise RuntimeError("Could not read the audio track from this file.")
@@ -4470,7 +4748,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
                     "-shortest",
                     _safe_ffmpeg_path(out_path),
                 ]
-                if self._run_ffmpeg(remux_cmd, power_mode) != 0:
+                if self._run_ffmpeg(remux_cmd, power_mode, timeout_sec=ffmpeg_timeout_sec) != 0:
                     if self.cancel_requested:
                         raise RuntimeError("Cancelled")
                     hw_video_args = select_hardware_h264_encoder(self.ffmpeg_bin)
@@ -4510,7 +4788,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
                         "-shortest",
                         _safe_ffmpeg_path(out_path),
                     ]
-                    if self._run_ffmpeg(fallback_cmd, power_mode) != 0:
+                    if self._run_ffmpeg(fallback_cmd, power_mode, timeout_sec=ffmpeg_timeout_sec) != 0:
                         raise RuntimeError(
                             "Could not save the finished MP4 video. Try remuxing the source file into a standard H.264 MP4 container and run again."
                         )
@@ -4526,7 +4804,7 @@ class KeepVoiceDesktopApp(_BaseCTk):
             raise
         finally:
             self.current_tmp_dir = None
-            shutil.rmtree(tmp_dir, ignore_errors=True)
+            safe_rmtree(tmp_dir)
 
     def _run_batch_worker(
         self,
@@ -4673,14 +4951,21 @@ class KeepVoiceDesktopApp(_BaseCTk):
                 except Exception:
                     pass
         if self.current_tmp_dir and self.current_tmp_dir.exists():
-            shutil.rmtree(self.current_tmp_dir, ignore_errors=True)
+            safe_rmtree(self.current_tmp_dir)
         self.destroy()
 
     def _open_last_output(self) -> None:
         if not self.last_output_file:
             return
+        if is_network_path(self.last_output_file):
+            self._show_alert(
+                self._tr("network_path_blocked_title"),
+                self._tr("network_path_blocked_body"),
+                is_error=True,
+            )
+            return
         target = self.last_output_file.resolve(strict=False)
-        if not target.exists():
+        if is_network_path(target) or not target.exists():
             return
         if sys.platform == "darwin":
             subprocess.Popen(["open", "--", str(target)])
@@ -4746,10 +5031,10 @@ fi
 
 source "$VENV_DIR/bin/activate"
 
-if [ ! -f "$VENV_DIR/.deps_v3_fast_installed" ]; then
-  python -m pip install --upgrade pip setuptools wheel
-  python -m pip install -r "$APP_DIR/requirements.txt"
-  touch "$VENV_DIR/.deps_v3_fast_installed"
+if [ ! -f "$VENV_DIR/.deps_v4_pinned_installed" ]; then
+  python -m pip install "pip==24.3.1" "setuptools==75.8.0" "wheel==0.45.1"
+  python -m pip install --only-binary=:all: -r "$APP_DIR/requirements.txt"
+  touch "$VENV_DIR/.deps_v4_pinned_installed"
 fi
 
 if [ ! -f "$APP_DIR/icons/app_icon.png" ]; then
@@ -4795,10 +5080,10 @@ if not exist "%VENV_DIR%" (
 
 call "%VENV_DIR%\\Scripts\\activate.bat"
 
-if not exist "%VENV_DIR%\\.deps_v3_fast_installed" (
-  python -m pip install --upgrade pip setuptools wheel
-  python -m pip install -r "%APP_DIR%\\requirements.txt"
-  type nul > "%VENV_DIR%\\.deps_v3_fast_installed"
+if not exist "%VENV_DIR%\\.deps_v4_pinned_installed" (
+  python -m pip install "pip==24.3.1" "setuptools==75.8.0" "wheel==0.45.1"
+  python -m pip install --only-binary=:all: -r "%APP_DIR%\\requirements.txt"
+  type nul > "%VENV_DIR%\\.deps_v4_pinned_installed"
 )
 
 if not exist "%APP_DIR%\\icons\\app_icon.png" (
@@ -4877,9 +5162,11 @@ fi
 if [ -f "$ROOT_DIR/../LICENSE" ]; then
   cp "$ROOT_DIR/../LICENSE" "$BUILD_DIR/dist/KeepVoice.app/Contents/Resources/LICENSE"
 fi
+if [ -f "$ROOT_DIR/../NOTICE" ]; then
+  cp "$ROOT_DIR/../NOTICE" "$BUILD_DIR/dist/KeepVoice.app/Contents/Resources/NOTICE"
+fi
 
-# Re-sign after adding Resources/bin/{ffmpeg,ffprobe}, THIRD_PARTY_NOTICES.md, and LICENSE
-# so KeepVoice.app's CodeResources seal stays intact (otherwise Gatekeeper reports "is damaged").
+# Ad-hoc signature (codesign -s -) verifies local bundle integrity only, not Developer ID notarization.
 if command -v codesign >/dev/null 2>&1; then
   codesign --force --sign - "$BUILD_DIR/dist/KeepVoice.app/Contents/Resources/bin/ffmpeg"
   codesign --force --sign - "$BUILD_DIR/dist/KeepVoice.app/Contents/Resources/bin/ffprobe"
@@ -4969,7 +5256,7 @@ if defined KEEP_VOICE_FFPROBE_PATH (
   for /f "delims=" %%F in ('where ffprobe') do copy /Y "%%F" "%BUILD_DIR%\\bin\\ffprobe.exe" >nul
 )
 
-"%BUILD_DIR%\\bin\\ffmpeg.exe" -hide_banner -buildconf | findstr /I /C:"--enable-gpl" /C:"--enable-nonfree" /C:"libx264" /C:"libx265" >nul
+"%BUILD_DIR%\\bin\\ffmpeg.exe" -hide_banner -buildconf | findstr /I /C:"--enable-gpl" /C:"--enable-nonfree" /C:"libx264" /C:"libx265" /C:"libfdk" >nul
 if %errorlevel% equ 0 (
   echo ERROR: Refusing to package GPL or nonfree FFmpeg binary. Use an LGPLv2.1 build.
   exit /b 1

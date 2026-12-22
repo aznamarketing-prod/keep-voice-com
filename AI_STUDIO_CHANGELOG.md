@@ -2,6 +2,14 @@
 
 ## v1.0.0 — Clean Public Open-Source Release Baseline (2026-12-17)
 
+- **2026-12-22 Offline Desktop Runtime & Release Pipeline Hardening:**
+  - **Paths:** `src/desktop/desktopPackageGenerator.ts`, `.github/workflows/build-and-publish-r2.yml`, `requirements-ci.lock`, `src/desktop/desktopPackageGenerator.test.ts`, `src/audio/securityBounds.test.ts`, `AI_STUDIO_CHANGELOG.md`
+  - **Rationale:**
+    - Upgraded the macOS FFmpeg source build configuration to `8.1.4` with playlist/network demuxers disabled (`-demuxers` post-build check), expanded dynamic library and `LC_RPATH` checks across bundled binaries and libraries, and included `NOTICE` inside `KeepVoice.app/Contents/Resources/`.
+    - Added runtime input and filesystem guards in `keep_voice_desktop.py`: local-only path validation (blocking UNC/network shares and remote `file://` URIs with localized notices in all 6 desktop UI languages), symlink and NTFS junction checks via `st_reparse_tag` (preserving cloud-synced local folders), junction-safe temp cleanup, BOM/whitespace-stripped playlist header checks, bounded 64 KB local JSON config loading, duration-scaled FFmpeg timeouts, safe Windows DLL search order, and OS launcher argument handling (retaining `--` on macOS `open`, omitting `--` on Linux `xdg-open`, and handling commas in Windows Explorer paths).
+    - Pinned `pip`, `setuptools`, and `wheel` across source launchers and CI, added `requirements-ci.lock` wired with `--require-hashes --only-binary=:all:` for Python `3.11` CI builds (while keeping exact `==` pins with `--only-binary=:all:` in user launchers), added an Inno Setup minimum version check (`>= 6.2.2`), and added `libfdk` to the local Windows builder's `-buildconf` check.
+  - **Checks run:** `bun run test`, `node scripts/audit-licenses.mjs`, Python syntax/unit check on generated desktop script, bash syntax check on `.command` scripts, `compile_applet`, `lint_applet`, and scoped ESLint check.
+  - **Outstanding:** Verify the official `ffmpeg-8.1.4.tar.xz` digest against `ffmpeg.org` and populate verified Python `3.11` wheel hashes in `requirements-ci.lock` before running a non-publishing CI dry-run; push branch to `aznamarketing-prod/keep-voice-com` with DCO `Signed-off-by`.
 - **2026-12-22 Response Headers, Serialization & Validation Hardening:**
   - **Paths:** `src/lib/securityHeaders.ts`, `src/lib/securityHeaders.test.ts`, `src/lib/error-page.ts`, `src/server.ts`, `public/_headers`, `src/components/ui/chart.tsx`, `src/seo/routeSeo.ts`, `src/seo/pageHead.ts`, `src/seo/routeSeo.test.ts`, `src/audio/engineAssets.ts`, `src/audio/engineAssets.test.ts`, `src/storage/localVault.ts`, `AI_STUDIO_CHANGELOG.md`
   - **Rationale:**

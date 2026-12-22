@@ -21,15 +21,19 @@ concurrency:
 
 env:
   RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('manual-{0}', github.run_number) }}
-  FFMPEG_VERSION: '7.1.1'
-  FFMPEG_SOURCE_URL: 'https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz'
-  FFMPEG_SOURCE_SHA256: '733984395e0dbbe5c046abda2dc49a5544e7e0e1e2366bba849222ae9e3a03b1'
+  # Verify FFMPEG_SOURCE_SHA256 against official ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz (.asc) before release tagging.
+  FFMPEG_VERSION: '8.1.4'
+  FFMPEG_SOURCE_URL: 'https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz'
+  FFMPEG_SOURCE_SHA256: '8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac'
   # Matching unmodified FFmpeg commit compiled by @mediabunny/aac-encoder v1.66.8 (LGPL-2.1-or-later)
   FFMPEG_MEDIABUNNY_AAC_COMMIT: '60a2818f76dcd1fee3155b1791304af104a0fc1b'
   # Immutable dated BtbN LGPL release + pinned SHA-256 (never pull mutable /latest)
   BTBN_RELEASE_BASE: 'https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-16-12-43'
   BTBN_WIN64_LGPL_ZIP: 'ffmpeg-n8.1.4-41-gffe6cbcbb3-win64-lgpl-8.1.zip'
   BTBN_WIN64_LGPL_SHA256: '7b456e8a1e1ca626c3fd9ffdd29f0088de82a9292eb8530fa4c626703a8991e0'
+  PIP_VERSION: '24.3.1'
+  SETUPTOOLS_VERSION: '75.8.0'
+  WHEEL_VERSION: '0.45.1'
   PYINSTALLER_VERSION: '6.22.3'
 
 jobs:
@@ -55,7 +59,7 @@ jobs:
             ffmpeg-out/bin/ffmpeg
             ffmpeg-out/bin/ffprobe
             ffmpeg-src/ffmpeg-${{ env.FFMPEG_VERSION }}.tar.xz
-          key: lgpl-ffmpeg-${{ env.FFMPEG_VERSION }}-macos-${{ matrix.arch }}-v3
+          key: lgpl-ffmpeg-${{ env.FFMPEG_VERSION }}-macos-${{ matrix.arch }}-v4
 
       - name: Build LGPLv2.1 FFmpeg (${{ matrix.arch }})
         if: steps.cache-ffmpeg.outputs.cache-hit != 'true'
@@ -80,6 +84,7 @@ jobs:
             --disable-nonfree \
             --disable-version3 \
             --disable-network \
+            --disable-demuxer=hls,concat,dash,rtsp,sdp,rtp,ffmetadata \
             --disable-debug \
             --disable-doc \
             --disable-ffplay \
@@ -94,7 +99,7 @@ jobs:
           make -j"$(sysctl -n hw.ncpu)"
           make install
 
-      - name: Assert LGPLv2.1 compliance & system-only dynamic links (${{ matrix.arch }})
+      - name: Assert LGPLv2.1 compliance, disabled demuxers & system-only dynamic links (${{ matrix.arch }})
         run: |
           set -euo pipefail
           BUILDCONF="$(./ffmpeg-out/bin/ffmpeg -hide_banner -buildconf)"
@@ -103,11 +108,22 @@ jobs:
             echo "::error::GPL or nonfree flag detected in macOS ${{ matrix.arch }} FFmpeg build."
             exit 1
           fi
-          # Ensure no Homebrew /opt/homebrew or /usr/local dylib leaks so binary works on clean customer Macs
-          if otool -L ./ffmpeg-out/bin/ffmpeg | grep -E '/opt/homebrew|/usr/local'; then
-            echo "::error::Non-system dynamic library linked in macOS ${{ matrix.arch }} FFmpeg binary."
+          DEMUXERS="$(./ffmpeg-out/bin/ffmpeg -hide_banner -demuxers)"
+          if echo "$DEMUXERS" | grep -Eqi '^[[:space:]]*D[E]*[[:space:]]+(hls|concat|dash|rtsp|sdp|rtp|ffmetadata)([[:space:]]|$)'; then
+            echo "::error::Unexpected playlist or network demuxer enabled in macOS ${{ matrix.arch }} FFmpeg build."
             exit 1
           fi
+          # Ensure no Homebrew /opt/homebrew, /usr/local, or relative LC_RPATH entries leaked
+          for bin in ./ffmpeg-out/bin/ffmpeg ./ffmpeg-out/bin/ffprobe; do
+            if otool -L "$bin" | grep -E '/opt/homebrew|/usr/local'; then
+              echo "::error::Non-system dynamic library linked in $bin."
+              exit 1
+            fi
+            if otool -l "$bin" | awk '/cmd LC_RPATH/{f=1;next} f && /path /{print $2; f=0}' | grep -E '^(/opt/homebrew|/usr/local|\./|\.\./)'; then
+              echo "::error::Unsafe LC_RPATH entry found in $bin."
+              exit 1
+            fi
+          done
           lipo -info ./ffmpeg-out/bin/ffmpeg
 
       - name: Upload macOS FFmpeg slice (${{ matrix.arch }})
@@ -188,8 +204,8 @@ jobs:
           cd keep-voice-desktop
           python -m venv system/.venv
           source system/.venv/bin/activate
-          python -m pip install --upgrade pip "pyinstaller==${PYINSTALLER_VERSION}"
-          python -m pip install -r system/app/requirements.txt
+          python -m pip install "pip==${PIP_VERSION}" "setuptools==${SETUPTOOLS_VERSION}" "wheel==${WHEEL_VERSION}"
+          python -m pip install --require-hashes --only-binary=:all: -r ../requirements-ci.lock
           bash Build_Mac_DMG.command
           test -s KeepVoice-Mac.dmg || { echo "::error::KeepVoice-Mac.dmg is missing or empty."; exit 1; }
           MOUNT_VERIFY="/tmp/verify-keep-voice-dmg"
@@ -208,6 +224,21 @@ jobs:
             echo "::error::LICENSE missing inside sealed KeepVoice-Mac.dmg.";
             exit 1;
           }
+          test -f "$MOUNT_VERIFY/KeepVoice.app/Contents/Resources/NOTICE" || {
+            echo "::error::NOTICE missing inside sealed KeepVoice-Mac.dmg.";
+            exit 1;
+          }
+          # Sweep bundled binaries and libraries for stray host paths or unsafe LC_RPATH entries
+          while IFS= read -r -d '' macho; do
+            if otool -L "$macho" 2>/dev/null | grep -E '/opt/homebrew|/usr/local'; then
+              echo "::error::Non-system dynamic library linked in $macho."
+              exit 1
+            fi
+            if otool -l "$macho" 2>/dev/null | awk '/cmd LC_RPATH/{f=1;next} f && /path /{print $2; f=0}' | grep -E '^(/opt/homebrew|/usr/local|\./|\.\./)'; then
+              echo "::error::Unsafe LC_RPATH entry found in $macho."
+              exit 1
+            fi
+          done < <(find "$MOUNT_VERIFY/KeepVoice.app" -type f \( -name 'ffmpeg' -o -name 'ffprobe' -o -name '*.dylib' -o -name '*.so' \) -print0)
           codesign --verify --deep --strict --verbose=2 "$MOUNT_VERIFY/KeepVoice.app" || {
             echo "::error::KeepVoice.app code signature seal is invalid inside KeepVoice-Mac.dmg.";
             exit 1;
@@ -302,8 +333,8 @@ jobs:
 
           python -m venv system\.venv; Assert-Ok 'Creating the virtual environment'
           $py = Join-Path $root 'system\.venv\Scripts\python.exe'
-          & $py -m pip install --upgrade pip "pyinstaller==$env:PYINSTALLER_VERSION"; Assert-Ok 'Installing pip and PyInstaller'
-          & $py -m pip install -r system\app\requirements.txt; Assert-Ok 'Installing app requirements'
+          & $py -m pip install "pip==$env:PIP_VERSION" "setuptools==$env:SETUPTOOLS_VERSION" "wheel==$env:WHEEL_VERSION"; Assert-Ok 'Installing pinned Python packaging tools'
+          & $py -m pip install --require-hashes --only-binary=:all: -r (Join-Path $repoRoot 'requirements-ci.lock'); Assert-Ok 'Installing hash-locked app requirements'
 
           New-Item -ItemType Directory -Force -Path system\build_work\icons | Out-Null
           & $py system\app\make_icons.py system\build_work\icons; Assert-Ok 'Generating icons'
@@ -342,6 +373,15 @@ jobs:
             if (Test-Path $candidate) { $isccPath = $candidate }
           }
           if (-not $isccPath) { throw 'Inno Setup (ISCC.exe) not found on runner.' }
+          $isccRawVer = (Get-Item $isccPath).VersionInfo.FileVersion
+          if (-not $isccRawVer -or $isccRawVer -notmatch '(\d+\.\d+(?:\.\d+)*)') {
+            throw "Unable to determine Inno Setup version from $isccPath."
+          }
+          $isccVer = [version]$Matches[1]
+          Write-Host "Inno Setup version: $isccVer"
+          if ($isccVer -lt [version]'6.2.2') {
+            throw "Inno Setup version $isccVer is older than minimum required 6.2.2."
+          }
 
           $issPath = Join-Path $root 'system\build_work\keepvoice.iss'
           @"
@@ -351,6 +391,7 @@ jobs:
           AppPublisher=AZNA Marketing
           AppPublisherURL=https://keep-voice.com
           DefaultDirName={autopf}\KeepVoice
+          ; Per-user install avoids elevation prompts; keeps binaries under user profile.
           PrivilegesRequired=lowest
           OutputDir=$root
           OutputBaseFilename=KeepVoice-Windows

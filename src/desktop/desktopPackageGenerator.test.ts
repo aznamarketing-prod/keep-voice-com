@@ -80,7 +80,10 @@ test('ground-up lightweight keep-voice.com desktop bundle uses multi-core NumPy 
     macFile?.executable === true &&
       macFile.content.includes('system/app') &&
       macFile.content.includes('keep_voice_desktop.py') &&
-      macFile.content.includes('.deps_v3_fast_installed') &&
+      macFile.content.includes('.deps_v4_pinned_installed') &&
+      macFile.content.includes('pip==24.3.1') &&
+      macFile.content.includes('--only-binary=:all:') &&
+      !macFile.content.includes('--require-hashes') &&
       !macFile.content.includes('brew install ffmpeg') &&
       !macFile.content.includes('torch')
   );
@@ -88,7 +91,10 @@ test('ground-up lightweight keep-voice.com desktop bundle uses multi-core NumPy 
     winFile?.content.includes('KEEP_VOICE_FFMPEG_PATH') &&
       winFile.content.includes('system\\app') &&
       winFile.content.includes('keep_voice_desktop.py') &&
-      winFile.content.includes('.deps_v3_fast_installed') &&
+      winFile.content.includes('.deps_v4_pinned_installed') &&
+      winFile.content.includes('pip==24.3.1') &&
+      winFile.content.includes('--only-binary=:all:') &&
+      !winFile.content.includes('--require-hashes') &&
       !winFile.content.includes('Gyan.FFmpeg') &&
       !winFile.content.includes('torch')
   );
@@ -100,6 +106,7 @@ test('ground-up lightweight keep-voice.com desktop bundle uses multi-core NumPy 
       dmgFile.content.includes('Contents/Resources/bin/ffmpeg') &&
       dmgFile.content.includes('Contents/Resources/THIRD_PARTY_NOTICES.md') &&
       dmgFile.content.includes('Contents/Resources/LICENSE') &&
+      dmgFile.content.includes('Contents/Resources/NOTICE') &&
       dmgFile.content.includes('codesign --force --deep --sign -') &&
       dmgFile.content.includes('codesign --verify --deep --strict') &&
       dmgFile.content.includes('-buildconf') &&
@@ -115,6 +122,7 @@ test('ground-up lightweight keep-voice.com desktop bundle uses multi-core NumPy 
       exeFile.content.includes('KeepVoice-Windows\\THIRD_PARTY_NOTICES.md') &&
       exeFile.content.includes('KeepVoice-Windows\\LICENSE') &&
       exeFile.content.includes('-buildconf') &&
+      exeFile.content.includes('libfdk') &&
       !exeFile.content.includes('demucs')
   );
 
@@ -252,5 +260,30 @@ test('desktop app exposes always-visible Save Location, persisted settings, dete
   }
   assert.equal(src.includes('arabic_reshaper'), false, 'Do not bundle CustomTkinter RTL reshaper workarounds');
   assert.equal(src.includes('python-bidi'), false, 'Do not bundle CustomTkinter bidi workarounds');
+
+  // Offline desktop path, library loading, config, and launcher safeguards
+  assert.ok(src.includes('def _harden_windows_dll_search_order()'));
+  assert.ok(src.includes('SetDefaultDllDirectories(0x00001000)'));
+  assert.ok(src.includes('SetDllDirectoryW("")'));
+  assert.ok(src.includes('ctypes.WinDLL("shell32", winmode=0x00000800)'));
+  assert.ok(src.includes('ctypes.WinDLL("ole32", winmode=0x00000800)'));
+  assert.ok(src.includes('def is_network_path('));
+  assert.ok(src.includes('def reject_network_path('));
+  assert.ok(src.includes('def is_link_or_junction('));
+  assert.ok(src.includes('st_reparse_tag'));
+  assert.equal(src.includes('0x0400'), false, 'Must not broadly block cloud-sync FILE_ATTRIBUTE_REPARSE_POINT');
+  assert.ok(src.includes('def safe_rmtree('));
+  assert.ok(src.includes('def read_json_file_bounded('));
+  assert.ok(src.includes('def _assert_not_playlist_file('));
+  assert.ok(src.includes('b"\\xef\\xbb\\xbf"'));
+  assert.ok(src.includes('if path.is_file() and "," not in path_str:'));
+  assert.ok(src.includes('subprocess.Popen(["xdg-open", str(path.parent if path.is_file() else path)])'));
+  assert.equal(src.includes('["xdg-open", "--"'), false, 'Do not pass -- to Linux xdg-open');
+  assert.ok(src.includes('timed_out = threading.Event()'));
+  assert.equal(src.includes('shutil.rmtree(tmp_dir'), false, 'Use safe_rmtree instead of shutil.rmtree on temp dirs');
+  assert.ok(src.includes('"network_path_blocked_title"'));
+  assert.ok(src.includes('"network_path_blocked_body"'));
+  const translationCount = (src.match(/"network_path_blocked_body":/g) ?? []).length;
+  assert.equal(translationCount, 6, 'All 6 desktop UI languages must define network_path_blocked_body');
 });
 
