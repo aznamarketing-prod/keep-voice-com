@@ -6,6 +6,7 @@ import {
   generateSitemapXml,
   getRouteSeoMeta,
   renderSeoHeadTags,
+  serializeJsonLd,
   SITE_ORIGIN,
 } from './routeSeo';
 import { renderRouteToHtml } from '../test/source-render';
@@ -71,6 +72,18 @@ describe('keep-voice.com SEO & GEO Metadata Integrity', () => {
       const langs = meta.hreflangAlternates.map((h) => h.hreflang);
       assert.deepEqual(langs, ['en', 'de', 'x-default']);
     }
+  });
+
+  it('escapes HTML-significant characters when serializing JSON-LD', () => {
+    const serialized = serializeJsonLd({
+      name: 'Test </script> & line\u2028sep\u2029',
+    });
+    assert.equal(serialized.includes('</script>'), false);
+    assert.ok(serialized.includes('\\u003c/script\\u003e'));
+    assert.ok(serialized.includes('\\u0026'));
+    assert.ok(serialized.includes('\\u2028'));
+    assert.ok(serialized.includes('\\u2029'));
+    assert.equal(JSON.parse(serialized).name, 'Test </script> & line\u2028sep\u2029');
   });
 
   it('generates a bot-segmented robots.txt allowing Googlebot, Bingbot, and live AI search crawlers', () => {
@@ -227,6 +240,13 @@ describe('Module 1.1 HTML-First SSR Rendering Parity', () => {
     assert.ok(privacy.html.includes('Cloudflare'));
     assert.ok(privacy.html.includes('https://ko-fi.com/aznamarketing'));
     assert.ok(privacy.html.includes('HBDI'));
+    assert.ok(privacy.html.includes('Keep Voice Live Browser Extension (Chrome &amp; Edge)'));
+    assert.ok(privacy.html.includes('DeepFilterNet3 WebAssembly worker'));
+    assert.ok(privacy.html.includes('chrome.storage.session'));
+    assert.ok(privacy.html.includes('chrome.storage.local'));
+    assert.ok(privacy.html.includes('Chrome Web Store User Data Policy'));
+    assert.ok(privacy.html.includes('Limited Use'));
+    assert.ok(privacy.html.includes('support@keep-voice.com'));
     assert.equal(privacy.html.includes('Paddle'), false);
 
     const imprint = renderRouteToHtml('imprint', SITE_ORIGIN);

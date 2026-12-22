@@ -1,5 +1,5 @@
 import type { AppRouteId } from '../content/useCases';
-import { getRouteSeoMeta, SITE_BRAND } from './routeSeo';
+import { getRouteSeoMeta, serializeJsonLd, SITE_BRAND } from './routeSeo';
 
 export function pageHead(route: AppRouteId) {
   const info = getRouteSeoMeta(route);
@@ -43,6 +43,6 @@ export function pageHead(route: AppRouteId) {
         href: a.href,
       })),
     ],
-    scripts: [{ type: 'application/ld+json', children: JSON.stringify(info.jsonLd) }],
+    scripts: [{ type: 'application/ld+json', children: serializeJsonLd(info.jsonLd) }],
   };
 }

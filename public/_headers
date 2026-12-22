@@ -1,4 +1,5 @@
 /*
+  # Dynamic HTML Content-Security-Policy (with per-request nonce) is set by src/server.ts.
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), interest-cohort=()
@@ -8,7 +9,7 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
 
 /*.svg
-  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox
 
 /og-card.jpg
   Cross-Origin-Resource-Policy: cross-origin

@@ -179,6 +179,19 @@ export const LEGAL_PAGES: Record<LegalPageId, LegalPageContent> = {
           'California Residents (CCPA / CPRA): We do not sell personal information and do not share personal information for cross-context behavioral advertising. To exercise any privacy right, contact support@keep-voice.com or info@azna-marketing.com.',
         ],
       },
+      {
+        heading: '10. Keep Voice Live Browser Extension (Chrome & Edge)',
+        paragraphs: [
+          'In addition to the keep-voice.com website and desktop applications covered in Sections 1–9, the following privacy commitments apply specifically to the Keep Voice Live browser extension for Chrome and Microsoft Edge:',
+        ],
+        bullets: [
+          '100% Local Audio Processing: When activated, the extension captures the active tab’s audio stream locally via Chrome’s tabCapture and offscreen APIs (USER_MEDIA and WORKERS) and processes it strictly in local browser memory using an AudioWorklet and a single-threaded DeepFilterNet3 WebAssembly worker. No audio is ever recorded, saved to disk, or sent to any server.',
+          'Transient Tab Title: While filtering is active, the active tab’s title is held temporarily in ephemeral session memory (chrome.storage.session) solely to display the filtered tab name in the extension popup UI; it clears when turned off and never leaves the device.',
+          'Local Preferences Only: Only the Music Side-Cut on/off preference is stored locally in chrome.storage.local. No browsing history, URLs, accounts, cookies, or analytics are collected.',
+          'Chrome Web Store Limited Use: Keep Voice Live complies with the Chrome Web Store User Data Policy, including the Limited Use requirements, and never sells, shares, or transfers user data to third parties.',
+          'Contact: For privacy questions or support regarding the Keep Voice Live browser extension, email support@keep-voice.com.',
+        ],
+      },
     ],
   },
 

@@ -2,6 +2,21 @@
 
 ## v1.0.0 — Clean Public Open-Source Release Baseline (2026-12-17)
 
+- **2026-12-22 Response Headers, Serialization & Validation Hardening:**
+  - **Paths:** `src/lib/securityHeaders.ts`, `src/lib/securityHeaders.test.ts`, `src/lib/error-page.ts`, `src/server.ts`, `public/_headers`, `src/components/ui/chart.tsx`, `src/seo/routeSeo.ts`, `src/seo/pageHead.ts`, `src/seo/routeSeo.test.ts`, `src/audio/engineAssets.ts`, `src/audio/engineAssets.test.ts`, `src/storage/localVault.ts`, `AI_STUDIO_CHANGELOG.md`
+  - **Rationale:**
+    - Switched HTML `Content-Security-Policy` `script-src` to per-request nonces in `src/server.ts` / `src/lib/securityHeaders.ts`, removed the inline handler in `src/lib/error-page.ts`, and added `frame-ancestors 'none'` to SVG responses in `public/_headers` and `securityHeaders.ts`.
+    - Applied framing and HTTPS transport headers across all non-local, non-preview hosts by default (while preserving iframe preview on local/preview hosts).
+    - Added HTML-safe JSON-LD serialization (`serializeJsonLd`), stricter same-origin relative path checks for engine URLs and offline cache targets, and identifier/color allowlist checks in `ChartStyle`.
+  - **Checks run:** `bun run test`, `node scripts/audit-licenses.mjs`, `compile_applet`, `lint_applet`, and scoped ESLint check.
+  - **Outstanding:** Push branch to `aznamarketing-prod/keep-voice-com` with DCO `Signed-off-by` and merge PR after CI turns green.
+- **2026-12-19 Privacy Policy Extension Disclosure (`Keep Voice Live Browser Extension`):**
+  - **Paths:** `src/content/legalPages.ts`, `src/seo/routeSeo.test.ts`, `AI_STUDIO_CHANGELOG.md`
+  - **Rationale:**
+    - Added Section `10. Keep Voice Live Browser Extension (Chrome & Edge)` to `/privacy` (`LEGAL_PAGES.privacy`) while leaving Sections 1–9 completely intact, documenting 100% local tab audio processing via `tabCapture` + `offscreen` (`USER_MEDIA` and `WORKERS`), `AudioWorklet` + single-threaded `DeepFilterNet3` WebAssembly worker, transient tab title handling in `chrome.storage.session`, local-only Music Side-Cut preference in `chrome.storage.local`, Chrome Web Store User Data Policy & Limited Use compliance, and `support@keep-voice.com` contact details.
+    - Added SSR HTML assertions for the new `/privacy` section in `src/seo/routeSeo.test.ts`.
+  - **Checks run:** `bun run test`, `node scripts/audit-licenses.mjs`, `compile_applet`, `lint_applet`, and scoped ESLint check.
+  - **Outstanding:** Push branch to `aznamarketing-prod/keep-voice-com` with DCO `Signed-off-by` and merge PR after CI turns green.
 - **2026-12-19 Privacy & Compliance Claim Calibration (`DSGVO`, `RGPD`, `NDA`, Hosting vs. Media Processing):**
   - **Paths:** `src/content/priorityPages.ts`, `src/seo/routeSeo.ts`, `src/content/useCases.ts`, `src/content/pricing.ts`, `src/content/studioWorkspace.ts`, `src/content/siteChrome.ts`, `src/content/offlineTrust.ts`, `src/content/shareLabels.ts`, `src/components/PriorityPage.tsx`, `src/components/StudioView.tsx`, `src/content/localizationAndPricing.test.ts`, `src/seo/routeSeo.test.ts`
   - **Rationale:**

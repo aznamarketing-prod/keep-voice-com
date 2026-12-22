@@ -83,6 +83,9 @@ function sanitizeEnginesBaseUrl(raw: string | undefined): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
   if (trimmed.startsWith('/')) {
+    if (trimmed.startsWith('//') || trimmed.includes('\\')) {
+      return null;
+    }
     return trimmed.replace(/\/+$/, '');
   }
   try {
