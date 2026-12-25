@@ -12,8 +12,8 @@ import {
 import { renderRouteToHtml } from '../test/source-render';
 
 describe('keep-voice.com SEO & GEO Metadata Integrity', () => {
-  it('defines unique canonical URLs, clean titles, OG image metadata, and valid JSON-LD for all 26 indexable routes', () => {
-    assert.equal(ALL_INDEXABLE_ROUTES.length, 26);
+  it('defines unique canonical URLs, clean titles, OG image metadata, and valid JSON-LD for all 27 indexable routes', () => {
+    assert.equal(ALL_INDEXABLE_ROUTES.length, 27);
     const seenCanonicals = new Set<string>();
     const seenTitles = new Set<string>();
 
@@ -103,11 +103,12 @@ describe('keep-voice.com SEO & GEO Metadata Integrity', () => {
     assert.ok(robots.includes(`Sitemap: ${SITE_ORIGIN}/sitemap.xml`));
   });
 
-  it('generates a clean 1:1 XML sitemap containing all 26 canonical indexable URLs (excluding retired /pricing and /refund)', () => {
+  it('generates a clean 1:1 XML sitemap containing all 27 canonical indexable URLs (excluding retired /pricing and /refund)', () => {
     const xml = generateSitemapXml(SITE_ORIGIN);
     const locMatches = xml.match(/<loc>[^<]+<\/loc>/g) ?? [];
-    assert.equal(locMatches.length, 26);
+    assert.equal(locMatches.length, 27);
     assert.ok(xml.includes('<loc>https://keep-voice.com/</loc>'));
+    assert.ok(xml.includes('<loc>https://keep-voice.com/extension</loc>'));
     assert.ok(xml.includes('<loc>https://keep-voice.com/support</loc>'));
     assert.equal(xml.includes('<loc>https://keep-voice.com/pricing</loc>'), false);
     assert.equal(xml.includes('<loc>https://keep-voice.com/refund</loc>'), false);
@@ -240,14 +241,30 @@ describe('Module 1.1 HTML-First SSR Rendering Parity', () => {
     assert.ok(privacy.html.includes('Cloudflare'));
     assert.ok(privacy.html.includes('https://ko-fi.com/aznamarketing'));
     assert.ok(privacy.html.includes('HBDI'));
-    assert.ok(privacy.html.includes('Keep Voice Live Browser Extension (Chrome &amp; Edge)'));
+    assert.ok(privacy.html.includes('Keep Voice Live Browser Extension (Chrome, Edge &amp; Firefox)'));
     assert.ok(privacy.html.includes('DeepFilterNet3 WebAssembly worker'));
     assert.ok(privacy.html.includes('chrome.storage.session'));
     assert.ok(privacy.html.includes('chrome.storage.local'));
+    assert.ok(privacy.html.includes('Mozilla Add-ons'));
     assert.ok(privacy.html.includes('Chrome Web Store User Data Policy'));
     assert.ok(privacy.html.includes('Limited Use'));
     assert.ok(privacy.html.includes('support@keep-voice.com'));
     assert.equal(privacy.html.includes('Paddle'), false);
+
+    const ext = renderRouteToHtml('extension', SITE_ORIGIN);
+    assert.ok(
+      ext.html.includes(
+        'https://chromewebstore.google.com/detail/keep-voice-live/pobcgppncbkapdiidacppffbommfmnfi'
+      )
+    );
+    assert.ok(
+      ext.html.includes('https://addons.mozilla.org/en-GB/firefox/addon/keep-voice-live/')
+    );
+    assert.ok(ext.html.includes('v1.0.1'));
+    assert.ok(ext.html.includes('DeepFilterNet3 48 kHz WebAssembly'));
+    assert.ok(ext.html.includes('Alt+Shift+V'));
+    assert.ok(ext.html.includes('DRM-protected streams'));
+    assert.ok(ext.html.includes('GPL-3.0-or-later'));
 
     const imprint = renderRouteToHtml('imprint', SITE_ORIGIN);
     assert.ok(imprint.html.includes('Imran Hussain'));

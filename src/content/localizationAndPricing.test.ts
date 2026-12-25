@@ -392,6 +392,8 @@ describe('Localization, Free Open-Source Parity, Content-Ban, Hreflang & RTL Log
       'src/components/ShareButton.tsx',
       'src/components/OfflineTrustPanel.tsx',
       'src/components/PWAInstallButton.tsx',
+      'src/components/ExtensionStoreBadges.tsx',
+      'src/components/ExtensionPage.tsx',
     ];
     const physicalPatterns = [
       /\bleft-0\b/,

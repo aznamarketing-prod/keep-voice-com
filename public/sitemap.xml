@@ -18,6 +18,11 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://keep-voice.com/" />
   </url>
   <url>
+    <loc>https://keep-voice.com/extension</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://keep-voice.com/support</loc>
     <lastmod>2026-12-17</lastmod>
     <priority>0.7</priority>

@@ -30,6 +30,7 @@ export const LAST_UPDATED_LABEL = 'Updated December 2026';
 
 export const ALL_INDEXABLE_ROUTES: AppRouteId[] = [
   'studio',
+  'extension',
   'support',
   ...PRIORITY_PAGE_IDS,
   ...USE_CASE_ORDER,
@@ -81,6 +82,12 @@ const ROUTE_SEO_OVERRIDES: Record<
     description:
       'Free, open-source speech cleanup that removes background music from videos 100% on-device with zero cloud uploads—safe for private videos and conversations.',
     crumbName: 'Home',
+  },
+  extension: {
+    title: 'Keep Voice Live – Chrome & Firefox Extension | keep-voice.com',
+    description:
+      'Free, open-source Chrome and Firefox extension that reduces background music, crowd noise, and room hum in live browser tabs 100% locally with zero uploads.',
+    crumbName: 'Browser Extension',
   },
   support: {
     title: 'Support Keep Voice – Free & Open Source (Ko-fi) | keep-voice.com',
@@ -322,9 +329,12 @@ export function getRouteSeoMeta(route: AppRouteId, origin = SITE_ORIGIN): RouteS
   ];
 
   const softwareApp: Record<string, unknown> = {
-    '@type': route === 'mac' || route === 'windows' ? 'SoftwareApplication' : 'WebApplication',
+    '@type':
+      route === 'mac' || route === 'windows' || route === 'extension'
+        ? 'SoftwareApplication'
+        : 'WebApplication',
     '@id': `${cleanOrigin}/#app`,
-    name: SITE_BRAND,
+    name: route === 'extension' ? 'Keep Voice Live' : SITE_BRAND,
     url: canonicalUrl,
     applicationCategory: 'MultimediaApplication',
     operatingSystem:
@@ -332,7 +342,9 @@ export function getRouteSeoMeta(route: AppRouteId, origin = SITE_ORIGIN): RouteS
         ? 'macOS (Apple Silicon and Intel)'
         : route === 'windows'
           ? 'Windows 10, Windows 11'
-          : 'Web Browser, macOS, Windows 10, Windows 11',
+          : route === 'extension'
+            ? 'Chrome, Brave, Vivaldi, Arc, Edge, Opera, Firefox 140+ Desktop'
+            : 'Web Browser, macOS, Windows 10, Windows 11',
     inLanguage: lang,
     description: override.description,
     dateModified: LAST_MODIFIED_ISO,
