@@ -62,6 +62,7 @@ export interface SiteChromeContent {
     voiceCleanupLinkLabel: string;
     macLinkLabel: string;
     windowsLinkLabel: string;
+    extensionLinkLabel: string;
     supportLabel: string;
     sourceCodeLabel: string;
     downloadLinkLabel: string;
@@ -173,6 +174,7 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
       voiceCleanupLinkLabel: 'Voice Cleanup (Noise & Wind)',
       macLinkLabel: 'macOS Offline App (.dmg)',
       windowsLinkLabel: 'Windows 10 & 11 App (.exe)',
+      extensionLinkLabel: 'Browser Extension (Chrome & Firefox)',
       supportLabel: 'Support & Ko-fi',
       sourceCodeLabel: 'Source Code (GitHub)',
       downloadLinkLabel: 'Download Mac & Windows App',
@@ -271,6 +273,7 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
       voiceCleanupLinkLabel: 'Hintergrundgeräusche entfernen',
       macLinkLabel: 'macOS Offline-App (.dmg)',
       windowsLinkLabel: 'Windows-10/11-App (.exe)',
+      extensionLinkLabel: 'Browser-Erweiterung (Chrome & Firefox)',
       supportLabel: 'Unterstützen (Ko-fi)',
       sourceCodeLabel: 'Quellcode (GitHub)',
       downloadLinkLabel: 'Mac- & Windows-App laden',
@@ -369,6 +372,7 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
       voiceCleanupLinkLabel: 'تنقية الصوت (الضوضاء والرياح)',
       macLinkLabel: 'برنامج ماك بدون إنترنت (.dmg)',
       windowsLinkLabel: 'برنامج ويندوز 10 و11 (.exe)',
+      extensionLinkLabel: 'إضافة المتصفح (Chrome وFirefox)',
       supportLabel: 'ادعم المشروع (Ko-fi)',
       sourceCodeLabel: 'الكود المصدري (GitHub)',
       downloadLinkLabel: 'تحميل برنامج ماك وويندوز',
@@ -467,6 +471,7 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
       voiceCleanupLinkLabel: 'Nettoyage vocal (Bruit & vent)',
       macLinkLabel: 'App hors ligne macOS (.dmg)',
       windowsLinkLabel: 'App Windows 10 & 11 (.exe)',
+      extensionLinkLabel: 'Extension navigateur (Chrome & Firefox)',
       supportLabel: 'Soutenir (Ko-fi)',
       sourceCodeLabel: 'Code source (GitHub)',
       downloadLinkLabel: 'Télécharger l’app Mac & Windows',
@@ -565,6 +570,7 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
       voiceCleanupLinkLabel: 'آواز کی صفائی (شور اور ہوا)',
       macLinkLabel: 'macOS آف لائن ایپ (.dmg · انگریزی)',
       windowsLinkLabel: 'Windows 10 اور 11 ایپ (.exe · انگریزی)',
+      extensionLinkLabel: 'براؤزر ایکسٹینشن (Chrome اور Firefox)',
       supportLabel: 'معاونت اور Ko-fi',
       sourceCodeLabel: 'سورس کوڈ (GitHub)',
       downloadLinkLabel: 'Mac اور Windows ایپ ڈاؤن لوڈ کریں (انگریزی)',
@@ -662,6 +668,7 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
       voiceCleanupLinkLabel: 'پاک‌سازی صدا (نویز و باد)',
       macLinkLabel: 'برنامه آفلاین macOS (.dmg · انگلیسی)',
       windowsLinkLabel: 'برنامه Windows 10 و 11 (.exe · انگلیسی)',
+      extensionLinkLabel: 'افزونه مرورگر (Chrome و Firefox)',
       supportLabel: 'پشتیبانی و Ko-fi',
       sourceCodeLabel: 'کد منبع (GitHub)',
       downloadLinkLabel: 'دانلود برنامه Mac و Windows (انگلیسی)',
@@ -759,6 +766,7 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
       voiceCleanupLinkLabel: 'ভয়েস ক্লিনআপ (নয়েজ ও বাতাস)',
       macLinkLabel: 'macOS অফলাইন অ্যাপ (.dmg · ইংরেজি)',
       windowsLinkLabel: 'Windows 10 ও 11 অ্যাপ (.exe · ইংরেজি)',
+      extensionLinkLabel: 'ব্রাউজার এক্সটেনশন (Chrome ও Firefox)',
       supportLabel: 'সহায়তা ও Ko-fi',
       sourceCodeLabel: 'সোর্স কোড (GitHub)',
       downloadLinkLabel: 'Mac ও Windows অ্যাপ ডাউনলোড করুন (ইংরেজি)',
@@ -856,6 +864,7 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
       voiceCleanupLinkLabel: 'Pembersihan Suara (Hingar & Angin)',
       macLinkLabel: 'Aplikasi Luar Talian macOS (.dmg)',
       windowsLinkLabel: 'Aplikasi Windows 10 & 11 (.exe)',
+      extensionLinkLabel: 'Sambungan Pelayar (Chrome & Firefox)',
       supportLabel: 'Sokongan & Ko-fi',
       sourceCodeLabel: 'Kod Sumber (GitHub)',
       downloadLinkLabel: 'Muat Turun Aplikasi Mac & Windows',
@@ -953,6 +962,7 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
       voiceCleanupLinkLabel: 'Pembersihan Suara (Derau & Angin)',
       macLinkLabel: 'Aplikasi Offline macOS (.dmg)',
       windowsLinkLabel: 'Aplikasi Windows 10 & 11 (.exe)',
+      extensionLinkLabel: 'Ekstensi Browser (Chrome & Firefox)',
       supportLabel: 'Dukungan & Ko-fi',
       sourceCodeLabel: 'Kode Sumber (GitHub)',
       downloadLinkLabel: 'Unduh Aplikasi Mac & Windows',
@@ -1050,6 +1060,7 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
       voiceCleanupLinkLabel: 'Ses Temizleme (Gürültü ve Rüzgâr)',
       macLinkLabel: 'macOS Çevrimdışı Uygulaması (.dmg)',
       windowsLinkLabel: 'Windows 10 ve 11 Uygulaması (.exe)',
+      extensionLinkLabel: 'Tarayıcı Uzantısı (Chrome ve Firefox)',
       supportLabel: 'Destek ve Ko-fi',
       sourceCodeLabel: 'Kaynak Kod (GitHub)',
       downloadLinkLabel: 'Mac ve Windows Uygulamasını İndir',

@@ -23,6 +23,8 @@ import {
   LOCALE_REGISTRY,
   type SiteLocale,
 } from '../content/pricing';
+import { EXTENSION_COPY_BY_LOCALE } from '../content/extension';
+import { ExtensionStoreBadges } from './ExtensionStoreBadges';
 import { renderBidiText } from './PricingSection';
 import { ShareButton } from './ShareButton';
 import { initializeOfflineApp } from '../lib/pwa';
@@ -65,7 +67,10 @@ export default function SiteLayout() {
   const routeLocale = getLocaleForRoute(activeRoute);
   const queryLocale = useMemo(() => resolveQueryLocale(searchStr), [searchStr]);
   const supportsInPlaceLocale =
-    activeRoute === 'studio' || activeRoute === 'mac' || activeRoute === 'windows';
+    activeRoute === 'studio' ||
+    activeRoute === 'mac' ||
+    activeRoute === 'windows' ||
+    activeRoute === 'extension';
   const downloadConfig = useMemo(() => getDesktopDownloadConfig(), []);
   const [preferredStudioLocale, setPreferredStudioLocale] = useState<SiteLocale>(
     () => queryLocale ?? 'en'
@@ -789,6 +794,14 @@ export default function SiteLayout() {
                 </li>
                 <li>
                   <Link
+                    to={getPathForRoute('extension')}
+                    className="text-slate-600 hover:text-teal-700 transition-colors"
+                  >
+                    {t(chrome.footer.extensionLinkLabel)}
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     to={getPathForRoute('support')}
                     className="text-slate-600 hover:text-teal-700 transition-colors"
                   >
@@ -888,6 +901,21 @@ export default function SiteLayout() {
                 </li>
               </ul>
             </div>
+          </div>
+
+          <div className="border-t border-slate-200 pt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="space-y-1">
+              <p className="font-semibold text-slate-900">
+                {t(EXTENSION_COPY_BY_LOCALE[effectiveLocale].heroBanner.footerHeading)}
+              </p>
+              <Link
+                to={getPathForRoute('extension')}
+                className="text-teal-700 hover:text-teal-800 underline underline-offset-2"
+              >
+                {t(EXTENSION_COPY_BY_LOCALE[effectiveLocale].heroBanner.learnMoreLabel)}
+              </Link>
+            </div>
+            <ExtensionStoreBadges locale={effectiveLocale} size="sm" tone="dark" />
           </div>
 
           <div className="border-t border-slate-200 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-500">

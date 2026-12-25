@@ -180,14 +180,15 @@ export const LEGAL_PAGES: Record<LegalPageId, LegalPageContent> = {
         ],
       },
       {
-        heading: '10. Keep Voice Live Browser Extension (Chrome & Edge)',
+        heading: '10. Keep Voice Live Browser Extension (Chrome, Edge & Firefox)',
         paragraphs: [
-          'In addition to the keep-voice.com website and desktop applications covered in Sections 1–9, the following privacy commitments apply specifically to the Keep Voice Live browser extension for Chrome and Microsoft Edge:',
+          'In addition to the keep-voice.com website and desktop applications covered in Sections 1–9, the following privacy commitments apply specifically to the Keep Voice Live browser extension for Chrome (and Chromium browsers such as Brave, Vivaldi, and Arc), Microsoft Edge, and Mozilla Firefox 140+ Desktop:',
         ],
         bullets: [
-          '100% Local Audio Processing: When activated, the extension captures the active tab’s audio stream locally via Chrome’s tabCapture and offscreen APIs (USER_MEDIA and WORKERS) and processes it strictly in local browser memory using an AudioWorklet and a single-threaded DeepFilterNet3 WebAssembly worker. No audio is ever recorded, saved to disk, or sent to any server.',
+          '100% Local Audio Processing: When activated, the extension captures the active tab’s audio stream locally (via tabCapture and offscreen APIs on Chrome/Edge, or active-tab media capture on Firefox) and processes it strictly in local browser memory using an AudioWorklet and a single-threaded DeepFilterNet3 WebAssembly worker. No audio is ever recorded, saved to disk, or sent to any server.',
           'Transient Tab Title: While filtering is active, the active tab’s title is held temporarily in ephemeral session memory (chrome.storage.session) solely to display the filtered tab name in the extension popup UI; it clears when turned off and never leaves the device.',
-          'Local Preferences Only: Only the Music Side-Cut on/off preference is stored locally in chrome.storage.local. No browsing history, URLs, accounts, cookies, or analytics are collected.',
+          'Local Preferences Only: Only the Music Side-Cut on/off preference is stored locally in chrome.storage.local (or browser.storage.local on Firefox). No browsing history, URLs, accounts, cookies, or analytics are collected.',
+          'Minimal Permissions & Firefox Zero Data Collection: Keep Voice Live requests access strictly to the active tab when invoked (activeTab, tabCapture, offscreen, storage on Chromium/Edge; activeTab, scripting, storage on Firefox with zero data collection declared on Mozilla Add-ons). It requests zero <all_urls> or persistent host permissions.',
           'Chrome Web Store Limited Use: Keep Voice Live complies with the Chrome Web Store User Data Policy, including the Limited Use requirements, and never sells, shares, or transfers user data to third parties.',
           'Contact: For privacy questions or support regarding the Keep Voice Live browser extension, email support@keep-voice.com.',
         ],

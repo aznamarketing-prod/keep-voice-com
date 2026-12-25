@@ -1,5 +1,6 @@
 import { renderToString } from 'react-dom/server';
 import { StudioView } from '../components/StudioView';
+import { ExtensionPage } from '../components/ExtensionPage';
 import { SupportPage } from '../components/SupportPage';
 import { PriorityPage } from '../components/PriorityPage';
 import { UseCasePage } from '../components/UseCasePage';
@@ -27,8 +28,10 @@ export function renderRouteToHtml(route: AppRouteId, origin = SITE_ORIGIN) {
             onToggleAutoExport={noop}
           />
         )
-      : route === 'support'
-        ? renderToString(<SupportPage onNavigate={noop} onOpenDesktopApp={noop} />)
+      : route === 'extension'
+        ? renderToString(<ExtensionPage locale="en" onNavigate={noop} />)
+        : route === 'support'
+          ? renderToString(<SupportPage onNavigate={noop} onOpenDesktopApp={noop} />)
         : renderToString(
             isPriorityPageId(route) ? (
               <PriorityPage pageId={route} onNavigate={noop} onOpenDesktopApp={noop} />

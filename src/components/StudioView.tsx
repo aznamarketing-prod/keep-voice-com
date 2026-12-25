@@ -84,6 +84,7 @@ import {
   type AppRouteId,
 } from '../content/useCases';
 import { LAST_UPDATED_LABEL } from '../seo/routeSeo';
+import { ExtensionHeroPromoBanner } from './ExtensionStoreBadges';
 import { HeroTryYourOwnCard } from './HeroTryYourOwnCard';
 import { OfflineTrustPanel } from './OfflineTrustPanel';
 import { ShareButton } from './ShareButton';
@@ -1292,6 +1293,12 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   </div>
                 )}
               </div>
+
+              <ExtensionHeroPromoBanner
+                locale={locale}
+                extensionHref={getPathForRoute('extension')}
+                onNavigateExtension={handleRouteAnchor('extension')}
+              />
 
               {diagnosedError && <div className="pt-2">{renderErrorCard(diagnosedError)}</div>}
             </div>

@@ -34,7 +34,13 @@ export type PriorityPageId =
   | 'id'
   | 'tr';
 
-export type AppRouteId = 'studio' | 'support' | UseCaseId | PriorityPageId | LegalPageId;
+export type AppRouteId =
+  | 'studio'
+  | 'support'
+  | 'extension'
+  | UseCaseId
+  | PriorityPageId
+  | LegalPageId;
 
 export interface UseCaseMetric {
   value: string;
@@ -613,6 +619,15 @@ export function resolveRouteFromLocation(pathname: string, hash = ''): AppRouteI
     return 'windows';
   }
   if (
+    candidate === 'extension' ||
+    candidate === 'browser-extension' ||
+    candidate === 'chrome-extension' ||
+    candidate === 'firefox-extension' ||
+    candidate === 'keep-voice-live'
+  ) {
+    return 'extension';
+  }
+  if (
     candidate === 'voice-cleanup' ||
     candidate === 'noise-removal' ||
     candidate === 'remove-background-noise' ||
@@ -745,6 +760,7 @@ export function resolveRouteFromLocation(pathname: string, hash = ''): AppRouteI
 export function getPathForRoute(route: AppRouteId): string {
   if (route === 'studio') return '/';
   if (route === 'support') return '/support';
+  if (route === 'extension') return '/extension';
   if (isPriorityPageId(route)) return PRIORITY_PAGE_PATHS[route];
   if (isLegalPageId(route)) return LEGAL_PAGE_PATHS[route];
   return USE_CASE_PAGES[route].path;
