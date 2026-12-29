@@ -132,14 +132,14 @@ export const LEGAL_PAGES: Record<LegalPageId, LegalPageContent> = {
           'To deliver offline functionality without any server account, the Browser Studio may store purely local data inside your browser:',
         ],
         bullets: [
-          'Optional Local AI Model Cache (IndexedDB): Only if you explicitly import your own local .onnx vocal model file from your computer, it is cached locally in your browser’s IndexedDB so it works offline without re-importing. It is never uploaded to us and can be deleted anytime inside the app or browser settings.',
+          'Optional Local AI Model Cache (IndexedDB): If you select the optional AI Heavy Music (Deezer Spleeter 2-Stems INT8 ONNX) engine, the browser downloads the ~50 MB model weights once from our first-party CDN (downloads.keep-voice.com), verifies their SHA-256 checksums, and caches them in IndexedDB (kvl-models-v1) for offline reuse. Likewise, if you explicitly import your own local .onnx vocal model file from your computer, it is cached locally in IndexedDB and never uploaded to us.',
           'Functional Preferences (localStorage / sessionStorage): Stores basic user-selected settings (such as quality mode or output preferences) solely to provide the requested functionality (§ 25 Abs. 2 Nr. 2 TDDDG). No tracking identifiers are stored or transmitted.',
         ],
       },
       {
         heading: '4. Website Hosting & Installer Delivery (Cloudflare Pages & Cloudflare R2)',
         paragraphs: [
-          'This website is hosted on Cloudflare Pages, and our desktop installers (KeepVoice-Mac.dmg and KeepVoice-Windows.exe) and corresponding FFmpeg source archives are served via Cloudflare R2 (downloads.keep-voice.com), operated by Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA (with EU presence via Cloudflare Germany GmbH).',
+          'This website is hosted on Cloudflare Pages, and our desktop installers (KeepVoice-Mac.dmg and KeepVoice-Windows.exe), optional first-party ONNX runtime weights, and corresponding FFmpeg source archives are served via Cloudflare R2 (downloads.keep-voice.com), operated by Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA (with EU presence via Cloudflare Germany GmbH).',
           'When you load a page or download an installer, Cloudflare processes technically necessary connection data (IP address, date and time, requested URL, HTTP status, browser type/OS) to deliver files securely, mitigate DDoS attacks, and maintain service stability. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in secure, reliable website and installer delivery).',
           'Cloudflare is certified under the EU–US Data Privacy Framework (DPF) and bound by EU Standard Contractual Clauses (Art. 46 GDPR). Your media files are never part of these server logs.',
         ],
@@ -300,17 +300,18 @@ export const LEGAL_PAGES: Record<LegalPageId, LegalPageContent> = {
         ],
         bullets: [
           'Zero NonCommercial (CC-BY-NC) Checkpoints: Models or weights carrying CC-BY-NC, CC-BY-NC-SA, or any NonCommercial restriction are strictly rejected—even for a free, donation-supported open-source app.',
-          'Separate Runtime Data Asset Rule: Permitted pretrained weights under separate licenses such as CC BY-SA 4.0 (e.g., Bandit v2 weights), MIT (Silero VAD), or Apache-2.0 (DPDFNet2) are kept strictly as independent runtime data assets downloaded on user action and verified by SHA-256—never relicensed as GPL-3.0-or-later source code.',
+          'Separate Runtime Data Asset Rule: Permitted pretrained weights under separate licenses such as MIT (Deezer Spleeter 2-Stems reshaped T = 128 INT8 ONNX via sherpa-onnx, Silero VAD), CC BY-SA 4.0 (e.g., Bandit v2 weights), or Apache-2.0 (DPDFNet2, sherpa-onnx export tooling) are kept strictly as independent runtime data assets downloaded on user action and verified by SHA-256—never relicensed as GPL-3.0-or-later source code.',
           'Zero PyTorch in Installers: Desktop installers never bundle multi-gigabyte PyTorch wheels and use lightweight ONNX Runtime / NumPy DSP instead.',
         ],
       },
       {
-        heading: '4. ONNX Runtime (MIT License)',
+        heading: '4. ONNX Runtime & Deezer Spleeter 2-Stems (MIT License)',
         paragraphs: [
-          'Optional browser-side inference for user-supplied local .onnx files runs on ONNX Runtime Web (Microsoft Corporation).',
+          'Optional browser-side neural music separation (AI Heavy Music) and user-supplied local .onnx files run on ONNX Runtime Web (Microsoft Corporation) with MIT-licensed Deezer Spleeter 2-Stems weights.',
         ],
         bullets: [
           'ONNX Runtime / onnxruntime-web: MIT License — https://github.com/microsoft/onnxruntime/blob/main/LICENSE',
+          'Deezer Spleeter (2-Stems vocals + accompaniment weights, reshaped T = 128 INT8 ONNX via k2-fsa/sherpa-onnx): MIT License (Copyright (c) 2019 Deezer S.A.) — https://github.com/deezer/spleeter/blob/master/LICENSE',
         ],
       },
       {

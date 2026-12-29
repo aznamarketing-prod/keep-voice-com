@@ -56,6 +56,8 @@ export interface SiteChromeContent {
   footer: {
     brandBlurb: string;
     operatedByPrefix: string;
+    operatedByLinkLabel: string;
+    operatedByUrl: string;
     colUseCases: string;
     colApps: string;
     guideLinkLabel: string;
@@ -167,7 +169,10 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
     footer: {
       brandBlurb:
         'Remove background music from private videos and confidential conversations without uploading a single byte to the cloud. 100% on-device.',
-      operatedByPrefix: 'Operated by',
+      operatedByPrefix: 'Built & operated by',
+      operatedByLinkLabel: 'AZNA Marketing — Custom Zero-Cloud Web Apps & Platforms ↗',
+      operatedByUrl:
+        'https://azna-marketing.com/en/custom-web-apps?ref=keep-voice&track=B&source=keepvoice-footer',
       colUseCases: 'Use Cases',
       colApps: 'Apps & Guides',
       guideLinkLabel: 'Remove Music, Keep Voice',
@@ -266,7 +271,10 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
     footer: {
       brandBlurb:
         'Entfernen Sie Hintergrundmusik und konstante Störgeräusche aus privaten Videos und vertraulichen Gesprächen – 100 % lokal auf Ihrem Gerät, ohne Cloud-Upload.',
-      operatedByPrefix: 'Betrieben von',
+      operatedByPrefix: 'Entwickelt & betrieben von',
+      operatedByLinkLabel: 'AZNA Marketing – Browser-Web-Apps & Plattformen ↗',
+      operatedByUrl:
+        'https://azna-marketing.com/individuelle-web-apps?ref=keep-voice&track=B&source=keepvoice-footer-de',
       colUseCases: 'Anwendungen',
       colApps: 'Apps & Ratgeber',
       guideLinkLabel: 'Musik entfernen, Stimme behalten',
@@ -365,7 +373,10 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
     footer: {
       brandBlurb:
         'احذف الموسيقى الخلفية والضوضاء الثابتة من فيديوهاتك الخاصة ومحادثاتك السرية بدون رفع بايت واحد إلى الإنترنت. يعمل 100% على جهازك.',
-      operatedByPrefix: 'تشغّله شركة',
+      operatedByPrefix: 'تطوير وتشغيل',
+      operatedByLinkLabel: 'AZNA Marketing — تطبيقات ومنصات ويب مخصّصة ↗',
+      operatedByUrl:
+        'https://azna-marketing.com/ar/custom-platforms?ref=keep-voice&track=B&source=keepvoice-footer-ar',
       colUseCases: 'الاستخدامات',
       colApps: 'البرامج والأدلة',
       guideLinkLabel: 'دليل إزالة الموسيقى وبقاء الصوت',
@@ -464,7 +475,11 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
     footer: {
       brandBlurb:
         'Supprimez la musique de fond et les bruits constants de vos vidéos privées et échanges confidentiels sans jamais envoyer un octet vers le cloud. 100 % local.',
-      operatedByPrefix: 'Édité par',
+      operatedByPrefix: 'Conçu et exploité par',
+      operatedByLinkLabel:
+        'AZNA Marketing — Applications et plateformes web sur mesure sans cloud ↗',
+      operatedByUrl:
+        'https://azna-marketing.com/en/custom-web-apps?ref=keep-voice&track=B&source=keepvoice-footer',
       colUseCases: 'Usages',
       colApps: 'Apps & guides',
       guideLinkLabel: 'Retirer la musique, garder la voix',
@@ -563,7 +578,10 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
     footer: {
       brandBlurb:
         'نجی ویڈیوز اور رازدارانہ گفتگو سے پس منظر کی موسیقی ہٹائیں، کلاؤڈ پر ایک بائٹ بھی اپ لوڈ کیے بغیر۔ 100% آپ کے آلے پر۔',
-      operatedByPrefix: 'زیرِ انتظام',
+      operatedByPrefix: 'تیاری اور انتظام',
+      operatedByLinkLabel: 'AZNA Marketing — مخصوص زیرو کلاؤڈ ویب ایپس اور پلیٹ فارمز ↗',
+      operatedByUrl:
+        'https://azna-marketing.com/en/custom-web-apps?ref=keep-voice&track=B&source=keepvoice-footer',
       colUseCases: 'استعمال کے مواقع',
       colApps: 'ایپس اور گائیڈز',
       guideLinkLabel: 'موسیقی ہٹائیں، آواز رکھیں',
@@ -661,7 +679,10 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
     footer: {
       brandBlurb:
         'موسیقی پس‌زمینه را از ویدیوهای خصوصی و گفتگوهای محرمانه حذف کنید، بدون آپلود حتی یک بایت به فضای ابری. ۱۰۰٪ روی دستگاه شما.',
-      operatedByPrefix: 'اداره‌شده توسط',
+      operatedByPrefix: 'طراحی و اجرا توسط',
+      operatedByLinkLabel: 'AZNA Marketing — وب‌اپلیکیشن‌ها و پلتفرم‌های سفارشی بدون ابر ↗',
+      operatedByUrl:
+        'https://azna-marketing.com/en/custom-web-apps?ref=keep-voice&track=B&source=keepvoice-footer',
       colUseCases: 'کاربردها',
       colApps: 'برنامه‌ها و راهنماها',
       guideLinkLabel: 'حذف موسیقی، حفظ صدا',
@@ -759,7 +780,10 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
     footer: {
       brandBlurb:
         'ক্লাউডে একটি বাইটও আপলোড না করেই ব্যক্তিগত ভিডিও ও গোপনীয় কথোপকথন থেকে ব্যাকগ্রাউন্ড মিউজিক সরান। ১০০% ডিভাইসে।',
-      operatedByPrefix: 'পরিচালনায়',
+      operatedByPrefix: 'নির্মাণ ও পরিচালনায়',
+      operatedByLinkLabel: 'AZNA Marketing — কাস্টম জিরো-ক্লাউড ওয়েব অ্যাপ ও প্ল্যাটফর্ম ↗',
+      operatedByUrl:
+        'https://azna-marketing.com/en/custom-web-apps?ref=keep-voice&track=B&source=keepvoice-footer',
       colUseCases: 'ব্যবহারের ক্ষেত্র',
       colApps: 'অ্যাপ ও গাইড',
       guideLinkLabel: 'মিউজিক সরান, ভয়েস রাখুন',
@@ -857,7 +881,10 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
     footer: {
       brandBlurb:
         'Buang muzik latar daripada video peribadi dan perbualan sulit tanpa memuat naik satu bait pun ke awan. 100% pada peranti.',
-      operatedByPrefix: 'Dikendalikan oleh',
+      operatedByPrefix: 'Dibina & dikendalikan oleh',
+      operatedByLinkLabel: 'AZNA Marketing — Aplikasi & Platform Web Tersuai Tanpa Awan ↗',
+      operatedByUrl:
+        'https://azna-marketing.com/en/custom-web-apps?ref=keep-voice&track=B&source=keepvoice-footer',
       colUseCases: 'Kegunaan',
       colApps: 'Aplikasi & Panduan',
       guideLinkLabel: 'Buang Muzik, Kekalkan Suara',
@@ -955,7 +982,10 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
     footer: {
       brandBlurb:
         'Hapus musik latar dari video pribadi dan percakapan rahasia tanpa mengunggah satu byte pun ke cloud. 100% di perangkat.',
-      operatedByPrefix: 'Dioperasikan oleh',
+      operatedByPrefix: 'Dibangun & dioperasikan oleh',
+      operatedByLinkLabel: 'AZNA Marketing — Aplikasi & Platform Web Kustom Tanpa Cloud ↗',
+      operatedByUrl:
+        'https://azna-marketing.com/en/custom-web-apps?ref=keep-voice&track=B&source=keepvoice-footer',
       colUseCases: 'Kasus Penggunaan',
       colApps: 'Aplikasi & Panduan',
       guideLinkLabel: 'Hapus Musik, Pertahankan Suara',
@@ -1053,7 +1083,10 @@ export const SITE_CHROME: Record<SiteLocale, SiteChromeContent> = {
     footer: {
       brandBlurb:
         'Özel videolardan ve gizli konuşmalardan arka plan müziğini, buluta tek bir bayt bile yüklemeden kaldırın. %100 cihaz üzerinde.',
-      operatedByPrefix: 'İşleten:',
+      operatedByPrefix: 'Geliştiren ve işleten:',
+      operatedByLinkLabel: 'AZNA Marketing — Özel Bulutsuz Web Uygulamaları ve Platformlar ↗',
+      operatedByUrl:
+        'https://azna-marketing.com/en/custom-web-apps?ref=keep-voice&track=B&source=keepvoice-footer',
       colUseCases: 'Kullanım Alanları',
       colApps: 'Uygulamalar ve Rehberler',
       guideLinkLabel: 'Müziği Kaldır, Sesi Koru',

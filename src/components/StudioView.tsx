@@ -97,6 +97,8 @@ const terminateActiveFfmpegWorker = async (...args: Parameters<typeof import('..
 const inspectMediaInRemuxWorker = async (...args: Parameters<typeof import('../audio/mediabunnyRemuxClient').inspectMediaInRemuxWorker>) => (await import('../audio/mediabunnyRemuxClient')).inspectMediaInRemuxWorker(...args);
 const runSingleFileStreamingPipeline = async (...args: Parameters<typeof import('../audio/singleFilePipeline').runSingleFileStreamingPipeline>) => (await import('../audio/singleFilePipeline')).runSingleFileStreamingPipeline(...args);
 const detectDeviceContext = async () => (await import('../audio/singleFilePipeline')).detectDeviceContext();
+const checkSpleeterModelsCached = async () => (await import('../audio/spleeterModelCache')).checkSpleeterModelsCached();
+const terminateSpleeterWorker = async () => (await import('../audio/spleeterSeparator')).terminateSpleeterWorker();
 
 export interface StudioViewProps {
   fileInputRef: React.RefObject<HTMLInputElement | null>;
@@ -202,6 +204,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
   const [partCount, setPartCount] = useState<number>(1);
 
   const [engineMode, setEngineMode] = useState<SeparationEngineMode>('dsp');
+  const [spleeterPostDenoise, setSpleeterPostDenoise] = useState<boolean>(false);
+  const [spleeterCached, setSpleeterCached] = useState<boolean>(false);
   const [selectedModelId, setSelectedModelId] = useState<string>('');
 
   const [presetMode, setPresetMode] = useState<PresetMode>(initialPreset);
@@ -281,6 +285,19 @@ export const StudioView: React.FC<StudioViewProps> = ({
       setSelectedModelId(cachedModels[0]!.id);
     }
   }, [cachedModels, selectedModelId]);
+
+  useEffect(() => {
+    if (!sourceFile && engineMode !== 'spleeter') return;
+    let cancelled = false;
+    void checkSpleeterModelsCached()
+      .then((status) => {
+        if (!cancelled) setSpleeterCached(status.cached);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [sourceFile, engineMode]);
 
   function revokeMediaUrls() {
     if (sourceUrl) URL.revokeObjectURL(sourceUrl);
@@ -476,7 +493,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
         onClearOutputFolder();
         break;
       case 'import-onnx':
-        setShowAdvanced(true);
+        setEngineMode('onnx');
         onnxInputRef.current?.click();
         break;
     }
@@ -800,6 +817,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
             noiseGate,
             soundProfile,
             cleanupMode,
+            postDenoise: spleeterPostDenoise,
             onnxModel: effectiveOnnxModel
               ? {
                   id: effectiveOnnxModel.id,
@@ -845,6 +863,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
               noiseGate,
               soundProfile,
               cleanupMode,
+              postDenoise: spleeterPostDenoise,
+              signal: abortController.signal,
               onnxModel: effectiveOnnxModel
                 ? {
                     id: effectiveOnnxModel.id,
@@ -879,6 +899,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
           noiseGate,
           soundProfile,
           cleanupMode,
+          postDenoise: spleeterPostDenoise,
+          signal: abortController.signal,
           onnxModel: effectiveOnnxModel
             ? {
                 id: effectiveOnnxModel.id,
@@ -894,6 +916,10 @@ export const StudioView: React.FC<StudioViewProps> = ({
             setExportedPartNames((prev) => [...prev, delivered.savedName]);
           },
         });
+      }
+
+      if (effectiveEngineMode === 'spleeter') {
+        setSpleeterCached(true);
       }
 
       if (cleanUrl) URL.revokeObjectURL(cleanUrl);
@@ -982,6 +1008,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
 
   const handleCancelProcessing = () => {
     abortControllerRef.current?.abort();
+    void terminateSpleeterWorker().catch(() => undefined);
   };
 
   const handleSwitchToInParts = async () => {
@@ -989,6 +1016,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
     setIsSwitchingMode(true);
     try {
       abortControllerRef.current?.abort();
+      await terminateSpleeterWorker().catch(() => undefined);
       if (activeRunPromiseRef.current) {
         await activeRunPromiseRef.current.catch(() => undefined);
       }
@@ -2169,7 +2197,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                           width: inspection.width,
                           height: inspection.height,
                           processingMode,
-                          useCustomModel: engineMode === 'onnx',
+                          useCustomModel: engineMode === 'onnx' || engineMode === 'spleeter',
                           isMobileDevice: inspection.isMobileDevice,
                           deviceMemoryGb: inspection.deviceMemoryGb,
                           hardwareConcurrency: inspection.hardwareConcurrency ?? null,
@@ -2329,6 +2357,145 @@ export const StudioView: React.FC<StudioViewProps> = ({
                         ? ws.presetNaturalToneDesc
                         : ws.presetCustomDesc}
                 </p>
+              </div>
+
+              {/* 1B. Audio Cleaning Engine (Built-in DSP vs Dual-Stem Spleeter ONNX vs Custom .onnx) */}
+              <div className="space-y-2.5">
+                <label className="block text-xs font-semibold text-slate-700">
+                  {ws.engineLabel}
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1">
+                  <button
+                    type="button"
+                    aria-pressed={engineMode === 'dsp'}
+                    onClick={() => setEngineMode('dsp')}
+                    disabled={isProcessing}
+                    className={`rounded-lg px-2 py-2 text-xs font-semibold transition-colors min-h-[38px] text-center leading-snug ${
+                      engineMode === 'dsp'
+                        ? 'bg-teal-700 text-white shadow-xs'
+                        : 'text-slate-700 hover:text-slate-900'
+                    }`}
+                  >
+                    {ws.engineBuiltIn}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={engineMode === 'spleeter'}
+                    data-testid="engine-mode-spleeter"
+                    onClick={() => setEngineMode('spleeter')}
+                    disabled={isProcessing}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold transition-colors min-h-[38px] text-center leading-snug ${
+                      engineMode === 'spleeter'
+                        ? 'bg-teal-700 text-white shadow-xs'
+                        : 'text-slate-700 hover:text-slate-900'
+                    }`}
+                  >
+                    <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{renderBidiText(ws.engineSpleeter, isRtl)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={engineMode === 'onnx'}
+                    onClick={() => setEngineMode('onnx')}
+                    disabled={isProcessing}
+                    className={`rounded-lg px-2 py-2 text-xs font-semibold transition-colors min-h-[38px] text-center leading-snug ${
+                      engineMode === 'onnx'
+                        ? 'bg-teal-700 text-white shadow-xs'
+                        : 'text-slate-700 hover:text-slate-900'
+                    }`}
+                  >
+                    {renderBidiText(ws.engineCustomOnnx, isRtl)}
+                  </button>
+                </div>
+
+                {engineMode === 'spleeter' && (
+                  <div
+                    data-testid="spleeter-engine-card"
+                    className="rounded-xl border border-teal-200 bg-teal-50/60 p-3.5 space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-950">
+                        <Cpu className="h-3.5 w-3.5 text-teal-700 shrink-0" aria-hidden="true" />
+                        <span>{renderBidiText(ws.engineSpleeter, isRtl)}</span>
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                          spleeterCached
+                            ? 'bg-teal-700/15 text-teal-900'
+                            : 'bg-white border border-teal-200 text-teal-800'
+                        }`}
+                      >
+                        {spleeterCached ? (
+                          <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <Download className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        )}
+                        <span>
+                          {renderBidiText(
+                            spleeterCached
+                              ? ws.engineSpleeterCachedBadge
+                              : ws.engineSpleeterDownloadBadge,
+                            isRtl
+                          )}
+                        </span>
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-700 leading-relaxed">
+                      {renderBidiText(ws.engineSpleeterDesc, isRtl)}
+                    </p>
+                    <label className="flex items-start gap-2 pt-0.5 text-xs font-medium text-slate-800 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={spleeterPostDenoise}
+                        onChange={(e) => setSpleeterPostDenoise(e.target.checked)}
+                        disabled={isProcessing}
+                        className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-700 shrink-0"
+                      />
+                      <span className="leading-snug">
+                        {renderBidiText(ws.spleeterPostDenoiseCheckbox, isRtl)}
+                      </span>
+                    </label>
+                  </div>
+                )}
+
+                {engineMode === 'onnx' && (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+                        <Cpu className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                        <span>{renderBidiText(ws.savedAiModels, isRtl)}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onnxInputRef.current?.click()}
+                        disabled={isProcessing}
+                        className="text-xs font-semibold text-teal-700 hover:text-teal-800 whitespace-nowrap min-h-[32px]"
+                      >
+                        {renderBidiText(ws.importOnnxButton, isRtl)}
+                      </button>
+                    </div>
+
+                    {cachedModels.length > 0 ? (
+                      <select
+                        aria-label={ws.savedAiModels}
+                        value={selectedModelId}
+                        onChange={(e) => setSelectedModelId(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                      >
+                        {cachedModels.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.name} ({formatBytes(m.sizeBytes)})
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        No custom .onnx file added yet. Import a model file above, or switch back to
+                        Built-in cleaning.
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* 2. Export Mode */}
@@ -2657,79 +2824,10 @@ export const StudioView: React.FC<StudioViewProps> = ({
 
                 {showAdvanced && (
                   <div className="mt-4 space-y-5">
-                    <div className="space-y-2">
-                      <label className="block text-xs font-semibold text-slate-700">
-                        {ws.engineLabel}
-                      </label>
-                      <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1">
-                        <button
-                          type="button"
-                          onClick={() => setEngineMode('dsp')}
-                          disabled={isProcessing}
-                          className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors min-h-[36px] whitespace-normal sm:whitespace-nowrap text-center ${
-                            engineMode === 'dsp'
-                              ? 'bg-white text-slate-900 shadow-xs'
-                              : 'text-slate-600 hover:text-slate-900'
-                          }`}
-                        >
-                          {ws.engineBuiltIn}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEngineMode('onnx')}
-                          disabled={isProcessing}
-                          className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors min-h-[36px] whitespace-normal sm:whitespace-nowrap text-center ${
-                            engineMode === 'onnx'
-                              ? 'bg-white text-slate-900 shadow-xs'
-                              : 'text-slate-600 hover:text-slate-900'
-                          }`}
-                        >
-                          {renderBidiText(ws.engineCustomOnnx, isRtl)}
-                        </button>
-                      </div>
-                    </div>
-
-                    {engineMode === 'onnx' && (
-                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-                            <Cpu className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                            <span>{renderBidiText(ws.savedAiModels, isRtl)}</span>
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => onnxInputRef.current?.click()}
-                            disabled={isProcessing}
-                            className="text-xs font-semibold text-teal-700 hover:text-teal-800 whitespace-nowrap min-h-[32px]"
-                          >
-                            {renderBidiText(ws.importOnnxButton, isRtl)}
-                          </button>
-                        </div>
-
-                        {cachedModels.length > 0 ? (
-                          <select
-                            aria-label={ws.savedAiModels}
-                            value={selectedModelId}
-                            onChange={(e) => setSelectedModelId(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600"
-                          >
-                            {cachedModels.map((m) => (
-                              <option key={m.id} value={m.id}>
-                                {m.name} ({formatBytes(m.sizeBytes)})
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <p className="text-xs text-slate-600 leading-relaxed">
-                            No custom .onnx file added yet. Import a model file above, or switch back
-                            to Built-in cleaning.
-                          </p>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Fine-Tune Audio Filters */}
-                    <div className="space-y-3.5">
+                    {/* Fine-Tune Built-In DSP Audio Filters */}
+                    <div
+                      className={`space-y-3.5 ${engineMode !== 'dsp' ? 'opacity-50' : ''}`}
+                    >
                       <div>
                         <div className="mb-1.5 flex items-center justify-between text-xs">
                           <label htmlFor="suppression-slider" className="font-medium text-slate-700">

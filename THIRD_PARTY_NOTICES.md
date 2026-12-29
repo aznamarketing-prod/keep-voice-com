@@ -29,14 +29,17 @@ Keep Voice (`keep-voice.com` Browser Studio and Mac & Windows Desktop App) is fr
 Keep Voice enforces a strict **commercial-safe, open-source-compatible model policy**:
 
 - **Zero `NonCommercial` (`CC-BY-NC`) Checkpoints:** Pretrained weights licensed under `CC-BY-NC`, `CC-BY-NC-SA`, or any non-commercial restriction are **strictly rejected** and never bundled or downloaded by Keep Voice (even for a free, donation-supported app).
-- **Separate Runtime Data Asset Rule:** Openly licensed pretrained weights such as **Bandit v2** (Apache-2.0 inference code + `CC BY-SA 4.0` weights), **Silero VAD v6.3** (MIT), **DPDFNet2** (Apache-2.0), or **DeepFilterNet** (MIT / Apache-2.0) are loaded strictly as independent runtime data assets (verified by SHA-256 on user-initiated download) with their own attribution files and are never relicensed as `GPL-3.0-or-later` application code.
+- **Separate Runtime Data Asset Rule:** Openly licensed pretrained weights such as **Deezer Spleeter 2-Stems** (MIT License, reshaped `T = 128` INT8 ONNX via `k2-fsa/sherpa-onnx` Apache-2.0 tooling), **Bandit v2** (Apache-2.0 inference code + `CC BY-SA 4.0` weights), **Silero VAD v6.3** (MIT), **DPDFNet2** (Apache-2.0), or **DeepFilterNet** (MIT / Apache-2.0) are loaded strictly as independent runtime data assets (verified by SHA-256 on user-initiated download) with their own attribution files and are never relicensed as `GPL-3.0-or-later` application code.
 - **No Bundled PyTorch:** Desktop installers use lightweight `onnxruntime` / NumPy DSP and never bundle multi-gigabyte PyTorch wheels.
 
-## 4. ONNX Runtime
+## 4. ONNX Runtime & Deezer Spleeter 2-Stems
 
 - **ONNX Runtime / onnxruntime-web** — MIT License
   - Copyright (c) Microsoft Corporation
   - https://github.com/microsoft/onnxruntime/blob/main/LICENSE
+- **Deezer Spleeter (2-Stems `vocals` + `accompaniment` weights, reshaped `T = 128` INT8 ONNX via `k2-fsa/sherpa-onnx`)** — MIT License
+  - Copyright (c) 2019 Deezer S.A.
+  - https://github.com/deezer/spleeter/blob/master/LICENSE
 
 ## 5. NumPy & Bundled Scientific Libraries
 

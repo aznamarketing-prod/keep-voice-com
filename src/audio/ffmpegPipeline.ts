@@ -10,6 +10,7 @@ import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { fetchFile } from '@ffmpeg/util';
 import { loadEngineBlobUrl } from './engineAssets';
 import { separateVocalsWithOnnxOrDsp } from './onnxSeparator';
+import { separateVocalsWithSpleeter, terminateSpleeterWorker } from './spleeterSeparator';
 import {
   buildPartOutputFilename,
   buildSplitPartPlan,
@@ -31,7 +32,7 @@ import {
   type StereoPcmData,
 } from './wavCodec';
 
-export type SeparationEngineMode = 'dsp' | 'onnx';
+export type SeparationEngineMode = 'dsp' | 'spleeter' | 'onnx';
 
 export interface PipelineProgress {
   step: 1 | 2 | 3;
@@ -55,6 +56,9 @@ export interface PipelineInput {
   noiseGate: number;
   soundProfile?: SoundProfile;
   cleanupMode?: CleanupMode;
+  /** Optional Stage-2 speech-protected broadband noise & room-hiss reduction after Spleeter separation */
+  postDenoise?: boolean;
+  signal?: AbortSignal;
   onnxModel?: {
     id: string;
     name: string;
@@ -319,10 +323,16 @@ async function cleanupMountedInput(
 }
 
 export async function runOfflineRemovalPipeline(input: PipelineInput): Promise<PipelineOutput> {
-  if (input.processingMode === 'split') {
-    return runSequentialSplitPipeline(input);
+  try {
+    if (input.processingMode === 'split') {
+      return await runSequentialSplitPipeline(input);
+    }
+    return await runSinglePassPipeline(input);
+  } finally {
+    if (input.engineMode === 'spleeter') {
+      terminateSpleeterWorker();
+    }
   }
-  return runSinglePassPipeline(input);
 }
 
 async function runSinglePassPipeline(input: PipelineInput): Promise<PipelineOutput> {
@@ -428,8 +438,10 @@ async function runSinglePassPipeline(input: PipelineInput): Promise<PipelineOutp
   const waveformOriginal = computeWaveformPeaks(pcm.left, pcm.right, 88);
   await yieldToBrowser();
 
+  const useSpleeterEngine = input.engineMode === 'spleeter';
   const useOnnxModel = input.engineMode === 'onnx' && Boolean(input.onnxModel);
-  if (useOnnxModel && ffmpeg) {
+  const releaseFfmpegBeforeSeparation = useSpleeterEngine || useOnnxModel;
+  if (releaseFfmpegBeforeSeparation && ffmpeg) {
     await cleanupMountedInput(ffmpeg, mountedDir, vfsInputFile);
     terminateOrResetFFmpeg(log);
     ffmpeg = null;
@@ -439,8 +451,11 @@ async function runSinglePassPipeline(input: PipelineInput): Promise<PipelineOutp
     await yieldToBrowser();
   }
 
-  const step2Label =
-    useOnnxModel && input.onnxModel
+  const step2Label = useSpleeterEngine
+    ? input.postDenoise || isNoiseCleanup
+      ? 'Step 2 of 3: Running AI Heavy Music + Noise Removal (Spleeter ONNX)...'
+      : 'Step 2 of 3: Running AI Heavy Music Removal (Spleeter ONNX)...'
+    : useOnnxModel && input.onnxModel
       ? `Step 2 of 3: Running Custom AI (.onnx) (${input.onnxModel.name})...`
       : isNoiseCleanup
         ? 'Step 2 of 3: Removing background noise & wind...'
@@ -460,6 +475,11 @@ async function runSinglePassPipeline(input: PipelineInput): Promise<PipelineOutp
     });
   });
 
+  // Reclaim Spleeter ONNX WASM heap (~110 MB) before reloading FFmpeg for Step 3 remux
+  if (useSpleeterEngine) {
+    terminateSpleeterWorker();
+  }
+
   const vocalsWavBytes = sepOut.vocalsWavBytes;
   const vocalsWavBlob = new Blob([vocalsWavBytes.buffer as ArrayBuffer], { type: 'audio/wav' });
   const waveformVocals = sepOut.waveformVocals;
@@ -475,7 +495,7 @@ async function runSinglePassPipeline(input: PipelineInput): Promise<PipelineOutp
   });
 
   // Reload FFmpeg cleanly from local cache if we released it before ONNX inference
-  if (useOnnxModel && (!ffmpeg || !ffmpeg.loaded)) {
+  if (releaseFfmpegBeforeSeparation && (!ffmpeg || !ffmpeg.loaded)) {
     try {
       if (!isAudioOnly) {
         ffmpeg = await getLocalFfmpeg(captureLog);
@@ -829,8 +849,9 @@ async function runSequentialSplitPipeline(input: PipelineInput): Promise<Pipelin
           lastWaveformOrig = computeWaveformPeaks(pcm.left, pcm.right, 88);
         }
 
+        const useSpleeterEngine = input.engineMode === 'spleeter';
         const useOnnxModel = input.engineMode === 'onnx' && Boolean(input.onnxModel);
-        if (useOnnxModel && ffmpeg) {
+        if ((useSpleeterEngine || useOnnxModel) && ffmpeg) {
           await safeDeleteVfs(ffmpeg, [partRawName, partWavName]);
           await cleanupMountedInput(ffmpeg, mountedDir, vfsInputFile);
           terminateOrResetFFmpeg(log);
@@ -843,8 +864,11 @@ async function runSequentialSplitPipeline(input: PipelineInput): Promise<Pipelin
           await yieldToBrowser();
         }
 
-        const partStep2Label =
-          useOnnxModel && input.onnxModel
+        const partStep2Label = useSpleeterEngine
+          ? input.postDenoise || isNoiseCleanup
+            ? `${partPrefix}: Running AI Heavy Music + Noise Removal (Spleeter ONNX)...`
+            : `${partPrefix}: Running AI Heavy Music Removal (Spleeter ONNX)...`
+          : useOnnxModel && input.onnxModel
             ? `${partPrefix}: Running Custom AI (.onnx) (${input.onnxModel.name})...`
             : isNoiseCleanup
               ? `${partPrefix}: Removing background noise & wind...`
@@ -1074,6 +1098,36 @@ async function executeVocalSeparation(
 ): Promise<ExecutedSeparation> {
   const soundProfile: SoundProfile = input.soundProfile ?? 'voice';
   const cleanupMode: CleanupMode = input.cleanupMode ?? 'music';
+  const inputFrames = Math.min(pcm.left.length, pcm.right.length);
+
+  if (input.engineMode === 'spleeter') {
+    const res = await separateVocalsWithSpleeter(pcm, {
+      postDenoise: Boolean(input.postDenoise || cleanupMode === 'noise'),
+      suppressionStrength: input.suppressionStrength,
+      voiceClarity: input.voiceClarity,
+      parallelMusicRemoval: input.parallelMusicRemoval,
+      noiseGate: input.noiseGate,
+      soundProfile,
+      cleanupMode,
+      ...(globalReference ? { globalReference } : {}),
+      ...(input.signal ? { signal: input.signal } : {}),
+      onLog: log,
+      onProgress,
+    });
+    if (res.vocalsLeft.length !== inputFrames) {
+      throw new EngineOutputMismatchError(
+        `Spleeter ONNX engine returned ${res.vocalsLeft.length} frames, expected ${inputFrames}.`
+      );
+    }
+    return {
+      vocalsWavBytes: encodeWav16BitStereo(res.vocalsLeft, res.vocalsRight, res.sampleRate),
+      waveformVocals: computeWaveformPeaks(res.vocalsLeft, res.vocalsRight, 88),
+      musicRemovedDb: res.musicRemovedDb,
+      processingMs: res.processingMs,
+      engineUsed: res.engineLabel,
+      calibration: res.calibration,
+    };
+  }
 
   if (input.engineMode === 'onnx' && input.onnxModel) {
     const res = await separateVocalsWithOnnxOrDsp(
@@ -1105,7 +1159,6 @@ async function executeVocalSeparation(
   log(
     `Running Studio DSP in background Web Worker (mode=${cleanupMode}, profile=${soundProfile}, suppression=${Math.round(input.suppressionStrength * 100)}%, parallel=${Math.round(input.parallelMusicRemoval * 100)}%, clarity=${Math.round(input.voiceClarity * 100)}%, gate=${Math.round(input.noiseGate * 100)}%)...`
   );
-  const inputFrames = Math.min(pcm.left.length, pcm.right.length);
   const workerRes = await separateVocalsInWorker(
     pcm,
     {

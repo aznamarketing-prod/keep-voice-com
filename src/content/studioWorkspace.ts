@@ -73,6 +73,11 @@ export interface StudioWorkspaceCopy {
   advancedOptionsToggle: string;
   engineLabel: string;
   engineBuiltIn: string;
+  engineSpleeter: string;
+  engineSpleeterDesc: string;
+  engineSpleeterCachedBadge: string;
+  engineSpleeterDownloadBadge: string;
+  spleeterPostDenoiseCheckbox: string;
   engineCustomOnnx: string;
   savedAiModels: string;
   importOnnxButton: string;
@@ -162,6 +167,12 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     advancedOptionsToggle: 'Advanced Options & Log',
     engineLabel: 'Audio Cleaning Engine',
     engineBuiltIn: 'Built-in (Fast)',
+    engineSpleeter: 'AI Heavy Music',
+    engineSpleeterDesc:
+      'Dual-stem Spleeter neural separation for loud songs and scores in stereo. Runs locally on your device.',
+    engineSpleeterCachedBadge: 'Cached offline',
+    engineSpleeterDownloadBadge: '~50 MB one-time download',
+    spleeterPostDenoiseCheckbox: 'Also reduce background noise & mic hiss (2-stage)',
     engineCustomOnnx: 'Custom AI (.onnx)',
     savedAiModels: 'Saved AI Models',
     importOnnxButton: '+ Import .onnx file',
@@ -252,6 +263,12 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     advancedOptionsToggle: 'Erweiterte Optionen & Protokoll',
     engineLabel: 'Audio-Engine',
     engineBuiltIn: 'Integriert (Schnell)',
+    engineSpleeter: 'KI Starke Musik',
+    engineSpleeterDesc:
+      'Dual-Stem-Spleeter-KI für laute Songs und Soundtracks in Stereo. Läuft lokal auf Ihrem Gerät.',
+    engineSpleeterCachedBadge: 'Offline gespeichert',
+    engineSpleeterDownloadBadge: '~50 MB Einmal-Download',
+    spleeterPostDenoiseCheckbox: 'Zusätzlich Hintergrundrauschen dämpfen (2-stufig)',
     engineCustomOnnx: 'Eigene KI (.onnx)',
     savedAiModels: 'Gespeicherte KI-Modelle',
     importOnnxButton: '+ .onnx-Datei importieren',
@@ -342,6 +359,12 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     advancedOptionsToggle: 'Options avancées & journal',
     engineLabel: 'Moteur de nettoyage audio',
     engineBuiltIn: 'Intégré (Rapide)',
+    engineSpleeter: 'IA Musique forte',
+    engineSpleeterDesc:
+      'Séparation neuronale Spleeter à deux pistes pour chansons fortes en stéréo. Exécuté localement sur votre appareil.',
+    engineSpleeterCachedBadge: 'En cache hors ligne',
+    engineSpleeterDownloadBadge: 'Téléchargement unique ~50 Mo',
+    spleeterPostDenoiseCheckbox: 'Réduire aussi le bruit de fond et le souffle (2 étapes)',
     engineCustomOnnx: 'IA personnalisée (.onnx)',
     savedAiModels: 'Modèles IA enregistrés',
     importOnnxButton: '+ Importer un fichier .onnx',
@@ -429,6 +452,12 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     advancedOptionsToggle: 'خيارات متقدمة والسجل',
     engineLabel: 'محرك تنقية الصوت',
     engineBuiltIn: 'مدمج (سريع)',
+    engineSpleeter: 'ذكاء اصطناعي للموسيقى القوية',
+    engineSpleeterDesc:
+      'فصل عصبي ثنائي المسار (Spleeter) للأغاني والموسيقى العالية باستيريو كامل محلياً على جهازك.',
+    engineSpleeterCachedBadge: 'محفوظ للعمل بدون إنترنت',
+    engineSpleeterDownloadBadge: 'تنزيل لمرة واحدة (~50 MB)',
+    spleeterPostDenoiseCheckbox: 'تقليل الضوضاء الخلفية ووشيش الميكروفون أيضاً (مرحلتان)',
     engineCustomOnnx: 'نموذج AI مخصص (.onnx)',
     savedAiModels: 'النماذج المحفوظة',
     importOnnxButton: '+ استيراد ملف .onnx',
@@ -518,6 +547,12 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     advancedOptionsToggle: 'ایڈوانسڈ آپشنز اور لاگ',
     engineLabel: 'آڈیو صفائی انجن',
     engineBuiltIn: 'بلٹ اِن (تیز)',
+    engineSpleeter: 'AI تیز موسیقی',
+    engineSpleeterDesc:
+      'تیز گانوں اور بیک گراؤنڈ اسکورز کے لیے دو اسٹیم Spleeter نیورل علیحدگی، مکمل طور پر آپ کے آلے پر۔',
+    engineSpleeterCachedBadge: 'آف لائن محفوظ شدہ',
+    engineSpleeterDownloadBadge: 'ایک بار ڈاؤن لوڈ (~50 MB)',
+    spleeterPostDenoiseCheckbox: 'پس منظر کا شور اور مائیک کی سرسراہٹ بھی کم کریں (2 مراحل)',
     engineCustomOnnx: 'حسبِ ضرورت AI (.onnx)',
     savedAiModels: 'محفوظ شدہ AI ماڈلز',
     importOnnxButton: '+ .onnx فائل درآمد کریں',
@@ -607,6 +642,12 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     advancedOptionsToggle: 'گزینه‌های پیشرفته و گزارش',
     engineLabel: 'موتور پاک‌سازی صدا',
     engineBuiltIn: 'داخلی (سریع)',
+    engineSpleeter: 'هوش مصنوعی موسیقی بلند',
+    engineSpleeterDesc:
+      'جداسازی عصبی دوکاناله Spleeter برای آهنگ‌ها و موسیقی‌های بلند به‌صورت استریو روی دستگاه شما.',
+    engineSpleeterCachedBadge: 'ذخیره‌شده برای حالت آفلاین',
+    engineSpleeterDownloadBadge: 'دانلود یک‌باره (~50 MB)',
+    spleeterPostDenoiseCheckbox: 'کاهش هم‌زمان نویز پس‌زمینه و صدای میکروفون (۲ مرحله‌ای)',
     engineCustomOnnx: 'هوش مصنوعی سفارشی (.onnx)',
     savedAiModels: 'مدل‌های هوش مصنوعی ذخیره‌شده',
     importOnnxButton: '+ وارد کردن فایل .onnx',
@@ -696,6 +737,12 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     advancedOptionsToggle: 'উন্নত বিকল্প ও লগ',
     engineLabel: 'অডিও ক্লিনিং ইঞ্জিন',
     engineBuiltIn: 'বিল্ট-ইন (দ্রুত)',
+    engineSpleeter: 'AI ভারী মিউজিক',
+    engineSpleeterDesc:
+      'জোরালো গান ও ব্যাকগ্রাউন্ড স্কোর স্টেরিওতে আলাদা করতে ডুয়াল-স্টেম Spleeter নিউরাল ইঞ্জিন, আপনার ডিভাইসেই চলে।',
+    engineSpleeterCachedBadge: 'অফলাইনে ক্যাশ করা আছে',
+    engineSpleeterDownloadBadge: 'একবার ডাউনলোড (~50 MB)',
+    spleeterPostDenoiseCheckbox: 'ব্যাকগ্রাউন্ড নয়েজ ও মাইকের হিস শব্দও কমান (২-ধাপ)',
     engineCustomOnnx: 'কাস্টম AI (.onnx)',
     savedAiModels: 'সংরক্ষিত AI মডেল',
     importOnnxButton: '+ .onnx ফাইল ইমপোর্ট করুন',
@@ -787,6 +834,12 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     advancedOptionsToggle: 'Pilihan Lanjutan & Log',
     engineLabel: 'Enjin Pembersihan Audio',
     engineBuiltIn: 'Terbina dalam (Pantas)',
+    engineSpleeter: 'AI Muzik Kuat',
+    engineSpleeterDesc:
+      'Pemisahan neural Spleeter dwi-stem untuk lagu dan muzik latar yang kuat dalam stereo pada peranti anda.',
+    engineSpleeterCachedBadge: 'Disimpan luar talian',
+    engineSpleeterDownloadBadge: 'Muat turun sekali (~50 MB)',
+    spleeterPostDenoiseCheckbox: 'Kurangkan juga hingar latar & desiran mikrofon (2-peringkat)',
     engineCustomOnnx: 'AI Tersuai (.onnx)',
     savedAiModels: 'Model AI Tersimpan',
     importOnnxButton: '+ Import fail .onnx',
@@ -878,6 +931,12 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     advancedOptionsToggle: 'Opsi Lanjutan & Log',
     engineLabel: 'Mesin Pembersih Audio',
     engineBuiltIn: 'Bawaan (Cepat)',
+    engineSpleeter: 'AI Musik Keras',
+    engineSpleeterDesc:
+      'Pemisahan neural Spleeter dua-stem untuk lagu dan musik latar keras dalam stereo langsung di perangkat Anda.',
+    engineSpleeterCachedBadge: 'Tersimpan offline',
+    engineSpleeterDownloadBadge: 'Unduhan sekali (~50 MB)',
+    spleeterPostDenoiseCheckbox: 'Kurangi juga derau latar & desis mikrofon (2 tahap)',
     engineCustomOnnx: 'AI Kustom (.onnx)',
     savedAiModels: 'Model AI Tersimpan',
     importOnnxButton: '+ Impor file .onnx',
@@ -969,6 +1028,12 @@ export const STUDIO_WORKSPACE_BY_LOCALE: Record<SiteLocale, StudioWorkspaceCopy>
     advancedOptionsToggle: 'Gelişmiş Seçenekler ve Günlük',
     engineLabel: 'Ses Temizleme Motoru',
     engineBuiltIn: 'Yerleşik (Hızlı)',
+    engineSpleeter: 'YZ Yoğun Müzik',
+    engineSpleeterDesc:
+      'Yüksek sesli şarkılar ve film müzikleri için cihazınızda stereo çalışan çift kanallı Spleeter yapay zekâ ayırma motoru.',
+    engineSpleeterCachedBadge: 'Çevrimdışı önbellekte',
+    engineSpleeterDownloadBadge: 'Tek seferlik indirme (~50 MB)',
+    spleeterPostDenoiseCheckbox: 'Arka plan gürültüsünü ve mikrofon tıslamasını da azalt (2 aşamalı)',
     engineCustomOnnx: 'Özel Yapay Zekâ (.onnx)',
     savedAiModels: 'Kayıtlı Yapay Zekâ Modelleri',
     importOnnxButton: '+ .onnx dosyası içe aktar',

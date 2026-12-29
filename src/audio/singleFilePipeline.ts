@@ -47,6 +47,7 @@ import {
 import type { MediaRemuxInspection } from './mediabunnyRemuxEngine';
 import { separateVocalsWithOnnxOrDsp } from './onnxSeparator';
 import type { SingleFileRouteDecision } from './singleFileRouter';
+import { separateVocalsWithSpleeter, terminateSpleeterWorker } from './spleeterSeparator';
 import {
   buildStreamingWindows,
   computeCompensatedAudioStartSec,
@@ -102,6 +103,8 @@ export interface SingleFilePipelineOutput extends PipelineOutput {
 
 export interface WindowSeparatedPcm {
   vocalsMono: Float32Array;
+  /** Optional distinct right channel when stereo separation (Spleeter / stereo ONNX) is active */
+  vocalsRight?: Float32Array;
   sampleRate: number;
   musicRemovedDb: number;
   processingMs: number;
@@ -124,6 +127,7 @@ export interface WindowedPassRunnerParams {
   ) => Promise<WindowSeparatedPcm>;
   onEmittedAudioSlice: (slice: {
     monoPcm: Float32Array;
+    rightPcm?: Float32Array;
     sampleRate: number;
     timestampSec: number;
     windowIndex: number;
@@ -208,6 +212,7 @@ export async function runWindowedSeparationPass(
   );
 
   let prevTail = new Float32Array(0);
+  let prevTailRight = new Float32Array(0);
   let carriedCalibration: SeparationCalibration | undefined;
   let dbSum = 0;
   let totalProcessingMs = 0;
@@ -270,12 +275,28 @@ export async function runWindowedSeparationPass(
     totalProcessingMs += sep.processingMs;
     lastEngineUsed = sep.engineUsed;
 
+    const hasDistinctRight = Boolean(
+      sep.vocalsRight &&
+        sep.vocalsRight !== sep.vocalsMono &&
+        sep.vocalsRight.length > 0
+    );
+
     // Slice exact core duration, zero-padding only if decoder delivered a fractionally short EOF frame.
     const coreOut = new Float32Array(expectedCoreSamples);
     const availableCore = Math.max(0, sep.vocalsMono.length - offsetInWindow);
     const copyLen = Math.min(expectedCoreSamples, availableCore);
     if (copyLen > 0) {
       coreOut.set(sep.vocalsMono.subarray(offsetInWindow, offsetInWindow + copyLen), 0);
+    }
+
+    let coreOutRight: Float32Array | undefined;
+    if (hasDistinctRight && sep.vocalsRight) {
+      coreOutRight = new Float32Array(expectedCoreSamples);
+      const availR = Math.max(0, sep.vocalsRight.length - offsetInWindow);
+      const copyLenR = Math.min(expectedCoreSamples, availR);
+      if (copyLenR > 0) {
+        coreOutRight.set(sep.vocalsRight.subarray(offsetInWindow, offsetInWindow + copyLenR), 0);
+      }
     }
 
     // Apply complementary raised-cosine crossfade across the leading overlap region using Window W-1's tail.
@@ -288,6 +309,15 @@ export async function runWindowedSeparationPass(
       coreOut.set(blended, 0);
     }
 
+    if (coreOutRight && prevTailRight.length > 0 && coreOutRight.length > 0) {
+      const xfadeCountR = Math.min(prevTailRight.length, coreOutRight.length);
+      const blendedR = crossfadeSeam(
+        prevTailRight.subarray(0, xfadeCountR),
+        coreOutRight.subarray(0, xfadeCountR)
+      );
+      coreOutRight.set(blendedR, 0);
+    }
+
     // Preserve trailing overlap tail covering [coreEndSec, coreEndSec + trailingOverlapSec)
     // for blending seamlessly into Window W+1's leading core samples.
     if (win.index < win.totalWindows - 1 && win.trailingOverlapSec > 0) {
@@ -296,8 +326,16 @@ export async function runWindowedSeparationPass(
       const tailEnd = Math.min(sep.vocalsMono.length, tailStart + overlapSamples);
       prevTail =
         tailEnd > tailStart ? sep.vocalsMono.slice(tailStart, tailEnd) : new Float32Array(0);
+      if (hasDistinctRight && sep.vocalsRight) {
+        const tailEndR = Math.min(sep.vocalsRight.length, tailStart + overlapSamples);
+        prevTailRight =
+          tailEndR > tailStart ? sep.vocalsRight.slice(tailStart, tailEndR) : new Float32Array(0);
+      } else {
+        prevTailRight = prevTail;
+      }
     } else {
       prevTail = new Float32Array(0);
+      prevTailRight = new Float32Array(0);
     }
 
     const emitTimestampSec = emittedSamples44k / STREAMING_DSP_SAMPLE_RATE;
@@ -307,9 +345,15 @@ export async function runWindowedSeparationPass(
     const emitPcm = params.requiresResampleTo48k
       ? resampleAudioTrack(coreOut, STREAMING_DSP_SAMPLE_RATE, OPUS_TARGET_SAMPLE_RATE)
       : coreOut;
+    const emitRightPcm = coreOutRight
+      ? params.requiresResampleTo48k
+        ? resampleAudioTrack(coreOutRight, STREAMING_DSP_SAMPLE_RATE, OPUS_TARGET_SAMPLE_RATE)
+        : coreOutRight
+      : undefined;
 
     await params.onEmittedAudioSlice({
       monoPcm: emitPcm,
+      ...(emitRightPcm ? { rightPcm: emitRightPcm } : {}),
       sampleRate: emitRate,
       timestampSec: emitTimestampSec,
       windowIndex: win.index,
@@ -692,6 +736,7 @@ export async function runSingleFileStreamingPipeline(
 
     const soundProfile: SoundProfile = input.soundProfile ?? 'voice';
     const cleanupMode: CleanupMode = input.cleanupMode ?? 'music';
+    const useSpleeterEngine = input.engineMode === 'spleeter';
     const useOnnxModel = input.engineMode === 'onnx' && Boolean(input.onnxModel);
 
     log(
@@ -726,6 +771,36 @@ export async function runSingleFileStreamingPipeline(
         },
         separateWindow: async (pcm, carriedCalibration) => {
           const expectedSamples = Math.min(pcm.left.length, pcm.right.length);
+          if (useSpleeterEngine) {
+            const res = await separateVocalsWithSpleeter(pcm, {
+              postDenoise: Boolean(input.postDenoise || cleanupMode === 'noise'),
+              suppressionStrength: input.suppressionStrength,
+              voiceClarity: input.voiceClarity,
+              parallelMusicRemoval: input.parallelMusicRemoval,
+              noiseGate: input.noiseGate,
+              soundProfile,
+              cleanupMode,
+              ...(carriedCalibration ? { globalReference: carriedCalibration } : {}),
+              ...(input.signal ? { signal: input.signal } : {}),
+              onLog: log,
+              onProgress: () => undefined,
+            });
+            if (res.vocalsLeft.length !== expectedSamples) {
+              throw new EngineOutputMismatchError(
+                `Spleeter ONNX engine returned incomplete window (${res.vocalsLeft.length} vs ${expectedSamples} frames).`
+              );
+            }
+            return {
+              vocalsMono: res.vocalsLeft,
+              vocalsRight: res.vocalsRight,
+              sampleRate: res.sampleRate,
+              musicRemovedDb: res.musicRemovedDb,
+              processingMs: res.processingMs,
+              engineUsed: res.engineLabel,
+              calibration: res.calibration,
+            };
+          }
+
           if (useOnnxModel && input.onnxModel) {
             const res = await separateVocalsWithOnnxOrDsp(
               pcm,
@@ -743,6 +818,7 @@ export async function runSingleFileStreamingPipeline(
             );
             return {
               vocalsMono: res.vocalsLeft,
+              vocalsRight: res.vocalsRight,
               sampleRate: res.sampleRate,
               musicRemovedDb: res.musicRemovedDb,
               processingMs: res.processingMs,
@@ -782,16 +858,20 @@ export async function runSingleFileStreamingPipeline(
             calibration: workerRes.calibration,
           };
         },
-        onEmittedAudioSlice: async ({ monoPcm, sampleRate, timestampSec }) => {
+        onEmittedAudioSlice: async ({ monoPcm, rightPcm, sampleRate, timestampSec }) => {
           // Stream 1-second stereo planar AudioSample slices into the persistent encoder
           const blockFrames = sampleRate;
           for (let pos = 0; pos < monoPcm.length; pos += blockFrames) {
             throwIfAborted(input.signal);
             const count = Math.min(blockFrames, monoPcm.length - pos);
-            const slice = monoPcm.subarray(pos, pos + count);
+            const sliceL = monoPcm.subarray(pos, pos + count);
+            const sliceR =
+              rightPcm && rightPcm.length >= pos + count
+                ? rightPcm.subarray(pos, pos + count)
+                : sliceL;
             const planar = new Float32Array(count * 2);
-            planar.set(slice, 0);
-            planar.set(slice, count);
+            planar.set(sliceL, 0);
+            planar.set(sliceR, count);
             const sample = new AudioSample({
               data: planar,
               format: 'f32-planar',
@@ -833,8 +913,11 @@ export async function runSingleFileStreamingPipeline(
       await audioOutput.finalize();
       audioOutputStarted = false;
 
-      // Always free FFmpeg WASM heap if Pass 1 needed FFmpeg decode fallback
+      // Always free FFmpeg WASM heap & Spleeter ONNX WASM heap before Pass 2 stream-copy remuxing
       await cleanupFfmpegFallback();
+      if (useSpleeterEngine) {
+        terminateSpleeterWorker();
+      }
 
       log(
         `Pass 1 complete (${pass1Summary.totalWindows} segments, ${pass1Summary.calibrationHits} speech-gated calibrations). Starting Pass 2 stream-copy remux...`

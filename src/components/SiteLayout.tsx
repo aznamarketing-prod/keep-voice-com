@@ -729,15 +729,16 @@ export default function SiteLayout() {
               <p className="text-xs text-slate-600 leading-relaxed max-w-xs">
                 {t(chrome.footer.brandBlurb)}
               </p>
-              <p className="text-[11px] text-slate-500 pt-1">
+              <p className="text-[11px] text-slate-500 pt-1 leading-relaxed">
                 {chrome.footer.operatedByPrefix}{' '}
-                <Link
-                  to={getPathForRoute('imprint')}
+                <a
+                  href={chrome.footer.operatedByUrl}
+                  target="_blank"
+                  rel="noopener"
                   className="font-semibold text-slate-700 hover:text-teal-700 transition-colors"
                 >
-                  <bdi dir="ltr">AZNA Marketing</bdi>
-                </Link>
-                .
+                  {chrome.footer.operatedByLinkLabel}
+                </a>
               </p>
             </div>
 
