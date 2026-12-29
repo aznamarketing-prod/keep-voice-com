@@ -105,6 +105,36 @@ describe('Localization, Free Open-Source Parity, Content-Ban, Hreflang & RTL Log
     assert.equal(SITE_CHROME.de.studioHeaderAction.chooseVideo, 'Video wählen');
     assert.equal(SITE_CHROME.de.footer.sourceCodeLabel, 'Quellcode (GitHub)');
 
+    assert.equal(SITE_CHROME.en.footer.operatedByPrefix, 'Built & operated by');
+    assert.equal(
+      SITE_CHROME.en.footer.operatedByLinkLabel,
+      'AZNA Marketing — Custom Zero-Cloud Web Apps & Platforms ↗'
+    );
+    assert.equal(
+      SITE_CHROME.en.footer.operatedByUrl,
+      'https://azna-marketing.com/en/custom-web-apps?ref=keep-voice&track=B&source=keepvoice-footer'
+    );
+
+    assert.equal(SITE_CHROME.de.footer.operatedByPrefix, 'Entwickelt & betrieben von');
+    assert.equal(
+      SITE_CHROME.de.footer.operatedByLinkLabel,
+      'AZNA Marketing – Browser-Web-Apps & Plattformen ↗'
+    );
+    assert.equal(
+      SITE_CHROME.de.footer.operatedByUrl,
+      'https://azna-marketing.com/individuelle-web-apps?ref=keep-voice&track=B&source=keepvoice-footer-de'
+    );
+
+    assert.equal(SITE_CHROME.ar.footer.operatedByPrefix, 'تطوير وتشغيل');
+    assert.equal(
+      SITE_CHROME.ar.footer.operatedByLinkLabel,
+      'AZNA Marketing — تطبيقات ومنصات ويب مخصّصة ↗'
+    );
+    assert.equal(
+      SITE_CHROME.ar.footer.operatedByUrl,
+      'https://azna-marketing.com/ar/custom-platforms?ref=keep-voice&track=B&source=keepvoice-footer-ar'
+    );
+
     for (const locale of ['de', 'ar', 'fr', 'ur', 'fa', 'bn', 'ms', 'id', 'tr'] as const) {
       const serialized = JSON.stringify(SITE_CHROME[locale]);
       for (const phrase of englishOnlyChromePhrases) {

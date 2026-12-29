@@ -2,6 +2,15 @@
 
 ## v1.0.0 — Clean Public Open-Source Release Baseline (2026-12-17)
 
+- **2026-12-28 In-Browser v1.1.0 Dual-Stem `T = 128` INT8 Spleeter ONNX & Two-Stage Post-Denoise Engine:**
+  - **Paths:** `src/audio/spleeterModelCache.ts`, `src/audio/spleeterDsp.ts`, `src/audio/spleeterSeparator.worker.ts`, `src/audio/spleeterSeparator.ts`, `src/audio/spleeterDsp.test.ts`, `src/audio/ffmpegPipeline.ts`, `src/audio/singleFilePipeline.ts`, `src/components/StudioView.tsx`, `src/content/studioWorkspace.ts`, `src/content/legalPages.ts`, `THIRD_PARTY_NOTICES.md`, `AI_STUDIO_CHANGELOG.md`
+  - **Rationale:**
+    - Adopted the Keep Voice Live `v1.1.0` Dual-Stem `T = 128` INT8 Spleeter ONNX engine (`vocals.t128.int8.onnx` + `accompaniment.t128.int8.onnx` via `onnxruntime-web` WASM SIMD, zero `SharedArrayBuffer` / COOP-COEP required) as an on-demand **AI Heavy Music** mode in Browser Studio alongside the instant Built-in DSP and Custom `.onnx` engines.
+    - Added first-party IndexedDB model caching (`kvl-models-v1` / `onnx-weights`) with pinned Web Crypto SHA-256 verification on both initial download from `downloads.keep-voice.com` and subsequent IndexedDB cache hits, triggered strictly on user interaction.
+    - Implemented exact `44,100 Hz` sample-rate normalization (`20 kHz` 2-pole Butterworth anti-aliasing low-pass + cubic Hermite resampling), `4096`-pt / `1024`-hop periodic Hann + `2/3` synthesis Hann COLA STFT/ISTFT (`> 140 dB` roundtrip SNR), centered `64`-hop (`[32..96)`) sliding `T = 128` context batching (`num_splits = 4`), Power-2 soft Wiener ratio masking, gated `> 11.025 kHz` vocal air restoration, and an optional Stage-2 speech-protected `1024`-pt / `256`-hop post-denoise pass (`180–4000 Hz` formant floor `>= 0.32`, `-4.5 dB` pause dip, `10%` dry vocal blend).
+    - Preserved true stereo (`L` + `R`) across both single-pass/split FFmpeg workflows and `Complete Video (1 File)` two-pass streaming remuxing, localized all new Studio controls across all 10 web locales, and documented MIT-licensed Deezer Spleeter 2-Stems runtime weight attributions in `/licenses`, `/privacy`, and `THIRD_PARTY_NOTICES.md`.
+  - **Checks run:** `bun run test`, `node scripts/audit-licenses.mjs`, `compile_applet`, `lint_applet`, and scoped ESLint check.
+  - **Outstanding:** Push branch to `aznamarketing-prod/keep-voice-com` with DCO `Signed-off-by` and merge PR after CI turns green.
 - **2026-12-22 Offline Desktop Runtime & Release Pipeline Hardening:**
   - **Paths:** `src/desktop/desktopPackageGenerator.ts`, `.github/workflows/build-and-publish-r2.yml`, `requirements-ci.lock`, `src/desktop/desktopPackageGenerator.test.ts`, `src/audio/securityBounds.test.ts`, `AI_STUDIO_CHANGELOG.md`
   - **Rationale:**

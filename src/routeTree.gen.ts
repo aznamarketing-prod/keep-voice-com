@@ -14,7 +14,6 @@ import { Route as SplatRouteImport } from './routes/$'
 import { Route as ArRouteImport } from './routes/ar'
 import { Route as BnRouteImport } from './routes/bn'
 import { Route as DeRouteImport } from './routes/de'
-import { Route as ExtensionRouteImport } from './routes/extension'
 import { Route as FaRouteImport } from './routes/fa'
 import { Route as FrRouteImport } from './routes/fr'
 import { Route as IdRouteImport } from './routes/id'
@@ -63,11 +62,6 @@ const BnRoute = BnRouteImport.update({
 const DeRoute = DeRouteImport.update({
   id: '/de',
   path: '/de',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExtensionRoute = ExtensionRouteImport.update({
-  id: '/extension',
-  path: '/extension',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaRoute = FaRouteImport.update({
@@ -199,7 +193,6 @@ export interface FileRoutesByFullPath {
   '/ar': typeof ArRoute
   '/bn': typeof BnRoute
   '/de': typeof DeRoute
-  '/extension': typeof ExtensionRoute
   '/fa': typeof FaRoute
   '/fr': typeof FrRoute
   '/id': typeof IdRoute
@@ -231,7 +224,6 @@ export interface FileRoutesByTo {
   '/ar': typeof ArRoute
   '/bn': typeof BnRoute
   '/de': typeof DeRoute
-  '/extension': typeof ExtensionRoute
   '/fa': typeof FaRoute
   '/fr': typeof FrRoute
   '/id': typeof IdRoute
@@ -264,7 +256,6 @@ export interface FileRoutesById {
   '/ar': typeof ArRoute
   '/bn': typeof BnRoute
   '/de': typeof DeRoute
-  '/extension': typeof ExtensionRoute
   '/fa': typeof FaRoute
   '/fr': typeof FrRoute
   '/id': typeof IdRoute
@@ -298,7 +289,6 @@ export interface FileRouteTypes {
     | '/ar'
     | '/bn'
     | '/de'
-    | '/extension'
     | '/fa'
     | '/fr'
     | '/id'
@@ -330,7 +320,6 @@ export interface FileRouteTypes {
     | '/ar'
     | '/bn'
     | '/de'
-    | '/extension'
     | '/fa'
     | '/fr'
     | '/id'
@@ -362,7 +351,6 @@ export interface FileRouteTypes {
     | '/ar'
     | '/bn'
     | '/de'
-    | '/extension'
     | '/fa'
     | '/fr'
     | '/id'
@@ -395,7 +383,6 @@ export interface RootRouteChildren {
   ArRoute: typeof ArRoute
   BnRoute: typeof BnRoute
   DeRoute: typeof DeRoute
-  ExtensionRoute: typeof ExtensionRoute
   FaRoute: typeof FaRoute
   FrRoute: typeof FrRoute
   IdRoute: typeof IdRoute
@@ -457,13 +444,6 @@ declare module '@tanstack/react-router' {
       path: '/de'
       fullPath: '/de'
       preLoaderRoute: typeof DeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/extension': {
-      id: '/extension'
-      path: '/extension'
-      fullPath: '/extension'
-      preLoaderRoute: typeof ExtensionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fa': {
@@ -643,7 +623,6 @@ const rootRouteChildren: RootRouteChildren = {
   ArRoute: ArRoute,
   BnRoute: BnRoute,
   DeRoute: DeRoute,
-  ExtensionRoute: ExtensionRoute,
   FaRoute: FaRoute,
   FrRoute: FrRoute,
   IdRoute: IdRoute,
